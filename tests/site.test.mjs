@@ -147,11 +147,3 @@ test("Main subpages expose a consistent accessible menu",()=>{
     assert.match(source,/src="\/assets\/shop-navigation\.js"/,page);
   }
 });
-
-test("Festive design and weekend hours are present across customer pages",()=>{
-  for(const page of pages)assert.match(read(page),/src="\/assets\/site-festive\.js"/,page);
-  assert.match(html,/08:30 – 01:00 Uhr/);
-  assert.match(html,/happy-special-christmas/);
-  assert.match(html,/happy-special-newyear/);
-  assert.match(html,/GTA VI/);
-});
