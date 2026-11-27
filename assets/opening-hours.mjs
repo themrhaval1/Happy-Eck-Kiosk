@@ -7,7 +7,7 @@ export function getOpeningStatus(day,hour,minute){
   const t=hour*60+minute;
   const daytime=t>=8*60+30;
   // Overnight opening after Friday and Saturday is on Saturday/Sunday mornings.
-  return {kiosk:daytime||((day===6||day===0)&&t<90),gls:daytime};
+  return {kiosk:daytime||((day===6||day===0)&&t<60),gls:daytime};
 }
 export function getBerlinOpeningStatus(now=new Date()){
   const parts=berlinClock.formatToParts(now);
