@@ -85,11 +85,11 @@ test("Hours: weekday opens 08:30 and closes at midnight",()=>{
   assert.deepEqual(getOpeningStatus(1,23,59),{kiosk:true,gls:true});
   assert.deepEqual(getOpeningStatus(2,0,0),{kiosk:false,gls:false});
 });
-test("Hours: both weekend overnight intervals close precisely at 01:30",()=>{
+test("Hours: both weekend overnight intervals close precisely at 01:00",()=>{
   for(const day of [6,0]){
     assert.deepEqual(getOpeningStatus(day,0,0),{kiosk:true,gls:false});
-    assert.deepEqual(getOpeningStatus(day,1,29),{kiosk:true,gls:false});
-    assert.deepEqual(getOpeningStatus(day,1,30),{kiosk:false,gls:false});
+    assert.deepEqual(getOpeningStatus(day,0,59),{kiosk:true,gls:false});
+    assert.deepEqual(getOpeningStatus(day,1,0),{kiosk:false,gls:false});
   }
   assert.deepEqual(getOpeningStatus(5,0,45),{kiosk:false,gls:false});
 });
@@ -146,4 +146,12 @@ test("Main subpages expose a consistent accessible menu",()=>{
     assert.ok(source.includes(`href="/${page}" aria-current="page"`),page);
     assert.match(source,/src="\/assets\/shop-navigation\.js"/,page);
   }
+});
+
+test("Festive design and weekend hours are present across customer pages",()=>{
+  for(const page of pages)assert.match(read(page),/src="\/assets\/site-festive\.js"/,page);
+  assert.match(html,/08:30 – 01:00 Uhr/);
+  assert.match(html,/happy-special-christmas/);
+  assert.match(html,/happy-special-newyear/);
+  assert.match(html,/GTA VI/);
 });
