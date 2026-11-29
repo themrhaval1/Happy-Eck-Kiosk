@@ -1,0 +1,187 @@
+/* HAPPY ECK | Admin refresh, November 2026.
+   Presentation-only: Supabase auth, statistics, buttons, period selectors and exports remain untouched. */
+:root{
+ --adm-ink:#19392f;--adm-muted:#61776d;--adm-line:#dce9df;
+ --adm-cream:#f6f8f3;--adm-plum:#103b33;--adm-yellow:#ffd593;
+ --adm-rose:#f4d0ac;--adm-cyan:#9bd8c3;
+ --adm-shadow:0 16px 46px rgba(15,60,43,.075)
+}
+html{scroll-behavior:smooth}
+body{background:#f6f8f3;color:#19392f;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+.page-shell{
+  background:
+    radial-gradient(ellipse at 92% 3%,rgba(236,212,149,.17),transparent 36%),
+    radial-gradient(ellipse at 6% 73%,rgba(159,216,185,.15),transparent 43%),
+    linear-gradient(145deg,#fbfcf8 0%,#f5f8f4 65%,#f9faf7 100%)
+}
+.topbar{
+  min-height:82px;position:sticky;top:0;z-index:80;
+  background:linear-gradient(110deg,#0c332d,#195b49)!important;
+  border-bottom:1px solid rgba(240,255,242,.12)!important;
+  box-shadow:0 7px 26px rgba(14,61,44,.14)
+}
+.brand{font-size:17px;letter-spacing:.015em;font-weight:900;color:#fff}
+.brand img{width:48px;height:48px;border-radius:14px;border:2px solid rgba(255,222,167,.73);box-shadow:0 0 0 4px rgba(255,228,180,.07)}
+.brand small{color:#ffe4b6!important;letter-spacing:.13em}
+.private-tag{border-radius:999px;min-height:35px;border:1px solid rgba(239,252,236,.26);background:rgba(255,255,255,.08);color:#e9fff0}
+.private-tag svg{color:#ffdc9f}
+main{width:min(1200px,calc(100% - 44px))}
+:focus-visible{outline:3px solid #e6b170;outline-offset:4px}
+.login-view{gap:clamp(24px,4vw,62px);padding:clamp(35px,5vw,75px) 0;align-items:center}
+.login-intro{
+  background:radial-gradient(ellipse at 98% 8%,rgba(244,220,165,.23),transparent 43%),linear-gradient(135deg,#0e382f,#21634e)!important;
+  border:1px solid rgba(26,104,75,.38);
+  border-radius:28px;box-shadow:0 28px 65px rgba(18,63,45,.17);
+  padding:clamp(32px,5vw,65px);min-height:480px;overflow:hidden
+}
+.login-intro::before{
+  background:linear-gradient(25deg,rgba(11,55,41,.63),rgba(17,77,54,.31)),
+    url("../assets/happy-eck-real-kiosk.jpg") center/cover no-repeat;
+  opacity:.22
+}
+.login-intro .eyebrow,.login-intro .eyebrow-line{color:#ffdfa3}
+.login-intro .eyebrow-line{background:#ffdfa3}
+.login-intro h1{font-size:clamp(42px,5.2vw,70px);font-weight:900;line-height:1.07;letter-spacing:-.07em;color:#fff}
+.login-intro h1 em{color:#ffd493}
+.login-intro>p{color:#e5f2e9;font-size:15px;line-height:1.82;max-width:53ch}
+.privacy-bullet{
+  background:rgba(255,255,255,.08);border:1px solid rgba(225,252,226,.23);
+  border-radius:13px;color:#eef8ec;padding:13px 15px
+}
+.privacy-bullet svg{color:#ffdda0}
+.login-card{
+  border:1px solid #dbe9df;border-radius:25px;background:#fff;
+  box-shadow:0 24px 68px rgba(25,75,47,.1);padding:clamp(27px,3.5vw,46px)
+}
+.login-icon{width:56px;height:56px;border-radius:17px;background:#e5f3e8;color:#1e765b}
+.login-card h2{color:#173e32;font-size:clamp(28px,3vw,35px);font-weight:900;letter-spacing:-.055em}
+.login-card>p{color:#62796e;line-height:1.7}
+#login-form label,#reset-form label{color:#2c5040;font-weight:800}
+#login-form input,#reset-form input{
+  min-height:54px;border:1px solid #d4e5d9;border-radius:13px;
+  color:#173d30;background:#fbfdfa;padding:12px 16px
+}
+#login-form input:focus,#reset-form input:focus{border-color:#4b9a77;box-shadow:0 0 0 4px rgba(48,154,113,.12)}
+.primary-btn{
+  min-height:53px;border:1px solid #176a54;border-radius:13px;
+  color:white;background:linear-gradient(114deg,#17765e,#115745);
+  font-weight:900;box-shadow:0 10px 25px rgba(22,107,79,.16);
+  transition:transform .18s ease,box-shadow .18s ease
+}
+.primary-btn:hover{background:linear-gradient(114deg,#1c8166,#115745);transform:translateY(-2px);box-shadow:0 14px 25px rgba(22,107,79,.19)}
+.login-card .logout-btn{color:#176951;font-weight:800}
+.login-card .logout-btn:hover{color:#0e4635}
+.dashboard-view{padding:36px 0 85px}
+.dashboard-heading{
+  position:relative;min-height:174px;
+  border:1px solid rgba(155,205,172,.35)!important;border-radius:26px;
+  background:radial-gradient(ellipse at 97% 5%,rgba(255,218,156,.21),transparent 43%),linear-gradient(115deg,#103a31,#195746 78%,#205e4c)!important;
+  padding:clamp(26px,3.5vw,44px);
+  margin-bottom:24px;box-shadow:0 20px 55px rgba(16,70,51,.15)
+}
+.dashboard-heading::after{opacity:.23}
+.dashboard-heading h1{
+  font-size:clamp(33px,3.8vw,48px);font-weight:900;letter-spacing:-.06em;
+  line-height:1.12;color:#fff;margin:12px 0 11px
+}
+.dashboard-heading .eyebrow{color:#ffde9e!important}
+.dashboard-heading p{color:#e6f4ea;line-height:1.75;max-width:720px}
+.admin-freshness{
+  margin-top:17px;border-radius:999px;padding:8px 13px;
+  background:rgba(255,255,255,.085);color:#f9fff9;border:1px solid rgba(232,250,231,.22)
+}
+.admin-freshness::before{background:#ffdc9f}
+.admin-freshness[data-loaded="true"]::before{background:#94e4b9}
+.dashboard-heading .logout-btn{
+  border-radius:12px;background:rgba(255,255,255,.08);
+  border:1px solid rgba(240,254,239,.28);color:#fff;min-height:44px
+}
+.dashboard-heading .logout-btn:hover{background:rgba(255,255,255,.17)}
+.admin-period{
+  padding:clamp(21px,2.9vw,33px);border-radius:23px;
+  border:1px solid #dfece1;background:#fff;
+  box-shadow:0 12px 41px rgba(17,69,46,.055)
+}
+.admin-period-head h2{color:#1a4935;font-weight:900;letter-spacing:-.055em}
+.admin-period-head p{color:#61796c}
+.admin-period-buttons{gap:11px;margin-top:23px}
+.admin-period-buttons button{
+  min-height:55px;border-radius:13px;background:#f6faf6;
+  border:1px solid #d9e8dc;color:#356350;font-weight:850
+}
+.admin-period-buttons button:hover:not([aria-pressed="true"]){background:#eaf5ec;border-color:#a4cfb3}
+.admin-period-buttons button[aria-pressed="true"]{
+  color:#fff;background:#166950;border-color:#166950;
+  box-shadow:0 8px 22px rgba(24,108,76,.18)
+}
+.admin-simple-note{color:#637b6f}
+.admin-more{
+  border:1px solid #deebe0;border-radius:16px;background:#fff;
+  box-shadow:0 8px 30px rgba(20,67,47,.04)
+}
+.admin-more summary{color:#285643}
+.admin-more[open] summary{color:#176a52}
+.admin-more :is(select,input){border-radius:11px;border-color:#d4e6d9}
+.refresh-btn{
+  min-height:44px;border-radius:12px;border:1px solid #d2e6d6;
+  color:#1e654b;background:#eef7ef;font-weight:800
+}
+.refresh-btn:hover{background:#e2f1e5;color:#134e3a}
+.admin-stats-heading h2{color:#184432;font-weight:900;letter-spacing:-.05em}
+.admin-stats-heading p,.dashboard-status{color:#65786c}
+.stat-grid{gap:18px}
+.stat-card{
+  border:1px solid #dfe9df;border-radius:21px;background:#fff;
+  padding:clamp(20px,2.5vw,30px);
+  box-shadow:0 13px 39px rgba(20,61,43,.06)
+}
+.stat-card .stat-icon{
+  width:49px;height:49px;border-radius:15px;background:#e3f2e7;color:#1c785a
+}
+.stat-card>span{color:#5d7467;font-weight:750}
+.stat-card>strong,#time-summary .stat-card>strong{color:#173e30;letter-spacing:-.065em;font-weight:900}
+.stat-card>small{color:#7a8b7f}
+.chart-card,.rank-card{
+  border:1px solid #deeadf;border-radius:23px;background:#fff;
+  box-shadow:0 13px 38px rgba(18,62,43,.06);padding:clamp(21px,2.6vw,30px)
+}
+.card-head{gap:15px}
+.card-head h2{color:#1e503d;font-weight:900;letter-spacing:-.045em}
+.eyebrow.small{color:#168063!important}
+.subtle{color:#638072}
+.rank-list{min-width:0}
+.rank-title,.rank-title>span,.rank-title strong{color:#244b39}
+.rank-bar,.rank-bar-fill{border-radius:999px}
+.rank-bar-fill{background:linear-gradient(90deg,#238963,#6ec5a0)}
+.chart-card .daily-chart{min-width:0}
+.admin-help{
+  border:1px solid #e1ece1;border-radius:18px;background:#fff;
+  box-shadow:0 8px 24px rgba(18,68,42,.04)
+}
+.admin-help summary{color:#255842;font-weight:850}
+footer{color:#688171}
+footer a{color:#176b52}
+@media(max-width:900px){
+  .login-view{gap:20px}
+  .login-intro{min-height:0;padding:31px}
+  .login-intro h1{font-size:clamp(36px,6vw,54px)}
+}
+@media(max-width:650px){
+  .topbar{min-height:70px}
+  .brand{font-size:15px}.brand img{width:41px;height:41px}
+  main{width:min(1200px,calc(100% - 28px))}
+  .login-view{padding-block:23px 42px}
+  .login-intro{padding:27px 24px;border-radius:20px}
+  .login-card{border-radius:20px;padding:26px 21px}
+  .dashboard-view{padding:22px 0 50px}
+  .dashboard-heading{border-radius:20px;padding:25px 20px}
+  .dashboard-heading h1{font-size:clamp(29px,8vw,38px)}
+  .admin-period{padding:20px 16px;border-radius:18px}
+  .admin-period-buttons{gap:9px}
+  .admin-period-buttons button{min-height:49px;font-size:12px}
+  .stat-grid{gap:10px}
+  .stat-card{padding:19px 15px;border-radius:17px}
+  .chart-card,.rank-card{padding:20px 16px;border-radius:18px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.primary-btn{transition:none}}
