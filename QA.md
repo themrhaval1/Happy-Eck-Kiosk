@@ -1,30 +1,37 @@
-# Happy Eck – Qualität und Freigabestatus (12. Oktober 2026)
+# Happy Eck – Qualitätsprüfung und offene Aufgaben (29. November 2026)
 
-**Nur Entwurf. Keine Veröffentlichung, kein Merge und keine Änderung an `main`.**
+## Stand
 
-## Aktueller Aufbau
+Diese Datei dokumentiert die Änderungen der Website-Überarbeitung auf dem Branch `design/happy-eck-complete-20261129`. Frühere Versionen sind bereits in `main` übernommen worden. Eine GitHub-Zusammenführung beweist jedoch **nicht**, dass die Domain schon neu ausgeliefert wurde.
 
-- `index.html`: klarer Seiteninhalt, Hauptnavigation, Sortiment, Angebot, Öffnungszeiten, GLS, Kontakt, Social Media, Bewertungen, Anfahrt, Impressum und Datenschutz.
-- `assets/luxury.css`: ein zusammenhängendes visuelles System (dunkles Tannengrün, Champagnergold, klare Typografie, responsives Layout).
-- `assets/luxury.js`: mobile Navigation, Fortschrittsanzeige, sichtbarkeitsgesteuerte Animation, dezente Hover-Tiefe, Effektschalter und Unterstützung für reduzierte Bewegung.
-- Die früheren Dateien `assets/site.css`, `assets/site.js` und der Produktkatalog verbleiben zur Nachvollziehbarkeit im Repository, werden von der aktuellen Startseite aber **nicht eingebunden**.
+## Im Code verbessert
 
-## Bei GitHub direkt geprüfte Punkte
+- Alle zehn öffentlichen HTML-Seiten teilen die aktuelle Designschicht und eine kleine Komfortdatei.
+- Konsistente Footer-Navigation mit Direktzugriff auf Bestellungen, Öffnungszeiten, Kontakt, Impressum und Datenschutz.
+- Die zu Impressum/Datenschutz gehörenden Details werden bei Direktlink `/#...` geöffnet.
+- Mehr Sprunglinks, verständlichere Navigation und mobile Menü-Beschriftungen.
+- FAQ auf der Startseite und drei einfache Bestellschritte auf der Bestellseite.
+- Verwaister Demoeintrag „Test Karte“ aus dem öffentlichen Gutscheinkatalog entfernt.
+- Leere Bestätigungseiten aus der Suchmaschinenindexierung ausgeschlossen.
+- Canonical- und Social-Media-Metadaten an den bisher fehlenden Stellen ergänzt.
+- Vorhandene Öffnungszeiten bleiben Kiosk 08:30–00:00 (Freitag/Samstag bis 01:00) und GLS 08:30–00:00. Live-Status benutzt Europe/Berlin.
+- Der Adminbereich bleibt privat und zeigt ausschließlich Websitestatistiken, keine Verkäufe. Anmeldung und API-Logik wurden nicht umgebaut.
+- Datenschutztexte präzisieren die eingesetzte eigene, cookielose Ereigniszählung. **Keine juristische Prüfung erfolgt.**
+- Statische Regressionstests im Testpaket ergänzt.
 
-- 7 öffnende und 7 schließende `section`-Elemente.
-- Keine doppelten HTML-IDs.
-- Alle internen `#`-Links verweisen auf vorhandene IDs.
-- Alle lokalen, in der aktuellen Seite referenzierten Assets sind im Entwurfsbranch vorhanden.
-- Adresse, Telefon, E-Mail, WhatsApp, Instagram, TikTok und Rechtstexte weiterhin vorhanden.
-- Das Design enthält keine externen Animationsbibliotheken.
-- Der JavaScript-Effektschalter und die Abfrage `prefers-reduced-motion` sind im Quelltext vorhanden.
+## Nachvollziehbare Prüfungen
 
-## Offen – nicht als bestanden werten
+- Änderungen von HTML/CSS/JS gegengeprüft, interne Referenzen und Anker abgleichbar mit `tests/site.test.mjs`.
+- CSS-Klammerpaare und IDs zusätzlich im Bearbeitungsprozess geprüft.
+- Keine externen Formulardienste live ausgelöst.
 
-- Keine erfolgreiche reale Browser-Prüfung in Chrome, Firefox, Safari oder auf Mobilgeräten durchgeführt.
-- Keine Performance-Messung mit Lighthouse, keine WCAG-Auditierung und keine echte Tastatur-/Screenreader-Abnahme.
-- Keine verbindliche rechtliche Prüfung der Datenschutz- und Impressumsangaben.
-- Externe Links nicht Ende-zu-Ende geprüft.
-- Das vorhandene GitHub-Actions-Problem aus den früheren Entwürfen ist nicht als behoben verifiziert.
+## Noch NICHT als bestanden melden
 
-**Die Qualitätsbeschreibung ist ein Entwurfsziel, keine bestätigte 10/10-Bewertung.**
+- Kein erfolgreich ausgeführter vollständiger Playwright-Durchlauf auf aktuellen Browsern dokumentiert.
+- Keine vollständige Live-Domain- oder CDN-Freigabe; Live-Sichtprüfung noch erforderlich.
+- Keine Lighthouse-/Core-Web-Vitals-Messung, keine WCAG-/Screenreader-Zertifizierung.
+- Externe Wolt-, Lieferando-, GLS-, Google- und Apple-Links nicht Ende-zu-Ende verifiziert.
+- Kontakt- und Bewerbungsformular nicht mit realer E-Mail-Zustellung getestet; FormSubmit kann zusätzliche Freischaltung erfordern.
+- Rechtliche Prüfung der Datenschutzhinweise, des Impressums und der Einwilligung in Formulare weiterhin erforderlich.
+
+**Eine Designverbesserung ist keine objektiv bestätigte „10/10“-Bewertung.**
