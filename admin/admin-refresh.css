@@ -185,3 +185,84 @@ footer a{color:#176b52}
   .chart-card,.rank-card{padding:20px 16px;border-radius:18px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.primary-btn{transition:none}}
+
+
+/* Happy Eck v2: stronger hierarchy, readable metrics, quiet interaction details. */
+body{color-scheme:light}
+body .topbar .brand{gap:13px}
+body .dashboard-heading-main{max-width:860px}
+body .dashboard-heading{overflow:hidden;isolation:isolate}
+body .dashboard-heading::before{
+ content:"";position:absolute;right:-110px;bottom:-205px;width:490px;height:490px;
+ border:1px solid rgba(255,235,191,.16);border-radius:50%;z-index:-1;
+ box-shadow:0 0 0 70px rgba(255,255,255,.025),0 0 0 145px rgba(255,255,255,.015);
+ pointer-events:none
+}
+body .dashboard-heading h1{max-width:680px;text-wrap:balance}
+body .admin-period-head h2{font-size:clamp(22px,2.4vw,30px)}
+body .admin-period-buttons button{letter-spacing:-.01em;transition:background .18s ease,transform .18s ease,box-shadow .18s ease}
+body .admin-period-buttons button:active{transform:translateY(1px)}
+body .admin-period-buttons button:focus-visible{outline:3px solid #e2a853;outline-offset:3px}
+body .admin-more summary,body .admin-help summary{min-height:46px;display:flex;align-items:center;gap:8px}
+body .admin-more[open],body .admin-help[open]{box-shadow:0 13px 40px #0e50350c}
+body .admin-stats-heading{margin-top:26px}
+body .admin-stats-heading h2{font-size:clamp(24px,2.65vw,31px)}
+body .stat-grid{align-items:stretch}
+body .stat-card{position:relative;overflow:hidden;min-width:0;transition:transform .2s ease,box-shadow .2s ease}
+body .stat-card::before{content:"";height:4px;position:absolute;left:0;right:0;top:0;background:#b4daca}
+body .stat-card:nth-child(2)::before{background:#efce98}
+body .stat-card:nth-child(3)::before{background:#8ac8c7}
+body .stat-card>strong{font-variant-numeric:tabular-nums}
+body #daily-summary .stat-card:first-child,body #time-summary .stat-card:first-child{
+  color:#fff;background:linear-gradient(129deg,#155341,#20735a);
+  border-color:#1b624b;box-shadow:0 17px 45px rgba(19,95,66,.19)
+}
+body #daily-summary .stat-card:first-child::before,body #time-summary .stat-card:first-child::before{background:#ffd293}
+body #daily-summary .stat-card:first-child>span,body #time-summary .stat-card:first-child>span{color:#e2f4e9}
+body #daily-summary .stat-card:first-child>strong,body #time-summary .stat-card:first-child>strong{color:#fff;font-size:clamp(35px,4.5vw,56px)}
+body #daily-summary .stat-card:first-child>small,body #time-summary .stat-card:first-child>small{color:#c6e7d4}
+body #daily-summary .stat-card:first-child .stat-icon{background:rgba(255,255,255,.15);color:#fff}
+body .stat-card .stat-icon{border-radius:13px}
+body .dashboard-grid{gap:20px}
+body .chart-card,body .rank-card{min-width:0}
+body .card-head h2{font-size:clamp(21px,2.1vw,27px);line-height:1.2}
+body .daily-chart{gap:9px}
+body .chart-bar{background:linear-gradient(180deg,#69b49c,#1b7860);border-radius:9px 9px 3px 3px}
+body .chart-bar-wrap:hover .chart-bar{filter:brightness(.93)}
+body .chart-label{color:#697e70;font-size:11px}
+body .rank-progress{background:#e7f2e9;border-radius:999px}
+body .rank-progress span{background:linear-gradient(90deg,#217c61,#79c3a0);border-radius:999px}
+body .rank-row{padding-block:11px}
+body .rank-title strong{color:#28513d}
+body .dashboard-status{line-height:1.6}
+body #dashboard-status:not(:empty){border-radius:12px}
+body .login-intro{isolation:isolate}
+body .login-card .login-note{color:#74877c}
+body #login-form input,body #reset-form input{width:100%;min-width:0}
+body .refresh-btn:focus-visible,body .primary-btn:focus-visible{outline:3px solid #e2ac60;outline-offset:3px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  body .stat-card:hover{transform:translateY(-3px);box-shadow:0 19px 49px rgba(16,65,41,.12)}
+}
+@media(max-width:820px){
+  body .dashboard-heading{display:flex;flex-direction:column;align-items:stretch;gap:18px}
+  body .dashboard-heading .logout-btn{align-self:flex-start}
+  body .admin-period-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body .admin-period-buttons button{min-width:0}
+}
+@media(max-width:560px){
+  body .dashboard-heading{padding:25px 20px}
+  body .dashboard-heading h1{font-size:clamp(28px,8.5vw,41px)}
+  body .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body #daily-summary .stat-card:first-child{grid-column:1/-1}
+  body .stat-card>strong{font-size:clamp(26px,7vw,42px)}
+  body #daily-summary .stat-card:first-child>strong{font-size:clamp(41px,13vw,56px)}
+  body .rank-title{min-width:0;overflow-wrap:anywhere}
+  body .admin-period-buttons button{min-height:49px}
+  body .chart-card,body .rank-card{padding:19px 15px}
+}
+@media(max-width:350px){
+  body .admin-period-buttons{grid-template-columns:1fr 1fr}
+  body .stat-grid{grid-template-columns:1fr}
+  body #daily-summary .stat-card:first-child{grid-column:auto}
+}
+@media(prefers-reduced-motion:reduce){body .stat-card,body .admin-period-buttons button{transition:none}}
