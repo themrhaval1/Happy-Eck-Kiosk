@@ -147,3 +147,27 @@ test("Main subpages expose a consistent accessible menu",()=>{
     assert.match(source,/src="\/assets\/shop-navigation\.js"/,page);
   }
 });
+
+
+test("Public opening status hooks exist on home, hours and GLS pages",()=>{
+  for(const [page,statusIds] of [
+    ["index.html",["kiosk-live"]],["oeffnungszeiten.html",["kiosk-live","gls-live"]],["gls.html",["gls-live"]]
+  ]){
+    const source=read(page);
+    for(const id of statusIds)assert.ok(source.includes(`id="${id}"`),`${page} missing ${id}`);
+    assert.match(source,/type="module" src="assets\/opening-hours\.mjs"/);
+  }
+  assert.match(read("assets/opening-hours.mjs"),/if\(!kiosk&&!gls\)return/);
+});
+test("GLS schedule is consistent with the published opening hours",()=>{
+  const gls=read("gls.html");
+  assert.doesNotMatch(gls,/08:00/);
+  assert.match(gls,/Jeden Tag/);
+  assert.equal((gls.match(/08:30/g)||[]).length,8);
+});
+test("Admin shortcuts are available after logging in",()=>{
+  const source=read("admin/index.html");
+  for(const page of ["index.html","bestellen.html","kontakt.html"])
+    assert.ok(source.includes(`href="../${page}"`),`Shortcut ${page}`);
+  assert.match(source,/class="admin-shortcuts"/);
+});

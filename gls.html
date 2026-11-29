@@ -109,7 +109,7 @@ footer a{color:#e8d4a6}
 <meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="/assets/shop-colors.css">
 <link rel="stylesheet" href="/assets/shop-subpages.css">
-<link rel="stylesheet" href="/assets/site-refresh.css?v=2">
+<link rel="stylesheet" href="/assets/site-refresh.css?v=3">
 </head>
 <body class="page-gls happy-site shop-subpage shop-gls">
 <header class="shop-header"><div class="shop-nav-wrap">
@@ -122,15 +122,16 @@ footer a{color:#e8d4a6}
 <section class="panel hours" aria-labelledby="hours-title">
 <span class="label">Happy Eck · GLS Service</span>
 <h2 id="hours-title">Öffnungszeiten</h2>
-<div class="time-highlight"><span>Jeden Tag</span><strong>08:00–00:00 Uhr</strong></div>
+<span class="he-live" id="gls-live" data-status="loading" role="status" aria-live="polite"><span class="he-live-dot" aria-hidden="true"></span><span class="hours-live-label">Öffnungsstatus wird geprüft</span></span>
+<div class="time-highlight"><span>Jeden Tag</span><strong>08:30–00:00 Uhr</strong></div>
 <dl class="schedule">
-<div><dt>Montag</dt><dd>08:00–00:00</dd></div>
-<div><dt>Dienstag</dt><dd>08:00–00:00</dd></div>
-<div><dt>Mittwoch</dt><dd>08:00–00:00</dd></div>
-<div><dt>Donnerstag</dt><dd>08:00–00:00</dd></div>
-<div><dt>Freitag</dt><dd>08:00–00:00</dd></div>
-<div><dt>Samstag</dt><dd>08:00–00:00</dd></div>
-<div><dt>Sonntag</dt><dd>08:00–00:00</dd></div>
+<div><dt>Montag</dt><dd>08:30–00:00</dd></div>
+<div><dt>Dienstag</dt><dd>08:30–00:00</dd></div>
+<div><dt>Mittwoch</dt><dd>08:30–00:00</dd></div>
+<div><dt>Donnerstag</dt><dd>08:30–00:00</dd></div>
+<div><dt>Freitag</dt><dd>08:30–00:00</dd></div>
+<div><dt>Samstag</dt><dd>08:30–00:00</dd></div>
+<div><dt>Sonntag</dt><dd>08:30–00:00</dd></div>
 </dl>
 <p class="note">An Feiertagen können die Zeiten abweichen.</p>
 </section>
@@ -156,6 +157,7 @@ footer a{color:#e8d4a6}
 <footer><div class="wrap">© 2026 Happy Eck Kiosk · <a href="index.html">Startseite</a></div></footer>
 <dialog id="gls-route-dialog" class="gls-route-dialog" aria-labelledby="gls-route-heading" aria-describedby="gls-route-address"><div class="gls-route-header"><div><span class="label">ANFAHRT · HAPPY ECK</span><h2 id="gls-route-heading">Karten-App wählen</h2><p id="gls-route-address">Caldenhofer Weg 207 · 59063 Hamm</p></div><button id="gls-route-close" class="gls-route-close" type="button" aria-label="Fenster schließen">×</button></div><div class="gls-route-choices"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Caldenhofer+Weg+207%2C+59063+Hamm" target="_blank" rel="noopener noreferrer"><span class="gls-route-icon gls-google" aria-hidden="true">G</span><span><strong>Google Maps</strong><small>Route öffnen</small></span><span aria-hidden="true">↗</span></a><a href="https://maps.apple.com/?daddr=Caldenhofer+Weg+207%2C+59063+Hamm" target="_blank" rel="noopener noreferrer"><span class="gls-route-icon gls-apple" aria-hidden="true">⌖</span><span><strong>Apple Karten</strong><small>Route öffnen</small></span><span aria-hidden="true">↗</span></a></div></dialog>
 <script>(function(){const modal=document.getElementById("gls-route-dialog"),open=document.getElementById("gls-route-open"),close=document.getElementById("gls-route-close");if(!modal||!open||!close)return;open.addEventListener("click",()=>{if(typeof modal.showModal==="function")modal.showModal();else modal.setAttribute("open","")});close.addEventListener("click",()=>modal.close());modal.addEventListener("click",e=>{if(e.target===modal)modal.close()})})();</script>
+<script type="module" src="assets/opening-hours.mjs"></script>
 <script defer src="assets/analytics.js"></script>
 <script src="/assets/shop-navigation.js" defer></script>
 </body>
