@@ -299,3 +299,87 @@ body .admin-stats-heading p{max-width:48ch}
  body .admin-shortcuts a{border-radius:14px}
 }
 @media(prefers-reduced-motion:reduce){body .admin-shortcuts a{transition:none}}
+
+
+/* Happy Eck 4.0 — finishing touches for the private statistics workspace. */
+body{--he-admin-forest:#164a3a;--he-admin-soft:#eef6ef;--he-admin-border:#dfece2}
+body .he-admin-skip{
+ position:fixed;left:15px;top:-150px;z-index:2000;padding:13px 18px;
+ border:2px solid #26846b;border-radius:12px;background:#fff;color:#194936;
+ font-weight:850;text-decoration:none;box-shadow:0 12px 30px rgba(0,0,0,.2)
+}
+body .he-admin-skip:focus-visible{top:12px}
+body .topbar{border-bottom-color:rgba(222,239,222,.18)}
+body .topbar .brand{min-height:44px}
+body .topbar .brand:focus-visible{outline:3px solid #e8bb78;outline-offset:3px;border-radius:10px}
+body .login-intro{box-shadow:0 25px 65px rgba(15,59,39,.2)}
+body .login-intro h1{max-width:14ch;letter-spacing:-.065em}
+body .login-card{border:1px solid #dfece2}
+body .login-card label{font-weight:850;color:#265440}
+body .login-card input{min-height:52px;border:1px solid #d5e5d9;border-radius:12px}
+body .login-card input:focus-visible{outline:3px solid #80c4a8;outline-offset:2px}
+body .login-card .primary-btn{min-height:53px;border-radius:13px;font-weight:900}
+body .login-note{padding:10px 0 0;border-top:1px solid #e4ede6;line-height:1.75}
+body .dashboard-heading{border-radius:24px}
+body .dashboard-heading-main p{line-height:1.7}
+body .admin-shortcuts a{scroll-margin-top:100px}
+body .admin-shortcuts a:focus-visible{outline:3px solid #e8b56e;outline-offset:3px}
+body .admin-period{box-shadow:0 15px 40px rgba(17,70,44,.075)}
+body .admin-period-buttons button{border-radius:12px}
+body .admin-simple-note{line-height:1.65}
+body .admin-stats-heading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 18px}
+body .admin-stats-heading h2{margin-bottom:0}
+body .stat-card{border-color:#dbe9df}
+body .stat-card>strong{letter-spacing:-.05em;line-height:1.15}
+body .stat-card>small{line-height:1.6}
+body .card-head{gap:12px;flex-wrap:wrap}
+body .card-head h2{max-width:25ch}
+body .rank-card .rank-list{max-width:100%}
+body .rank-title{overflow-wrap:anywhere;gap:10px}
+body .rank-title>span{min-width:0}
+body .chart-card .daily-chart{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-color:#add0bb #edf6ef}
+body .chart-bar-wrap{min-width:0}
+body .dashboard-status{overflow-wrap:anywhere}
+body .admin-help{overflow:hidden}
+body .admin-help summary{cursor:pointer;min-height:48px}
+body .admin-help :is(a,button):focus-visible{outline:3px solid #e8b56e;outline-offset:3px}
+body .time-controls input,body .time-controls select{max-width:100%;border-radius:10px}
+body .dashboard-controls{min-width:0}
+body :is(.logout-btn,.refresh-btn,.primary-btn){touch-action:manipulation}
+@media(max-width:900px){
+ body .admin-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ body .admin-shortcuts a{align-items:flex-start;min-width:0;gap:9px}
+ body .admin-shortcuts a>span:last-child{display:none}
+ body .admin-shortcut-icon{height:36px;width:36px;flex:0 0 36px}
+ body .admin-shortcuts strong{font-size:.84rem}
+ body .admin-shortcuts small{font-size:.69rem}
+}
+@media(max-width:740px){
+ body .admin-shortcuts{grid-template-columns:1fr}
+ body .admin-shortcuts a{min-height:64px;align-items:center;padding:11px 14px}
+ body .admin-shortcuts a>span:last-child{display:block}
+ body .admin-shortcuts strong{font-size:.9rem}
+ body .admin-shortcuts small{font-size:.74rem}
+ body .admin-period-head{display:flex;flex-direction:column;align-items:stretch;gap:14px}
+ body .admin-period-head .refresh-btn{align-self:flex-start;min-height:45px}
+ body .dashboard-heading{padding:26px 21px}
+}
+@media(max-width:560px){
+ body main{width:min(1200px,calc(100% - 24px))}
+ body .login-view{gap:14px}
+ body .login-intro{padding:26px 21px}
+ body .login-card{padding:25px 20px}
+ body .stat-card>strong{font-size:clamp(28px,8vw,42px)}
+ body .dashboard-heading{padding:24px 19px}
+ body .admin-period{padding:18px 15px}
+ body .admin-period-buttons{gap:7px}
+ body .admin-period-buttons button{font-size:.78rem}
+ body .chart-card,body .rank-card{padding:20px 15px}
+}
+@media(prefers-reduced-motion:reduce){
+ body .admin-shortcuts a,body .stat-card,body .admin-period-buttons button{transition:none}
+}
+@media print{
+ body .admin-shortcuts,body .he-admin-skip,body .logout-btn,body #refresh{display:none!important}
+ body .chart-card,body .rank-card,body .stat-card{break-inside:avoid}
+}
