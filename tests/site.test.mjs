@@ -171,3 +171,93 @@ test("Admin shortcuts are available after logging in",()=>{
     assert.ok(source.includes(`href="../${page}"`),`Shortcut ${page}`);
   assert.match(source,/class="admin-shortcuts"/);
 });
+
+
+test("Every public page loads the unified design and progressive UX",()=>{
+  for(const page of pages){
+    const source=read(page);
+    assert.ok(source.includes('href="/assets/site-refresh.css?v=4"'),page+" CSS v4");
+    assert.ok(source.includes('src="/assets/site-ux.js?v=1"'),page+" UX script");
+    assert.match(source,/href="\/#impressum"/,page+" legal link");
+    assert.match(source,/href="\/#datenschutz"/,page+" privacy link");
+    assert.ok(source.includes('id="main"')||source.includes('id="bestellwege"'),page+" main target");
+  }
+  assert.ok(existsSync(join(root,"assets/site-ux.js")));
+});
+
+test("Homepage has native accessible FAQ and anchored legal information",()=>{
+  assert.match(html,/id="faq"/);
+  assert.match(html,/id="he-faq-title"/);
+  assert.match(html,/id="impressum"/);
+  assert.match(html,/id="datenschutz"/);
+  const faq=html.match(/<section class="section he-faq"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(faq);
+  assert.equal((faq.match(/<details>/g)||[]).length,4);
+  for(const url of ["bestellen.html","oeffnungszeiten.html","gls.html","kontakt.html"]){
+    assert.ok(faq.includes('href="'+url+'"'),url);
+  }
+});
+
+test("Order page explains platform-specific checkout and offers legal navigation",()=>{
+  const order=read("bestellen.html");
+  assert.match(order,/class="he-order-help"/);
+  assert.match(order,/id="he-order-help-title"/);
+  assert.equal((order.match(/class="he-order-step-number"/g)||[]).length,3);
+  assert.match(order,/WhatsApp-Anfragen bestätigen wir erst im Chat/);
+});
+
+test("The voucher directory contains no public demo products",()=>{
+  const credit=read("guthaben.html");
+  const match=credit.match(/const items=(\[[^\n]*\]);/);
+  assert.ok(match);
+  const items=JSON.parse(match[1]);
+  assert.equal(items.length,68);
+  assert.ok(!items.some(item=>item.n==="Test Karte"));
+  assert.match(credit,/id="results" class="grid"/);
+  assert.match(credit,/id="filters" role="group"/);
+});
+
+test("Confirmation pages are noindex and accessible",()=>{
+  for(const page of ["kontakt-erfolg.html","bewerbung-erfolg.html"]){
+    const source=read(page);
+    assert.match(source,/name="robots" content="noindex,follow"/);
+    assert.match(source,/class="he-confirm-nav"/);
+    assert.match(source,/class="he-skip" href="#main"/);
+  }
+});
+
+test("Opening hours and directions have canonical URLs",()=>{
+  for(const page of ["oeffnungszeiten.html","anfahrt/index.html"]){
+    const source=read(page);
+    const canonical=page==="anfahrt/index.html"?"https://happyeck.de/anfahrt/":"https://happyeck.de/oeffnungszeiten.html";
+    assert.ok(source.includes('rel="canonical" href="'+canonical+'"'));
+  }
+});
+
+test("Mobile menus close on navigation and keep accessible labels",()=>{
+  const home=read("assets/home-shop.js");
+  const sub=read("assets/shop-navigation.js");
+  assert.match(home,/aria-label/);
+  assert.match(sub,/aria-label/);
+  assert.match(sub,/nav\.addEventListener\('click'/);
+  assert.match(home,/addEventListener\('resize'/);
+  assert.match(sub,/addEventListener\('resize'/);
+});
+
+test("Admin retains secure login and has a skip link",()=>{
+  const admin=read("admin/index.html");
+  assert.match(admin,/href="#main">Zum Inhalt springen/);
+  assert.match(admin,/admin-refresh\.css\?v=4/);
+  assert.match(admin,/Content-Security-Policy/);
+  assert.match(admin,/id="login-form"/);
+  assert.match(admin,/id="dashboard-view"/);
+  assert.match(admin,/dashboard\.js\?v=8/);
+});
+
+test("The new shared CSS files have balanced declarations",()=>{
+  for(const filename of ["assets/site-refresh.css","admin/admin-refresh.css"]){
+    const code=read(filename);
+    assert.equal((code.match(/{/g)||[]).length,(code.match(/}/g)||[]).length,filename+" braces");
+    assert.equal((code.match(/\(/g)||[]).length,(code.match(/\)/g)||[]).length,filename+" parentheses");
+  }
+});
