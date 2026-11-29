@@ -22,7 +22,7 @@
 <meta property="og:image" content="https://happyeck.de/assets/happy-eck-real-kiosk.jpg">
 <link rel="stylesheet" href="/assets/shop-colors.css">
 <link rel="stylesheet" href="assets/home-shop.css?v=5">
-<link rel="stylesheet" href="/assets/site-refresh.css?v=2">
+<link rel="stylesheet" href="/assets/site-refresh.css?v=3">
 </head><body class="site-page page-home happy-site">
 <a class="skip" href="#main">Zum Inhalt springen</a>
 <header><div class="wrap top">
@@ -39,6 +39,7 @@
       <span class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> DEIN KIOSK IN HAMM</span>
       <h1 id="kiosk-hero-title">Dein Kiosk.<br><span>Dein Eck.</span></h1>
       <p class="kiosk-hero-lead">Kalte Getränke, Snacks und Kaffee für unterwegs. Bei uns kannst du auch GLS-Pakete abgeben, Guthaben aufladen oder online bestellen.</p>
+<div class="he-status-row"><span class="he-live" id="kiosk-live" data-status="loading" role="status" aria-live="polite"><span class="he-live-dot" aria-hidden="true"></span><span class="hours-live-label">Öffnungsstatus wird geprüft</span></span><span class="he-status-note">Reguläre Zeiten · Feiertage können abweichen</span></div>
       <div class="kiosk-hero-actions">
         <a class="btn kiosk-hero-primary" href="bestellen.html">Online bestellen <span aria-hidden="true">↗</span></a>
         <a class="btn kiosk-hero-secondary directions-trigger" href="/anfahrt/" id="open-directions">Anfahrt ansehen <span aria-hidden="true">↗</span></a>
@@ -62,9 +63,9 @@
   </div>
 </section>
 <div class="he-quickbar" aria-label="Happy Eck auf einen Blick"><div class="wrap he-quickbar-grid">
-  <a href="/anfahrt/"><span class="he-quick-icon" aria-hidden="true">⌖</span><span><strong>Direkt in Hamm</strong><small>Caldenhofer Weg 207 · 59063 Hamm</small></span><span class="he-quick-arrow" aria-hidden="true">↗</span></a>
-  <a href="bestellen.html"><span class="he-quick-icon" aria-hidden="true">↗</span><span><strong>Einfach bestellen</strong><small>Wolt · Lieferando · WhatsApp</small></span><span class="he-quick-arrow" aria-hidden="true">↗</span></a>
-  <a href="gls.html"><span class="he-quick-icon" aria-hidden="true">▣</span><span><strong>GLS Paketshop</strong><small>Pakete abgeben &amp; abholen</small></span><span class="he-quick-arrow" aria-hidden="true">↗</span></a>
+  <a href="/anfahrt/"><span class="he-quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span><strong>Direkt in Hamm</strong><small>Caldenhofer Weg 207 · 59063 Hamm</small></span><span class="he-quick-arrow" aria-hidden="true">↗</span></a>
+  <a href="bestellen.html"><span class="he-quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 8h15l-1 13h-13zM9 8V6a3 3 0 0 1 6 0v2"/><path d="m9.2 14 2 2 3.7-4"/></svg></span><span><strong>Einfach bestellen</strong><small>Wolt · Lieferando · WhatsApp</small></span><span class="he-quick-arrow" aria-hidden="true">↗</span></a>
+  <a href="gls.html"><span class="he-quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2.5 9 5v9l-9 5-9-5v-9zM3 7.5l9 5 9-5M12 12.5v9M7.5 5l9 5"/></svg></span><span><strong>GLS Paketshop</strong><small>Pakete abgeben &amp; abholen</small></span><span class="he-quick-arrow" aria-hidden="true">↗</span></a>
 </div></div>
 <section class="section service-section" id="services" aria-labelledby="service-title">
 <div class="wrap">
@@ -160,6 +161,7 @@
 </nav>
 </div></footer>
 
+<script type="module" src="assets/opening-hours.mjs"></script>
 <script src="assets/home-shop.js" defer></script>
 
 <script>(function(){const dialog=document.getElementById("directions-dialog");const open=document.getElementById("open-directions");const close=document.getElementById("close-directions");if(!dialog||!open||!close||typeof dialog.showModal!=="function")return;open.setAttribute("aria-haspopup","dialog");open.setAttribute("aria-controls","directions-dialog");open.addEventListener("click",event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;dialog.showModal();event.preventDefault()});close.addEventListener("click",()=>dialog.close());dialog.addEventListener("click",event=>{if(event.target===dialog)dialog.close()});})();</script>

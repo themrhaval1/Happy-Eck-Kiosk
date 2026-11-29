@@ -26,7 +26,7 @@ function updateLiveStatus(element,open){
 export function startOpeningHours(){
   const kiosk=document.getElementById("kiosk-live");
   const gls=document.getElementById("gls-live");
-  if(!kiosk||!gls)return;
+  if(!kiosk&&!gls)return;
   const refresh=()=>{
     try{
       const status=getBerlinOpeningStatus();

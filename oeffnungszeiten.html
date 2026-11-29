@@ -14,7 +14,7 @@
 .hours-links{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px}
 .hours-links a{color:var(--teal);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 </style>
-<link rel="stylesheet" href="/assets/site-refresh.css?v=2">
+<link rel="stylesheet" href="/assets/site-refresh.css?v=3">
 </head><body class="site-page page-hours happy-site shop-subpage shop-hours"><a class="skip" href="#main">Zum Inhalt springen</a><header class="shop-header"><div class="shop-nav-wrap">
   <a class="shop-brand" href="/" aria-label="Happy Eck Kiosk Startseite"><img src="/assets/logo.jpg" alt="" width="42" height="42"><span>HAPPY ECK<small>KIOSK IN HAMM</small></span></a>
   <button class="shop-menu" type="button" aria-expanded="false" aria-controls="shop-main-nav">Menü</button>
@@ -24,11 +24,13 @@
   <p class="hours-address">Caldenhofer Weg 207 · 59063 Hamm</p>
   <div class="hours-card">
     <h2>Happy Eck Kiosk</h2>
+    <span class="he-live" id="kiosk-live" data-status="loading" role="status" aria-live="polite"><span class="he-live-dot" aria-hidden="true"></span><span class="hours-live-label">Öffnungsstatus wird geprüft</span></span>
     <dl><div><dt>Montag – Donnerstag</dt><dd>08:30 – 00:00 Uhr</dd></div><div><dt>Freitag – Samstag</dt><dd>08:30 – 01:00 Uhr</dd></div><div><dt>Sonntag</dt><dd>08:30 – 00:00 Uhr</dd></div></dl>
     <p class="hours-note">Freitag und Samstag bis 01:00 Uhr am nächsten Morgen.</p>
   </div>
   <div class="hours-card" id="gls">
     <h2>GLS Paketshop</h2>
+    <span class="he-live" id="gls-live" data-status="loading" role="status" aria-live="polite"><span class="he-live-dot" aria-hidden="true"></span><span class="hours-live-label">Öffnungsstatus wird geprüft</span></span>
     <dl><div><dt>Montag – Sonntag</dt><dd>08:30 – 00:00 Uhr</dd></div></dl>
   </div>
   <p class="hours-note">Feiertage und Sonderöffnungszeiten können abweichen.</p>
@@ -48,6 +50,7 @@
         <p>Du hast im Rahmen der gesetzlichen Voraussetzungen Rechte auf Auskunft, Berichtigung, Löschung, Einschränkung und Widerspruch sowie ein Beschwerderecht bei der zuständigen Datenschutzaufsicht.</p>
       </details>
 </div></footer>
+<script type="module" src="assets/opening-hours.mjs"></script>
 <script defer src="assets/analytics.js"></script>
 <script src="/assets/shop-navigation.js" defer></script>
 </body></html>
