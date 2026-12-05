@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="assets/home-shop.css?v=5">
 <link rel="stylesheet" href="/assets/site-refresh.css?v=4">
 <link rel="stylesheet" href="/assets/home-mobile-refresh.css?v=1">
-  <link rel="stylesheet" href="/assets/site-green-v2.css?v=1">
+  <link rel="stylesheet" href="/assets/home-professional.css?v=1">
   <link rel="stylesheet" href="/assets/site-compact-type.css?v=4">
 </head><body class="site-page page-home happy-site">
 <a class="skip" href="#main">Zum Inhalt springen</a>
@@ -32,7 +32,7 @@
 <a class="brand" href="index.html" aria-label="Happy Eck Kiosk"><img src="assets/logo.jpg" alt="" width="46" height="46"><span>HAPPY ECK<small>KIOSK IN HAMM</small></span></a>
 <button type="button" class="menu-btn" aria-expanded="false" aria-controls="nav-links">Menü ☰</button>
 <nav class="nav" id="nav-links" aria-label="Hauptnavigation">
-<a href="#sortiment">Sortiment</a><a href="gls.html">GLS Paketshop</a><a href="guthaben.html">Guthaben</a><a href="oeffnungszeiten.html">Öffnungszeiten</a><a href="kontakt.html">Kontakt</a>
+<a href="#getraenke">Getränke</a><a href="#sortiment">Sortiment</a><a href="gls.html">GLS Paketshop</a><a href="guthaben.html">Guthaben</a><a href="oeffnungszeiten.html">Öffnungszeiten</a><a href="kontakt.html">Kontakt</a>
 <a class="nav-cta" href="bestellen.html">Online bestellen ↗</a>
 </nav></div></header>
 <main id="main">
@@ -63,6 +63,32 @@
       <p>Freitag und Samstag bis 01:00 Uhr am nächsten Morgen. Feiertage können abweichen.</p>
     </aside>
     </div>
+  </div>
+</section>
+<section class="drink-showcase" id="getraenke" aria-labelledby="drinks-title">
+  <div class="wrap">
+    <div class="drink-head">
+      <div>
+        <span class="kicker">GUT GEKÜHLT · DIREKT UM DIE ECKE</span>
+        <h2 id="drinks-title">Dein Drink wartet schon.</h2>
+        <p>Cola, Eistee, Säfte, Energy und mehr: Entdecke die Getränkeauswahl im Happy Eck Kiosk.</p>
+      </div>
+      <a class="drink-order-link" href="bestellen.html">Getränke bestellen</a>
+    </div>
+    <div class="drink-toolbar">
+      <label class="drink-search"><span class="sr-only">Getränk suchen</span><input id="drink-search" type="search" autocomplete="off" placeholder="Zum Beispiel Red Bull, Cola oder Eistee"></label>
+      <div class="drink-filters" id="drink-filters" role="group" aria-label="Getränkekategorien">
+        <button class="drink-filter" type="button" data-drink-filter="all" aria-pressed="true">Alle Getränke</button>
+        <button class="drink-filter" type="button" data-drink-filter="soft" aria-pressed="false">Softdrinks</button>
+        <button class="drink-filter" type="button" data-drink-filter="fruit" aria-pressed="false">Säfte &amp; Frucht</button>
+        <button class="drink-filter" type="button" data-drink-filter="energy" aria-pressed="false">Energy</button>
+        <button class="drink-filter" type="button" data-drink-filter="water" aria-pressed="false">Wasser &amp; Sport</button>
+      </div>
+    </div>
+    <p class="drink-results" id="drink-results" role="status" aria-live="polite">Getränke werden geladen …</p>
+    <div class="drink-grid" id="drink-grid"></div>
+    <div class="drink-more-row"><button class="drink-more" id="drink-more" type="button" hidden>Weitere Getränke anzeigen</button></div>
+    <p class="drink-note">Auswahl und Verfügbarkeit können sich ändern. Aktuelle Preise siehst du im Kiosk oder beim jeweiligen Bestellangebot.</p>
   </div>
 </section>
 <section class="dpd-notice" aria-labelledby="dpd-title"><div class="wrap dpd-notice-inner"><span class="dpd-badge" aria-hidden="true">DPD</span><div class="dpd-copy"><span class="dpd-eyebrow">NEU AB 1. JANUAR 2027</span><h2 id="dpd-title">DPD Paketshop bei Happy Eck</h2><p>Ab dem 1. Januar 2027 kannst du bei uns auch DPD-Pakete abgeben und abholen.</p></div><time class="dpd-date" datetime="2027-01-01">Start: 01.01.2027</time></div></section>
@@ -175,6 +201,7 @@
 
 <script type="module" src="assets/opening-hours.mjs"></script>
 <script src="assets/home-shop.js" defer></script>
+<script src="assets/drinks-showcase.js?v=1" defer></script>
 
 <script>(function(){const dialog=document.getElementById("directions-dialog");const open=document.getElementById("open-directions");const close=document.getElementById("close-directions");if(!dialog||!open||!close||typeof dialog.showModal!=="function")return;open.setAttribute("aria-haspopup","dialog");open.setAttribute("aria-controls","directions-dialog");open.addEventListener("click",event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;dialog.showModal();event.preventDefault()});close.addEventListener("click",()=>dialog.close());dialog.addEventListener("click",event=>{if(event.target===dialog)dialog.close()});})();</script>
 <script src="assets/gallery-viewer.js?v=1" defer></script>
