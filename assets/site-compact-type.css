@@ -261,3 +261,7 @@ body.shop-subpage .action-copy small{font-size:.78rem}
   body.shop-subpage .action-copy strong{font-size:.82rem}
   body.shop-subpage .action-copy small{font-size:.72rem}
 }
+
+/* Keep the parcel announcement clear of the quick links below it */
+body.page-home .dpd-notice{position:relative;z-index:1}
+body.page-home .he-quickbar{margin-top:0}
