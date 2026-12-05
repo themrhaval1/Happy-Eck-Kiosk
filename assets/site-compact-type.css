@@ -265,3 +265,9 @@ body.shop-subpage .action-copy small{font-size:.78rem}
 /* Keep the parcel announcement clear of the quick links below it */
 body.page-home .dpd-notice{position:relative;z-index:1}
 body.page-home .he-quickbar{margin-top:0}
+
+/* Keep the date, heading and full announcement visible in one compact band */
+body.page-home .dpd-notice-inner{min-height:100px;padding-block:14px}
+@media(max-width:600px){
+  body.page-home .dpd-notice-inner{min-height:94px;padding-block:10px}
+}
