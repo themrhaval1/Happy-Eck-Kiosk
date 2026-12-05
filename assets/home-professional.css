@@ -168,3 +168,16 @@ body.page-home .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:
  body.page-home .drink-card{min-height:128px;padding:14px;border-radius:14px}
  body.page-home .drink-card h3{font-size:.92rem}
 }
+
+
+/* Remove remaining legacy green surfaces on the home page */
+body.page-home .kiosk-storefront figcaption{background:#fff!important;color:#191c22!important}
+body.page-home .kiosk-storefront figcaption strong{color:#191c22!important}
+body.page-home .kiosk-storefront figcaption small{color:#737a83!important}
+body.page-home .kiosk-hours{background:#fff!important;color:#191c22!important}
+body.page-home .kiosk-hours h2{color:#191c22!important}
+body.page-home .kiosk-hours dt{color:#4b525b!important}
+body.page-home .kiosk-hours dd{color:#df6b20!important}
+body.page-home .kiosk-hours p{color:#737a83!important}
+body.page-home .kiosk-hours dl div{border-color:#e5e7ea!important}
+body.page-home .he-back-to-top{background:#f1792b!important;border:1px solid #f1792b!important;color:#191c22!important;box-shadow:0 10px 24px rgba(20,25,32,.16)!important}
