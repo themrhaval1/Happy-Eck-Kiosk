@@ -1,0 +1,170 @@
+/* Happy Eck — polished orange, ink and soft-white refresh */
+:root{
+  --paper:#f6f7f8;
+  --white:#fff;
+  --ink:#191c22;
+  --muted:#656c75;
+  --dark:#171a20;
+  --teal:#ef7628;
+  --warm:#ffb74e;
+  --line:#e4e6e9;
+  --he-shadow:0 18px 48px rgba(20,25,32,.08);
+  color-scheme:light;
+}
+html{scroll-padding-top:92px}
+body.happy-site{margin:0;background:#f6f7f8!important;color:#191c22!important;line-height:1.6}
+body.happy-site .wrap,body.happy-site .shop-nav-wrap{width:min(1200px,calc(100% - clamp(32px,7vw,96px)));max-width:1200px}
+body.happy-site :is(h1,h2,h3){text-wrap:balance}
+body.happy-site :is(p,li){text-wrap:pretty}
+body.happy-site :is(a,button,input,textarea,select,summary):focus-visible{outline:3px solid #f59a38!important;outline-offset:3px}
+body.page-home>header{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94)!important;border-bottom:1px solid #e7e8eb!important;box-shadow:0 5px 24px rgba(22,25,31,.05)!important;backdrop-filter:blur(16px)}
+body.page-home .top{min-height:78px}
+body.page-home .brand{gap:12px;color:#191c22!important;font-size:1rem}
+body.page-home .brand img{width:46px;height:46px;border-radius:14px;object-fit:cover}
+body.page-home .brand small{color:#747b84!important}
+body.page-home .nav{gap:clamp(4px,.9vw,13px)}
+body.page-home .nav a:not(.nav-cta){color:#444b54!important;border-radius:999px;padding:9px 11px;text-decoration:none}
+body.page-home .nav a:not(.nav-cta):hover{background:#f3f4f5!important;color:#e56b1d!important}
+body.page-home .nav-cta{background:#f1792b!important;border-color:#f1792b!important;box-shadow:0 8px 18px rgba(241,121,43,.2)!important;border-radius:999px;padding:11px 17px}
+body.page-home .menu-btn{border:1px solid #dfe1e5!important;border-radius:12px!important;background:#fff!important;color:#1a1d23!important;min-height:46px}
+body.page-home .kiosk-hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 86% 12%,rgba(255,170,76,.22),transparent 30%),linear-gradient(120deg,#171a20 0%,#242932 56%,#171a20 100%)!important;color:#fff!important}
+body.page-home .kiosk-hero:after{content:"";position:absolute;inset:auto -12vw -22vw auto;width:48vw;height:48vw;border:1px solid rgba(255,255,255,.08);border-radius:50%;pointer-events:none}
+body.page-home .kiosk-hero-grid{position:relative;z-index:1;width:min(1200px,calc(100% - clamp(32px,7vw,96px)));grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(32px,5vw,68px);padding-block:clamp(42px,6.2vw,86px)}
+body.page-home .kiosk-hero-copy{align-self:center}
+body.page-home .kiosk-hero .eyebrow{color:#ffd39e!important;font-size:.73rem;font-weight:800;letter-spacing:.14em}
+body.page-home .kiosk-hero .eyebrow-dot{background:#f1792b!important;box-shadow:0 0 0 5px rgba(241,121,43,.16)}
+body.page-home .kiosk-hero h1{font-size:clamp(3.2rem,6.4vw,6.3rem)!important;line-height:.96!important;letter-spacing:-.075em!important;color:#fff!important;margin:18px 0 22px!important}
+body.page-home .kiosk-hero h1 span{color:#ffad59!important}
+body.page-home .kiosk-hero-lead{max-width:45ch;color:#d7d9de!important;font-size:clamp(1.02rem,1.25vw,1.16rem)!important;line-height:1.7!important}
+body.page-home .he-live{background:rgba(255,255,255,.1)!important;color:#fff!important;border:1px solid rgba(255,255,255,.16)!important}
+body.page-home .he-live-dot{background:#ffc36f!important}
+body.page-home .he-status-note{color:#c4c8ce!important}
+body.page-home .kiosk-hero-actions{gap:12px;margin-top:27px}
+body.page-home .kiosk-hero-actions .btn{min-height:52px;padding:13px 20px;border-radius:999px;font-weight:750}
+body.page-home .kiosk-hero-primary{background:#f1792b!important;border-color:#f1792b!important;color:#191c22!important;box-shadow:0 11px 24px rgba(241,121,43,.24)}
+body.page-home .kiosk-hero-primary:hover{background:#ff994b!important}
+body.page-home .kiosk-hero-secondary{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.24)!important;color:#fff!important}
+body.page-home .kiosk-hero-links{gap:10px;margin-top:22px}
+body.page-home .kiosk-hero-links a{border:1px solid rgba(255,255,255,.14)!important;background:rgba(255,255,255,.055)!important;border-radius:14px!important;padding:13px 16px}
+body.page-home .kiosk-hero-links strong{color:#fff!important}
+body.page-home .kiosk-hero-links span{color:#c6c9cf!important}
+body.page-home .kiosk-storefront{overflow:hidden;border:1px solid rgba(255,255,255,.14)!important;border-radius:24px!important;background:#fff!important;box-shadow:0 28px 75px rgba(0,0,0,.24)!important}
+body.page-home .kiosk-storefront>img{width:100%;height:clamp(270px,32vw,420px);object-fit:cover}
+body.page-home .kiosk-storefront figcaption{min-height:78px;padding:13px 17px}
+body.page-home .kiosk-storefront figcaption>img{border-radius:12px}
+body.page-home .kiosk-storefront figcaption strong{color:#1b1e24!important}
+body.page-home .kiosk-storefront figcaption small{color:#767d86!important}
+body.page-home .storefront-photo-link{color:#df681d!important}
+body.page-home .kiosk-hours{border:1px solid #e8e9eb!important;border-radius:18px!important;box-shadow:0 12px 32px rgba(20,25,32,.08)!important}
+body.page-home .dpd-notice{background:#fff!important;border:1px solid #f0dfcf!important;border-radius:20px!important;box-shadow:0 12px 28px rgba(20,25,32,.05)!important}
+body.page-home .dpd-badge{background:#171a20!important;color:#fff!important;border-radius:12px!important}
+body.page-home .dpd-eyebrow{color:#db641a!important}
+body.page-home .he-quickbar{background:#fff!important;border-block:1px solid #e7e8eb!important}
+body.page-home .he-quickbar-grid>a{color:#191c22!important}
+body.page-home .he-quick-icon{background:#fff1e6!important;color:#e96e20!important}
+body.page-home .he-quickbar-grid strong{color:#191c22!important}
+body.page-home .he-quickbar-grid small{color:#707780!important}
+body.page-home .section{padding-block:clamp(54px,7vw,92px)}
+body.page-home .service-section,body.page-home .intro-section,body.page-home .he-faq{background:#fff!important}
+body.page-home .kicker{color:#dc681e!important;letter-spacing:.13em}
+body.page-home .section-title{color:#191c22!important;font-size:clamp(2rem,3.8vw,3.4rem)!important;letter-spacing:-.055em!important}
+body.page-home .section-lead,body.page-home .intro-detail p,body.page-home .he-faq-intro>p{color:#69717b!important}
+body.page-home .service-card{border:1px solid #e6e8eb!important;border-radius:20px!important;background:#fff!important;box-shadow:0 9px 26px rgba(20,25,32,.04)!important;transition:transform .2s ease,box-shadow .2s ease}
+body.page-home .service-card:hover{transform:translateY(-4px);box-shadow:0 18px 36px rgba(20,25,32,.1)!important}
+body.page-home .service-icon{background:#fff1e6!important;color:#e96e20!important;border-radius:14px!important}
+body.page-home .service-card h3{color:#191c22!important}
+body.page-home .service-card p{color:#68707a!important}
+body.page-home .service-card strong{color:#dc681e!important}
+body.page-home .assortment-grid li{border:1px solid #e5e7ea!important;border-radius:16px!important;background:#fff!important}
+body.page-home .assortment-grid strong{color:#191c22!important}
+body.page-home .assortment-grid span{color:#68707a!important}
+body.page-home .delivery-note{border:1px solid #eadfd7!important;border-radius:20px!important;background:#fff!important}
+body.page-home .delivery-note h3{color:#191c22!important}
+body.page-home .delivery-note p{color:#68707a!important}
+body.page-home .delivery-actions .btn{background:#191c22!important;border-color:#191c22!important;color:#fff!important;border-radius:999px!important}
+body.page-home .delivery-actions .btn:last-child{background:#f1792b!important;border-color:#f1792b!important;color:#191c22!important}
+body.page-home .visit-section{background:#191c22!important;color:#fff!important}
+body.page-home .visit-section .section-title,body.page-home .visit-section address{color:#fff!important}
+body.page-home .visit-section .kicker{color:#ffb875!important}
+body.page-home .visit-actions .btn{background:#f1792b!important;border-color:#f1792b!important;color:#191c22!important;border-radius:999px!important}
+body.page-home .visit-actions .ghost-dark{background:transparent!important;border-color:rgba(255,255,255,.4)!important;color:#fff!important}
+body.page-home .he-faq{border-top:1px solid #e8e9eb}
+body.page-home .he-faq-items details{border-bottom:1px solid #e7e8eb!important}
+body.page-home .he-faq-items summary{color:#191c22!important}
+body.page-home .he-faq-items p,body.page-home .he-faq-items a{color:#68707a!important}
+body.page-home .he-faq-contact{color:#df681d!important}
+body.page-home .shop-gallery{background:#f0f2f4!important}
+body.page-home .gallery-tile,body.page-home .gallery-zoom{border-radius:16px!important;overflow:hidden}
+body.page-home .gallery-notice{color:#747b84!important}
+body.page-home footer{background:#171a20!important;color:#fff!important}
+body.page-home footer .brand{color:#fff!important}
+body.page-home footer .brand small,body.page-home footer p{color:#c4c8ce!important}
+body.page-home footer details,body.page-home footer .footer-page-grid a{border-color:rgba(255,255,255,.16)!important}
+body.page-home footer summary,body.page-home footer p,body.page-home footer a{color:#dfe1e5!important}
+body.page-home .he-mobile-actions{background:rgba(255,255,255,.96)!important;border-top:1px solid #e6e8eb!important;box-shadow:0 -8px 24px rgba(20,25,32,.08)!important}
+body.page-home .he-mobile-actions a{border-radius:999px!important}
+body.page-home .he-mobile-order{background:#f1792b!important;color:#191c22!important}
+body.page-home .he-mobile-route{background:#191c22!important;color:#fff!important}
+@media(max-width:900px){
+ body.page-home .kiosk-hero-grid{grid-template-columns:1fr!important;gap:28px!important;padding-block:38px!important}
+ body.page-home .kiosk-hero-copy{max-width:720px}
+ body.page-home .kiosk-hero h1{font-size:clamp(3.1rem,12vw,5.6rem)!important}
+ body.page-home .kiosk-storefront>img{height:clamp(240px,58vw,430px)}
+}
+@media(max-width:600px){
+ body.happy-site .wrap{width:calc(100% - 32px)!important}
+ body.page-home .top{min-height:68px}
+ body.page-home .brand img{width:40px;height:40px}
+ body.page-home .kiosk-hero-grid{width:calc(100% - 32px)!important;padding-block:34px!important}
+ body.page-home .kiosk-hero h1{margin-top:14px!important}
+ body.page-home .kiosk-hero-actions{display:grid;grid-template-columns:1fr 1fr}
+ body.page-home .kiosk-hero-actions .btn{justify-content:center;padding-inline:12px;font-size:.92rem}
+ body.page-home .kiosk-hero-links a{padding:12px 13px}
+ body.page-home .kiosk-storefront{border-radius:18px!important}
+ body.page-home .kiosk-storefront>img{height:250px}
+ body.page-home .kiosk-storefront figcaption{display:grid;grid-template-columns:40px 1fr;gap:10px}
+ body.page-home .storefront-photo-link{grid-column:2}
+ body.page-home .dpd-notice{margin-inline:16px!important;padding:18px!important}
+ body.page-home .he-quickbar-grid{gap:8px}
+ body.page-home .section{padding-block:52px}
+ body.page-home .assortment-grid{grid-template-columns:1fr 1fr!important}
+ body.page-home .he-mobile-actions{padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* Drink directory */
+body.page-home .drink-showcase{padding:clamp(52px,7vw,88px) 0;background:#f0f2f4!important}
+body.page-home .drink-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:28px}
+body.page-home .drink-head h2{max-width:720px;margin:9px 0 10px;color:#191c22;font-size:clamp(2rem,4vw,3.45rem);line-height:1.03;letter-spacing:-.06em}
+body.page-home .drink-head p{max-width:620px;color:#68707a;font-size:1.05rem}
+body.page-home .drink-order-link{flex:none;padding:13px 18px;border-radius:999px;background:#191c22;color:#fff;text-decoration:none;font-weight:750}
+body.page-home .drink-toolbar{display:grid;gap:14px;margin-bottom:17px}
+body.page-home .drink-search{position:relative;display:block}
+body.page-home .drink-search:before{content:"";position:absolute;left:18px;top:50%;width:15px;height:15px;border:2px solid #838992;border-radius:50%;transform:translateY(-60%)}
+body.page-home .drink-search:after{content:"";position:absolute;left:33px;top:55%;width:7px;height:2px;background:#838992;transform:rotate(45deg);border-radius:2px}
+body.page-home .drink-search input{width:100%;min-height:56px;padding:13px 18px 13px 50px;border:1px solid #dfe2e6;border-radius:14px;background:#fff;color:#191c22;font:inherit;box-shadow:0 5px 16px rgba(20,25,32,.03)}
+body.page-home .drink-search input::placeholder{color:#9399a1}
+body.page-home .drink-filters{display:flex;gap:8px;overflow:auto;padding:2px 2px 6px;scrollbar-width:thin}
+body.page-home .drink-filter{flex:none;border:1px solid #dadde1;border-radius:999px;background:#fff;color:#515861;padding:9px 14px;font:inherit;font-size:.9rem;font-weight:700;cursor:pointer}
+body.page-home .drink-filter[aria-pressed=true]{border-color:#191c22;background:#191c22;color:#fff}
+body.page-home .drink-results{margin:7px 0 14px;color:#68707a;font-size:.9rem}
+body.page-home .drink-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+body.page-home .drink-card{min-height:142px;padding:18px;border:1px solid #e1e3e7;border-radius:16px;background:#fff;box-shadow:0 7px 20px rgba(20,25,32,.035);display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+body.page-home .drink-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+body.page-home .drink-chip{display:inline-flex;max-width:calc(100% - 30px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:999px;padding:5px 9px;background:#fff1e6;color:#ba5519;font-size:.72rem;font-weight:800;letter-spacing:.035em}
+body.page-home .drink-card-dot{width:17px;height:17px;border-radius:50%;background:linear-gradient(135deg,#ffb04e,#f1792b);box-shadow:0 0 0 5px #fff3e8}
+body.page-home .drink-card h3{color:#191c22;font-size:1rem;line-height:1.35;letter-spacing:-.02em}
+body.page-home .drink-card-note{color:#858b93;font-size:.78rem}
+body.page-home .drink-more-row{text-align:center;margin-top:20px}
+body.page-home .drink-more{min-height:46px;border:1px solid #191c22;border-radius:999px;background:transparent;color:#191c22;padding:10px 18px;font:inherit;font-weight:750;cursor:pointer}
+body.page-home .drink-note{margin-top:18px;color:#7a818a;font-size:.83rem}
+body.page-home .drink-empty{grid-column:1/-1;padding:26px;border:1px dashed #cfd3d8;border-radius:16px;color:#69717b;text-align:center;background:rgba(255,255,255,.55)}
+body.page-home .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:900px){body.page-home .drink-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){
+ body.page-home .drink-head{align-items:flex-start;flex-direction:column}
+ body.page-home .drink-head h2{font-size:2.35rem}
+ body.page-home .drink-order-link{padding:11px 15px}
+ body.page-home .drink-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ body.page-home .drink-card{min-height:128px;padding:14px;border-radius:14px}
+ body.page-home .drink-card h3{font-size:.92rem}
+}
