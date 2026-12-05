@@ -175,3 +175,89 @@ body.shop-subpage footer{font-size:.86rem}
   body.shop-subpage footer{font-size:.79rem}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+
+/* Final compact scale: clear hierarchy without oversized headings */
+body.happy-site{font-size:15px;line-height:1.55}
+body.page-home .kiosk-hero-grid{
+  padding-block:clamp(26px,3vw,38px);
+  gap:clamp(20px,2.6vw,34px);
+}
+body.page-home .kiosk-hero h1{
+  font-size:clamp(2.35rem,3vw,3.05rem);
+  line-height:1.04;
+  margin:10px 0 12px;
+}
+body.page-home .kiosk-hero-lead{font-size:.94rem;line-height:1.52}
+body.page-home .kiosk-hero-actions .btn{min-height:44px;font-size:.83rem}
+body.page-home .kiosk-storefront>img{aspect-ratio:1.9}
+body.page-home .kiosk-storefront figcaption strong{font-size:.86rem}
+body.page-home .kiosk-hours{padding:10px 14px}
+body.page-home .kiosk-hours h2{font-size:.9rem}
+body.page-home .kiosk-hours dt,
+body.page-home .kiosk-hours dd{font-size:.875rem}
+body.page-home .kiosk-hours p{font-size:.75rem}
+body.page-home .dpd-copy h2{font-size:1.05rem}
+body.page-home .dpd-copy p{font-size:.875rem}
+body.page-home .section{padding-block:clamp(30px,3.3vw,42px)}
+body.page-home .section-title{font-size:clamp(1.55rem,2.3vw,2.15rem);line-height:1.12}
+body.page-home .section-lead,
+body.page-home .section-head>p{font-size:.92rem}
+body.page-home .service-card{padding:16px;gap:8px}
+body.page-home .service-card h3,
+body.page-home .delivery-note h3{font-size:1rem}
+body.page-home .service-card p,
+body.page-home .delivery-note p{font-size:.88rem;line-height:1.5}
+body.page-home .assortment-grid li strong{font-size:.9rem}
+body.page-home .assortment-grid span{font-size:.84rem}
+body.shop-subpage .hero h1,
+body.shop-subpage .shop-hero h1{font-size:clamp(2rem,3.4vw,2.75rem)}
+body.shop-subpage .panel h2{font-size:clamp(1.4rem,2.2vw,1.8rem)}
+body.shop-subpage .panel p,
+body.shop-subpage .panel li{font-size:.9rem;line-height:1.52}
+body.shop-subpage .action-copy strong{font-size:.9rem}
+body.shop-subpage .action-copy small{font-size:.78rem}
+@media(max-width:900px){
+  body.page-home .kiosk-hero h1{font-size:clamp(2.3rem,6.2vw,2.85rem)}
+  body.page-home .kiosk-hero-grid{padding-block:25px}
+}
+@media(max-width:600px){
+  body.happy-site{font-size:14.5px;line-height:1.5}
+  body.page-home .kiosk-hero-grid{padding-block:21px;gap:12px}
+  body.page-home .kiosk-hero h1{font-size:clamp(2.05rem,8vw,2.4rem);margin:8px 0}
+  body.page-home .kiosk-hero-lead{font-size:.9rem;line-height:1.48}
+  body.page-home .kiosk-hero-actions{gap:7px;margin-top:10px}
+  body.page-home .kiosk-hero-actions .btn{min-height:42px;font-size:.77rem;padding:7px}
+  body.page-home .kiosk-hero-links{gap:6px;margin-top:9px}
+  body.page-home .kiosk-hero-links a{padding:7px}
+  body.page-home .kiosk-hero-links a strong{font-size:.75rem}
+  body.page-home .kiosk-hero-links a span{font-size:.68rem}
+  body.page-home .kiosk-storefront>img{aspect-ratio:1.6}
+  body.page-home .kiosk-storefront figcaption{padding:7px 9px}
+  body.page-home .kiosk-storefront figcaption strong{font-size:.8rem}
+  body.page-home .kiosk-storefront figcaption small{font-size:.7rem}
+  body.page-home .kiosk-hours{padding:9px 11px}
+  body.page-home .kiosk-hours h2{font-size:.84rem}
+  body.page-home .kiosk-hours dt,
+  body.page-home .kiosk-hours dd{font-size:.78rem}
+  body.page-home .kiosk-hours p{font-size:.69rem}
+  body.page-home .dpd-copy h2{font-size:.94rem}
+  body.page-home .dpd-copy p{font-size:.82rem}
+  body.page-home .section{padding-block:25px}
+  body.page-home .section-title{font-size:1.5rem}
+  body.page-home .section-lead,
+  body.page-home .section-head>p{font-size:.87rem}
+  body.page-home .service-card{padding:11px;gap:3px 8px}
+  body.page-home .service-card h3{font-size:.9rem}
+  body.page-home .service-card p{font-size:.8rem}
+  body.page-home .assortment-grid li{padding:8px}
+  body.page-home .assortment-grid li strong{font-size:.82rem}
+  body.page-home .assortment-grid span{font-size:.76rem}
+  body.shop-subpage .hero{padding-block:20px}
+  body.shop-subpage .hero h1{font-size:1.85rem}
+  body.shop-subpage .panel h2{font-size:1.3rem}
+  body.shop-subpage .panel p,
+  body.shop-subpage .panel li{font-size:.84rem}
+  body.shop-subpage .action-copy strong{font-size:.82rem}
+  body.shop-subpage .action-copy small{font-size:.72rem}
+}
