@@ -1,8 +1,8 @@
 /* HAPPY ECK | Einheitlicher Website-Refresh, November 2026.
    Rein visuell: Bestelllinks, Öffnungszeiten, Formulare und Skripte bleiben erhalten. */
 :root{
-  --paper:#f6f8f2;--white:#ffffff;--ink:#15352e;--muted:#526a61;
-  --dark:#103b33;--teal:#176b57;--warm:#ffd493;--line:#dce8df;
+  --paper:#f5f6f8;--white:#ffffff;--ink:#17243a;--muted:#526074;
+  --dark:#17243a;--teal:#234b85;--warm:#f4c65c;--line:#dce1e8;
   --he-shadow:0 18px 54px rgba(13,57,44,.075);
   --he-shadow-strong:0 28px 80px rgba(8,38,31,.18);
   --he-radius:22px;
@@ -32,10 +32,10 @@ body.page-home .nav a:not(.nav-cta),body.shop-subpage .shop-nav a{
   transition:background .2s ease,color .2s ease
 }
 body.page-home .nav a:not(.nav-cta):hover,body.shop-subpage .shop-nav a:hover{
-  text-decoration:none;background:#eaf3ec;color:#176b57
+  text-decoration:none;background:#eaf3ec;color:#234b85
 }
 body.page-home .nav-cta,body.shop-subpage .shop-nav a[href="/bestellen.html"]{
-  border:1px solid #176b57;border-radius:999px;background:#176b57;color:#fff;
+  border:1px solid #234b85;border-radius:999px;background:#234b85;color:#fff;
   padding:12px 19px;font-weight:800;text-decoration:none;
   box-shadow:0 6px 17px rgba(16,87,66,.15)
 }
@@ -67,12 +67,12 @@ body.page-home .eyebrow{
   border:1px solid rgba(255,230,187,.3);border-radius:999px;
   background:rgba(255,255,255,.07);font-size:.72rem;color:#ffe4b9;letter-spacing:.14em
 }
-body.page-home .eyebrow-dot{margin:0;background:#ffd493;box-shadow:0 0 0 4px rgba(255,212,147,.14)}
+body.page-home .eyebrow-dot{margin:0;background:#f4c65c;box-shadow:0 0 0 4px rgba(255,212,147,.14)}
 body.page-home .kiosk-hero h1{
   font-size:clamp(3.35rem,6.25vw,6.65rem);letter-spacing:-.078em;
   line-height:.97;margin:24px 0 25px;font-weight:900;color:#fff
 }
-body.page-home .kiosk-hero h1 span{color:#ffd493}
+body.page-home .kiosk-hero h1 span{color:#f4c65c}
 body.page-home .kiosk-hero-lead{max-width:48ch;color:#e5f0e9;font-size:clamp(1.05rem,1.38vw,1.22rem);line-height:1.72}
 body.page-home .kiosk-hero-actions{margin-top:30px;gap:12px}
 body.page-home .btn,body.shop-subpage :is(.btn,.jb-btn,.hc-btn,.jb-submit,.hc-submit,.card-action){
@@ -81,7 +81,7 @@ body.page-home .btn,body.shop-subpage :is(.btn,.jb-btn,.hc-btn,.jb-submit,.hc-su
 }
 body.page-home .btn:hover,body.shop-subpage :is(.btn,.jb-btn,.hc-btn,.jb-submit,.hc-submit,.card-action):hover{transform:translateY(-2px)}
 body.page-home .kiosk-hero-actions .btn{min-height:54px;padding:13px 22px}
-body.page-home .kiosk-hero-primary{background:#ffd493!important;border-color:#ffd493!important;color:#16382d!important;box-shadow:0 13px 31px rgba(7,23,17,.15)}
+body.page-home .kiosk-hero-primary{background:#f4c65c!important;border-color:#f4c65c!important;color:#16382d!important;box-shadow:0 13px 31px rgba(7,23,17,.15)}
 body.page-home .kiosk-hero-secondary{color:#fff!important;border-color:rgba(255,255,255,.44)!important;background:rgba(255,255,255,.075)!important}
 body.page-home .kiosk-hero-links{gap:13px;margin-top:27px}
 body.page-home .kiosk-hero-links a{
@@ -135,7 +135,7 @@ body.page-home .service-icon svg{width:29px;height:29px}
 body.page-home .service-card h3{font-size:1.28rem;letter-spacing:-.035em}
 body.page-home .service-card p{font-size:.94rem;line-height:1.7}
 body.page-home .service-card strong{color:#16715b;font-weight:850}
-body.page-home #sortiment{background:#f6f8f2}
+body.page-home #sortiment{background:#f5f6f8}
 body.page-home .assortment-grid{gap:15px}
 body.page-home .assortment-grid li{
   position:relative;overflow:hidden;gap:12px;padding:28px 24px 25px;
@@ -177,7 +177,7 @@ body.page-home .footer-social-link{border-radius:12px;width:44px;height:44px;bor
 body.page-home dialog{border-radius:20px;box-shadow:0 25px 85px #071a1666}
 body.page-home .directions-option{border-radius:13px;padding:13px}
 /* Consistent inner pages: retain their own grids, content and controls. */
-body.shop-subpage:not(.shop-directions):not(.shop-confirmation){background:#f6f8f2}
+body.shop-subpage:not(.shop-directions):not(.shop-confirmation){background:#f5f6f8}
 body.shop-subpage :is(.hero,.sub-hero,.jb-hero,.hc-hero){
   position:relative;overflow:hidden;background:linear-gradient(121deg,#10382f,#205d49)!important;color:white
 }
@@ -191,10 +191,10 @@ body.shop-subpage :is(.card,.panel,.detail-card,.jb-perk,.jb-form-card,.hc-card,
 }
 body.shop-subpage :is(.section-title,.hc-section-title,.jb-section-title,.card-title){font-weight:850;letter-spacing:-.052em}
 body.shop-subpage :is(.card-action,.jb-submit,.hc-submit,.action.primary){
-  background:#176b57;color:white;border-color:#176b57;box-shadow:0 8px 22px rgba(24,105,82,.12)
+  background:#234b85;color:white;border-color:#234b85;box-shadow:0 8px 22px rgba(24,105,82,.12)
 }
 body.shop-subpage :is(.card-action,.jb-submit,.hc-submit,.action.primary):hover{background:#0e4b40}
-body.shop-subpage :is(.hc-btn,.jb-btn):not(.ghost):not(.hc-btn-outline){background:#ffd493;border-color:#ffd493;color:#173d32}
+body.shop-subpage :is(.hc-btn,.jb-btn):not(.ghost):not(.hc-btn-outline){background:#f4c65c;border-color:#f4c65c;color:#173d32}
 body.shop-subpage :is(.gls-help,.hc-hero-panel,.jb-hero-aside){border-radius:22px}
 body.shop-subpage :is(.action,.filter,.search-wrap input){border-radius:12px}
 body.shop-subpage :is(.filter.active,.time-highlight,.location,.note){background:#e5f2e8;color:#175d48}
@@ -211,12 +211,12 @@ body.shop-hours .hours-compact.wrap,body.shop-contact .contact-compact.wrap,body
 body.shop-hours :is(.hours-card,.hours-panel,.hours-list),body.shop-contact :is(.hc-form-card,.hc-card),body.shop-jobs :is(.jb-form-card,.apply-form){border-radius:21px}
 body.shop-subpage.shop-directions{background:radial-gradient(circle at 10% 12%,#ecf5e9,transparent 42%),#f7f9f5}
 body.shop-directions main{border-radius:24px;box-shadow:var(--he-shadow);overflow:hidden}
-body.shop-directions header{background:#103b33}
+body.shop-directions header{background:#17243a}
 body.shop-directions .choice{border-radius:16px;transition:transform .18s,background .18s,border-color .18s}
 body.shop-directions .choice:hover{transform:translateY(-2px)}
 body.shop-confirmation .card{border-radius:25px;border:1px solid #dbe8df;box-shadow:var(--he-shadow)}
 body.shop-confirmation .check{background:#def1e3;color:#197456}
-body.shop-confirmation .btn{background:#176b57;color:#fff;border-radius:999px}
+body.shop-confirmation .btn{background:#234b85;color:#fff;border-radius:999px}
 /* Slight motion, respecting reduced-motion preferences. */
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
   body.page-home .service-card,body.page-home .assortment-grid li{transition:transform .22s ease,box-shadow .22s ease}
@@ -298,7 +298,7 @@ body.page-home .service-section{padding-top:clamp(69px,7vw,100px)}
 body.page-home .he-quickbar{position:relative;z-index:4;margin-top:-30px;padding:0 0 5px}
 body.page-home .he-quickbar-grid{
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;
-  background:#fff;border:1px solid #dce8df;border-radius:22px;
+  background:#fff;border:1px solid #dce1e8;border-radius:22px;
   box-shadow:0 20px 55px rgba(14,53,38,.14);overflow:hidden
 }
 body.page-home .he-quickbar a{
@@ -454,7 +454,7 @@ body.shop-gls .gls-help{background:linear-gradient(112deg,#123c31,#1c674c);borde
 body.shop-gls .gls-call{border-radius:13px}
 body.shop-credit .search-wrap input{min-height:51px;background:#fff;border:1px solid #cfe0d2;border-radius:14px}
 body.shop-credit .filter{min-height:43px;border-radius:999px}
-body.shop-credit .filter.active{background:#176b57;color:#fff;border-color:#176b57}
+body.shop-credit .filter.active{background:#234b85;color:#fff;border-color:#234b85}
 body.shop-credit .card{border-radius:16px;border-color:#dbe8df}
 body.shop-confirmation .card{padding:clamp(33px,6vw,57px);border-radius:26px}
 /* Display/print robustness */
@@ -683,3 +683,21 @@ body.page-home .he-footer-nav a:focus-visible{outline-offset:4px}
   body.happy-site .he-back-to-top,body.page-home .he-mobile-actions{display:none!important}
   body.page-home .he-faq-items details{break-inside:avoid}
 }
+
+/* Shared December visual system */
+body.shop-subpage.happy-site{background:#f5f6f8!important;color:#17243a!important;font:15px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}
+body.shop-subpage .shop-header{background:#fff!important;border-color:#dce1e8!important;box-shadow:none!important}
+body.shop-subpage .shop-nav-wrap{min-height:68px!important;max-width:1120px!important}
+body.shop-subpage :is(.shop-brand,.shop-nav a,.shop-menu){color:#17243a!important;font-weight:650!important}
+body.shop-subpage .shop-nav a:hover{background:#e8eef6!important}
+body.shop-subpage :is(.hero,.sub-hero,.jb-hero,.hc-hero,.shop-hero){background:#17243a!important;color:#fff!important}
+body.shop-subpage :is(.hero,.sub-hero,.jb-hero,.hc-hero,.shop-hero) h1{font-size:clamp(28px,3.8vw,42px)!important;font-weight:730!important;letter-spacing:-.035em!important;line-height:1.15!important;color:#fff!important}
+body.shop-subpage :is(.hero,.sub-hero,.jb-hero,.hc-hero,.shop-hero) p{color:#e0e7f0!important;font-size:15px!important}
+body.shop-subpage :is(.hero,.sub-hero,.jb-hero,.hc-hero,.shop-hero) :is(.eyebrow,.kicker,.jb-eyebrow,.hc-label,h1 span,h1 em){color:#f4c65c!important}
+body.shop-subpage :is(.hero-layout,.sub-hero-content,.hc-hero-grid,.jb-hero-grid){padding-block:36px!important}
+body.shop-subpage :is(.panel,.card,.detail-card,.jb-perk,.jb-form-card,.hc-card,.hc-form-card,.hc-address-panel){background:#fff!important;border:1px solid #dce1e8!important;border-radius:12px!important;box-shadow:none!important}
+body.shop-subpage :is(.section-title,.hc-section-title,.jb-section-title,.card-title,.panel h2){font-size:clamp(22px,2.4vw,28px)!important;color:#17243a!important;letter-spacing:-.025em!important;font-weight:700!important}
+body.shop-subpage :is(.btn,.jb-btn,.hc-btn,.jb-submit,.hc-submit,.card-action,.action.primary,.shop-nav a[href="/bestellen.html"]){background:#234b85!important;color:#fff!important;border-color:#234b85!important;border-radius:9px!important;box-shadow:none!important;font-size:14px!important;font-weight:650!important}
+body.shop-subpage footer{background:#17243a!important;color:#e0e7f0!important}
+body.shop-subpage footer a{color:#e0e7f0!important}
+@media(max-width:600px){body.shop-subpage .shop-nav-wrap{min-height:60px!important}body.shop-subpage :is(.hero,.sub-hero,.jb-hero,.hc-hero,.shop-hero) h1{font-size:30px!important}body.shop-subpage :is(.hero-layout,.sub-hero-content,.hc-hero-grid,.jb-hero-grid){padding-block:24px!important}}
