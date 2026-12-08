@@ -131,3 +131,80 @@ body.page-home .he-mobile-route{background:#191c22!important;color:#fff!importan
  body.page-home .he-mobile-actions{padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* December 8: clean, compact editorial design. */
+:root{--paper:#f5f6f8;--white:#fff;--ink:#17243a;--muted:#526074;--dark:#17243a;--teal:#234b85;--warm:#f4c65c;--line:#dce1e8}
+body.happy-site{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;font-size:15px!important;line-height:1.55!important;background:#f5f6f8!important;color:#17243a!important}
+body.page-home .wrap{width:min(1120px,calc(100% - 48px))!important}
+body.page-home .top{min-height:68px!important}
+body.page-home .brand{font-size:15px!important;font-weight:750!important;letter-spacing:0!important;color:#17243a!important}
+body.page-home .brand small{font-size:10px!important;letter-spacing:.08em!important}
+body.page-home .nav a{font-size:13px!important;font-weight:600!important;border-radius:8px!important}
+body.page-home .nav a:not(.nav-cta):hover{color:#234b85!important;background:#edf2f8!important}
+body.page-home .kiosk-hero{background:#f5f6f8!important;color:#17243a!important;border-bottom:1px solid #dce1e8}
+body.page-home .kiosk-hero::before,body.page-home .kiosk-hero::after{display:none!important}
+body.page-home .kiosk-hero-grid{padding-block:40px!important;gap:40px!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:center}
+body.page-home .kiosk-hero h1{font-size:clamp(34px,4vw,48px)!important;line-height:1.12!important;letter-spacing:-.045em!important;font-weight:750!important;color:#17243a!important;margin:16px 0!important}
+body.page-home .kiosk-hero h1 span{color:#234b85!important}
+body.page-home .kiosk-hero .eyebrow{background:#e8eef6!important;border:0!important;color:#234b85!important;letter-spacing:.08em!important;font-size:11px!important}
+body.page-home .eyebrow-dot{background:#234b85!important;box-shadow:none!important}
+body.page-home .kiosk-hero-lead{font-size:16px!important;line-height:1.65!important;color:#526074!important}
+body.page-home .he-live{background:#fff!important;color:#17243a!important;border:1px solid #dce1e8!important}
+body.page-home .he-status-note{color:#526074!important}
+body.page-home .he-live[data-status="open"] .he-live-dot{background:#15803d!important}
+body.page-home .he-live[data-status="closed"] .he-live-dot{background:#b91c1c!important}
+body.page-home .kiosk-hero-actions{margin-top:20px!important}
+body.page-home .btn,body.page-home .nav-cta,body.page-home .he-mobile-order,body.page-home #bewertungen .btn{background:#234b85!important;color:#fff!important;border:1px solid #234b85!important;border-radius:9px!important;box-shadow:none!important;font-size:14px!important;font-weight:650!important;min-height:44px!important}
+body.page-home .btn:hover,body.page-home .nav-cta:hover{background:#173663!important;color:#fff!important}
+body.page-home .kiosk-hero-secondary,body.page-home .he-mobile-route{background:#fff!important;color:#17243a!important;border:1px solid #c8d1df!important;border-radius:9px!important}
+body.page-home .kiosk-hero-links a{background:#fff!important;border:1px solid #dce1e8!important;border-radius:10px!important}
+body.page-home .kiosk-hero-links strong{color:#17243a!important}
+body.page-home .kiosk-hero-links span{color:#526074!important}
+body.page-home .kiosk-storefront{margin:0!important;border-radius:12px!important;border:1px solid #dce1e8!important;box-shadow:none!important}
+body.page-home .kiosk-storefront>img{height:auto!important;aspect-ratio:1.75!important;object-fit:cover!important;display:block}
+body.page-home .kiosk-storefront figcaption{background:#fff!important;min-height:0!important;padding:12px!important}
+body.page-home .kiosk-hours{background:#fff!important;border:1px solid #dce1e8!important;border-radius:12px!important;box-shadow:none!important;padding:16px!important}
+body.page-home .kiosk-hours :is(h2,dd){color:#17243a!important}
+body.page-home .kiosk-hours :is(dt,p){color:#526074!important}
+body.page-home .kiosk-hours dl div{border-color:#dce1e8!important}
+body.page-home .section{padding-block:44px!important}
+body.page-home .section-title{font-size:clamp(25px,2.7vw,32px)!important;line-height:1.2!important;letter-spacing:-.035em!important;font-weight:720!important;color:#17243a!important}
+body.page-home .section-head{margin-bottom:20px!important}
+body.page-home .section-lead,body.page-home .section-head>p{font-size:15px!important;color:#526074!important}
+body.page-home :is(.kicker,.dpd-eyebrow,.service-card strong,.storefront-photo-link,.he-faq-contact){color:#234b85!important}
+body.page-home :is(.service-icon,.he-quick-icon){background:#e8eef6!important;color:#234b85!important;border-radius:9px!important}
+body.page-home :is(.service-card,.assortment-grid li,.dpd-notice,.delivery-note){background:#fff!important;border:1px solid #dce1e8!important;border-radius:12px!important;box-shadow:none!important}
+body.page-home .service-card{padding:20px!important;gap:10px!important}
+body.page-home .service-card h3{font-size:17px!important;font-weight:700!important}
+body.page-home .service-card p{font-size:14px!important}
+body.page-home .service-card::after{color:#526074!important}
+body.page-home .assortment-grid li::before{background:#f4c65c!important}
+body.page-home :is(#sortiment,#bewertungen,.shop-gallery){background:#f5f6f8!important}
+body.page-home .intro-detail{border-color:#f4c65c!important;font-size:15px!important;line-height:1.65!important}
+body.page-home .dpd-notice{margin:20px auto!important;width:min(1120px,calc(100% - 48px))!important}
+body.page-home .dpd-notice-inner{width:100%!important;padding:14px!important}
+body.page-home .dpd-badge{background:#b51936!important;border-radius:8px!important}
+body.page-home .dpd-date{background:#edf2f8!important;color:#234b85!important}
+body.page-home .visit-section,body.page-home footer{background:#17243a!important;color:#fff!important}
+body.page-home .visit-section .kicker{color:#f4c65c!important}
+body.page-home .visit-actions .ghost-dark{background:transparent!important;color:#fff!important;border-color:#aab8ca!important}
+body.page-home .gallery-magnify{background:#17243a!important}
+body.page-home .reveal{opacity:1!important;transform:none!important}
+@media(max-width:850px){body.page-home .kiosk-hero-grid{grid-template-columns:minmax(0,1fr)!important;gap:24px!important;padding-block:28px!important}}
+@media(max-width:600px){
+body.page-home .wrap{width:calc(100% - 32px)!important}
+body.page-home .top{min-height:62px!important}
+body.page-home .kiosk-hero h1{font-size:34px!important}
+body.page-home .kiosk-hero-lead{font-size:15px!important}
+body.page-home .kiosk-hero-actions .btn{font-size:13px!important;padding:10px 8px!important}
+body.page-home .kiosk-hero-links a{min-width:0!important;flex:1 1 0!important}
+body.page-home .section{padding-block:30px!important}
+body.page-home .section-title{font-size:25px!important}
+body.page-home .service-card{padding:14px!important}
+body.page-home .dpd-notice{width:calc(100% - 32px)!important}
+body.page-home .dpd-notice-inner{width:100%!important}
+body.page-home .he-mobile-actions a{font-size:13px!important}
+body.page-home .kiosk-hours :is(dt,dd){font-size:13px!important}
+body.page-home .kiosk-hours p{font-size:12px!important}
+}
+@media(max-width:360px){body.page-home .kiosk-hero-actions{grid-template-columns:1fr!important}body.page-home .kiosk-hero h1{font-size:30px!important}}
