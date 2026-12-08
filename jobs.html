@@ -54,8 +54,8 @@
 .jobs-privacy h2{font-size:1rem;color:var(--ink);margin:0 0 3px}
 .jobs-privacy p{margin:0}
 </style>
-<link rel="stylesheet" href="/assets/site-refresh.css?v=4">
-  <link rel="stylesheet" href="/assets/site-green-v2.css?v=1">
+<link rel="stylesheet" href="/assets/site-refresh.css?v=20261208">
+  <link rel="stylesheet" href="/assets/site-green-v2.css?v=20261208">
   <link rel="stylesheet" href="/assets/site-compact-type.css?v=4">
 </head><body class="site-page page-jobs happy-site shop-subpage shop-jobs"><a class="skip" href="#main">Zum Inhalt springen</a><div class="progress" aria-hidden="true"></div><header class="shop-header"><div class="shop-nav-wrap">
   <a class="shop-brand" href="/" aria-label="Happy Eck Kiosk Startseite"><img src="/assets/logo.jpg" alt="" width="42" height="42"><span>HAPPY ECK<small>KIOSK IN HAMM</small></span></a>
@@ -73,7 +73,7 @@
 <input type="hidden" name="_autoresponse" value="Vielen Dank fuer deine Bewerbung bei Happy Eck Kiosk. Wir haben deine Angaben erhalten und werden uns nach der Pruefung bei dir melden. Bei Fragen erreichst du uns telefonisch unter 0176 61020308 oder per E-Mail an happyeck10@gmail.com. Happy Eck Kiosk, Caldenhofer Weg 207, 59063 Hamm. Freundliche Gruesse, dein Happy Eck Team.">
 <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
 <div class="jb-field"><label for="app-name">Vor- und Nachname *</label><input id="app-name" name="Name" type="text" autocomplete="name" placeholder="Dein vollständiger Name" required maxlength="120"></div>
-<div class="jb-field"><label for="app-birth">Geburtsdatum *</label><input id="app-birth" name="Geburtsdatum" type="date" required max="2026-10-15"></div>
+<div class="jb-field"><label for="app-birth">Geburtsdatum *</label><input id="app-birth" name="Geburtsdatum" type="date" required></div>
 <div class="jb-field"><label for="app-email">E-Mail-Adresse *</label><input id="app-email" name="email" type="email" autocomplete="email" placeholder="name@beispiel.de" required maxlength="200"></div>
 <div class="jb-field"><label for="app-phone">Telefonnummer *</label><input id="app-phone" name="Telefonnummer" type="tel" autocomplete="tel" placeholder="z. B. 0176 12345678" required maxlength="35"></div>
 <div class="jb-field wide"><label for="app-role">Gewünschte Beschäftigung *</label><select id="app-role" name="Beschaeftigung" required><option value="">Bitte wählen</option><option>Minijob</option><option>Teilzeit</option><option>Vollzeit</option></select></div>
@@ -105,4 +105,4 @@
 <script src="assets/luxury.js" defer></script><script>const cv=document.getElementById("app-cv");cv.addEventListener("change",()=>{if(cv.files.length&&cv.files[0].size>10*1024*1024){cv.setCustomValidity("Bitte eine Datei mit maximal 10 MB auswählen.");cv.reportValidity()}else cv.setCustomValidity("")});const birth=document.getElementById("app-birth");birth.max=new Date().toISOString().slice(0,10);</script><script defer src="assets/analytics.js"></script>
 <script src="/assets/shop-navigation.js" defer></script>
 <script src="/assets/site-ux.js?v=1" defer></script>
-</body></html>
+<script>const birthInput=document.getElementById("app-birth");if(birthInput){const today=new Date();birthInput.max=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");}</script></body></html>
