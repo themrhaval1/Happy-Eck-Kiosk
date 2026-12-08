@@ -250,3 +250,55 @@ body.shop-subpage footer{padding:22px 0 26px}
     animation-iteration-count:1!important;
   }
 }
+
+/* Unified visual layer for all secondary pages; replaces the legacy green theme. */
+:root{--paper:#f5f6f8;--white:#fff;--ink:#17243a;--muted:#526074;--dark:#17243a;--teal:#234b85;--warm:#f4c65c;--line:#dce1e8;--green:#234b85;--accent:#234b85;--text:#17243a;--bg:#f5f6f8;--he-shadow:none;color-scheme:light}
+body.shop-subpage{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;font-size:15px!important;line-height:1.6!important}
+body.shop-subpage :is(h1,h2,h3){font-family:inherit!important;text-wrap:balance;font-weight:700!important;letter-spacing:-.025em!important}
+body.shop-subpage h1{font-size:clamp(28px,3.8vw,40px)!important;line-height:1.15!important}
+body.shop-subpage h2{font-size:clamp(18px,2.4vw,25px)!important;line-height:1.25!important}
+body.shop-subpage .wrap,body.shop-subpage .shop-nav-wrap{max-width:1120px}
+body.shop-subpage .shop-header{background:#fff!important;border-color:#dce1e8!important;box-shadow:none!important}
+body.shop-subpage .shop-brand{font-size:15px!important;letter-spacing:0!important;color:#17243a!important}
+body.shop-subpage .shop-brand small{color:#526074!important}
+body.shop-subpage .shop-nav a{font-size:13px!important;border-radius:8px!important}
+body.shop-subpage .shop-nav a:hover{background:#e8eef6!important;color:#17243a!important}
+body.shop-subpage .shop-menu{background:white!important;color:#17243a!important;border:1px solid #dce1e8!important}
+body.shop-subpage .shop-nav a[href="/bestellen.html"]{background:#234b85!important;color:#fff!important}
+body.shop-subpage :is(.hero,.shop-hero){padding-block:32px!important}
+body.shop-subpage .hero::after{display:none!important}
+body.shop-subpage :is(.order-heading h1,.hours-compact h1,.jobs-compact h1,.contact-compact h1){color:#17243a!important}
+body.shop-subpage :is(.order-card,.hours-card,.panel,.card,.hc-form-card,.jb-form-card){border-color:#dce1e8!important;border-radius:12px!important;box-shadow:none!important}
+body.shop-subpage :is(.order-action,.hours-links a,.contact-quick a,.jobs-contact a){font-weight:650!important}
+body.shop-subpage :is(.order-heading,.hours-compact,.jobs-compact,.contact-compact) p{color:#526074}
+body.shop-subpage :is(.he-order-help,.he-order-steps li,.time-highlight,.gls-help,.trust span,.filter,.count,.action,.action-icon){border-color:#dce1e8!important;background:#fff!important;color:#17243a!important}
+body.shop-subpage :is(.he-order-step-number,.action-icon,.count){background:#e8eef6!important;color:#234b85!important}
+body.shop-subpage :is(.label,.schedule dd,.time-highlight strong,.action-copy strong,.action-arrow,.filter,.mag,.tools h2,.card-title){color:#17243a!important}
+body.shop-subpage :is(.schedule dt,.time-highlight span,.note,.action-copy small,.jb-help,.hc-field-note,.hc-submit-note){color:#526074!important}
+body.shop-subpage .action.primary{background:#234b85!important;border-color:#234b85!important}
+body.shop-subpage .action.primary :is(.action-copy strong,.action-copy small,.action-arrow){color:#fff!important}
+body.shop-subpage .filter.active{background:#234b85!important;color:#fff!important;border-color:#234b85!important}
+body.shop-subpage :is(.jb-field,.hc-field) label{color:#17243a!important;font-weight:650!important}
+body.shop-subpage :is(.jb-consent,.hc-consent) a{color:#234b85!important}
+body.shop-subpage :is(input:not([type=checkbox]),textarea,select){background:#fff!important;color:#17243a!important;border-color:#c8d1df!important;border-radius:8px!important;font-family:inherit!important;font-size:16px!important;max-width:100%}
+body.shop-subpage input[type=checkbox]{accent-color:#234b85}
+body.shop-subpage input[type=file]::file-selector-button{background:#e8eef6!important;color:#234b85!important}
+body.shop-subpage :is(a,button,input,textarea,select,summary):focus-visible{outline:3px solid #234b85!important;outline-offset:3px!important}
+body.shop-subpage .he-live{background:#fff!important;border:1px solid #dce1e8!important;color:#17243a!important}
+body.shop-subpage .he-live[data-status="open"] .he-live-dot{background:#15803d!important}
+body.shop-subpage .he-live[data-status="closed"] .he-live-dot{background:#b91c1c!important}
+body.shop-subpage footer{background:#17243a!important;color:#e0e7f0!important}
+body.shop-subpage footer a{color:#e0e7f0!important}
+body.shop-directions{background:#f5f6f8!important;color:#17243a!important;padding:20px!important}
+body.shop-directions main{background:#fff!important;color:#17243a!important;border:1px solid #dce1e8!important;border-radius:12px!important;box-shadow:none!important}
+body.shop-directions header{background:#17243a!important;color:#fff!important}
+body.shop-directions .eyebrow{color:#f4c65c!important}
+body.shop-directions .address{color:#e0e7f0!important}
+body.shop-directions .choice{background:#fff!important;color:#17243a!important;border:1px solid #dce1e8!important;border-radius:10px!important;min-height:75px!important}
+body.shop-directions .choice:hover{background:#e8eef6!important}
+body.shop-directions .copy strong{font-size:17px!important}
+body.shop-directions .copy small{color:#526074!important}
+body.shop-directions footer{background:#fff!important;color:#526074!important}
+body.shop-directions footer a{color:#234b85!important}
+@media(max-width:600px){body.shop-subpage h1{font-size:29px!important}body.shop-subpage .wrap,body.shop-subpage .shop-nav-wrap{max-width:calc(100% - 32px)}body.shop-subpage .shop-nav-wrap{min-height:60px!important}body.shop-subpage :is(.hc-form,.apply-form){grid-template-columns:1fr!important}body.shop-subpage :is(.hc-field,.jb-field){min-width:0}body.shop-subpage .hero{padding-block:24px!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}body.shop-subpage *,body.shop-subpage *::before,body.shop-subpage *::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
