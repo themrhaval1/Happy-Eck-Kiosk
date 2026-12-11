@@ -151,13 +151,14 @@ test("Main subpages expose a consistent accessible menu",()=>{
 
 test("Public opening status hooks exist on home, hours and GLS pages",()=>{
   for(const [page,statusIds] of [
-    ["index.html",["kiosk-live"]],["oeffnungszeiten.html",["kiosk-live","gls-live"]],["gls.html",["gls-live"]]
+    ["index.html",["kiosk-live"]],["oeffnungszeiten.html",["kiosk-live","gls-live","dpd-live"]],["gls.html",["gls-live"]]
   ]){
     const source=read(page);
     for(const id of statusIds)assert.ok(source.includes(`id="${id}"`),`${page} missing ${id}`);
     assert.match(source,/type="module" src="assets\/opening-hours\.mjs"/);
   }
-  assert.match(read("assets/opening-hours.mjs"),/if\(!kiosk&&!gls\)return/);
+  assert.match(read("dpd.html"),/id="dpd-live"/);
+  assert.match(read("dpd.html"),/type="module" src="\/assets\/opening-hours\.mjs"/);
 });
 test("GLS schedule is consistent with the published opening hours",()=>{
   const gls=read("gls.html");

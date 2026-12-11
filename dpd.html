@@ -75,9 +75,11 @@
   </section>
   <div class="dpd-info-grid">
     <section class="dpd-card" aria-labelledby="visit-title">
-      <h2 id="visit-title">Anfahrt und Öffnungszeiten</h2>
+      <h2 id="visit-title">Anfahrt und DPD-Öffnungszeiten</h2>
       <address>Happy Eck Kiosk<br>Caldenhofer Weg 207<br>59063 Hamm</address>
-      <div class="dpd-actions"><a class="dpd-button" href="/anfahrt/">Route ansehen</a><a class="dpd-button" href="/oeffnungszeiten.html">Kiosk-Öffnungszeiten</a></div>
+      <span class="he-live" id="dpd-live" data-status="upcoming" role="status" aria-live="polite"><span class="he-live-dot" aria-hidden="true"></span><span class="hours-live-label">Ab 19. Dezember 2026</span></span>
+      <p class="dpd-schedule"><strong>Montag – Sonntag</strong><br>08:30 – 00:00 Uhr</p>
+      <div class="dpd-actions"><a class="dpd-button" href="/anfahrt/">Route ansehen</a><a class="dpd-button" href="/oeffnungszeiten.html#dpd">Alle Öffnungszeiten</a></div>
     </section>
     <section class="dpd-card" aria-labelledby="contact-title">
       <h2 id="contact-title">Fragen zum Paketshop?</h2>
@@ -87,6 +89,7 @@
   </div>
 </main>
 <footer class="dpd-footer"><nav class="dpd-wrap he-footer-nav" aria-label="Service und Rechtliches"><a href="/">Startseite</a><a href="/gls.html">GLS Paketshop</a><a href="/kontakt.html">Kontakt</a><a href="/#impressum">Impressum</a><a href="/#datenschutz">Datenschutz</a></nav></footer>
+<script type="module" src="/assets/opening-hours.mjs"></script>
 <script src="/assets/shop-navigation.js" defer></script>
 </body>
 </html>
