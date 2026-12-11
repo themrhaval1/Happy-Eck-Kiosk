@@ -32,9 +32,15 @@ body.page-home .parcel-brand-logo img{display:block;width:100%!important;height:
 body.page-home .dpd-badge.parcel-brand-logo{width:88px!important;height:56px!important;flex-basis:88px!important;padding:12px!important;background:#fff!important;border-radius:9px!important}
 body.page-home .kiosk-hero-links .parcel-hero-link .parcel-brand-logo{width:58px!important;height:29px!important;flex-basis:58px!important;padding:5px!important;margin-bottom:6px}
 @media(max-width:600px){body.page-home .parcel-brand-logo{width:56px!important;height:42px!important;flex-basis:56px!important;padding:6px!important}body.page-home .dpd-badge.parcel-brand-logo{width:70px!important;height:49px!important;flex-basis:70px!important;padding:8px!important}body.page-home .service-icon.parcel-brand-logo{width:54px!important}}
-body.page-home #dpd{background:#fffaf1!important;border-color:#ecd0d5!important}
-body.page-home #dpd .dpd-eyebrow{color:#a71f3c!important}
-body.page-home #dpd .dpd-date{background:#a71f3c!important;border-color:#a71f3c!important;color:#fff!important}
+body.page-home #dpd{background:#fffcf8!important;border:1px solid #e7d5da!important;border-inline-start:5px solid #a50031!important;padding:0!important}
+body.page-home #dpd .dpd-notice-inner{display:grid;grid-template-columns:88px minmax(0,1fr) auto;align-items:center;gap:12px 20px;min-height:0;padding:16px 20px!important}
+body.page-home #dpd .dpd-eyebrow{color:#a50031!important;font-size:.81rem;letter-spacing:.045em;font-weight:800}
+body.page-home #dpd .dpd-route{justify-self:start;display:inline-flex;align-items:center;gap:.45rem;min-height:44px;padding:8px 14px;border:1px solid #c98e9e;border-radius:8px;color:#831332;background:#fff;font-size:.9rem;font-weight:750;text-decoration:none}
+body.page-home #dpd .dpd-route:hover,body.page-home #dpd .dpd-route:focus-visible{background:#a50031;color:#fff}
+@media(max-width:600px){
+  body.page-home #dpd .dpd-notice-inner{grid-template-columns:70px minmax(0,1fr);gap:8px 12px;padding:13px 10px 13px 12px!important}
+  body.page-home #dpd .dpd-route{grid-column:2}
+}
 </style>
 </head><body class="site-page page-home happy-site">
 <a class="skip" href="#main">Zum Inhalt springen</a>
@@ -46,7 +52,17 @@ body.page-home #dpd .dpd-date{background:#a71f3c!important;border-color:#a71f3c!
 <a class="nav-cta" href="bestellen.html">Online bestellen ↗</a>
 </nav></div></header>
 <main id="main">
-<section class="dpd-notice" id="dpd" aria-labelledby="dpd-title"><div class="wrap dpd-notice-inner"><span class="dpd-badge parcel-brand-logo" aria-hidden="true"><img src="https://www.dpd.com/wp-content/uploads/sites/59/2019/02/DPD_Bildmotiv_Logo.png" alt="" width="1000" height="446" decoding="async" referrerpolicy="no-referrer"></span><div class="dpd-copy"><span class="dpd-eyebrow">NEU BEI UNS</span><h2 id="dpd-title">DPD Paketshop bei Happy Eck</h2><p>Ab dem 19. Dezember 2026 kannst du bei uns DPD-Pakete abgeben und abholen.</p></div><time class="dpd-date" datetime="2026-12-19">Ab 19.12.2026</time></div></section>
+<section class="dpd-notice" id="dpd" aria-labelledby="dpd-title">
+  <div class="wrap dpd-notice-inner">
+    <span class="dpd-badge parcel-brand-logo" aria-hidden="true"><img src="https://www.dpd.com/wp-content/uploads/sites/59/2019/02/DPD_Bildmotiv_Logo.png" alt="" width="1000" height="446" decoding="async" referrerpolicy="no-referrer"></span>
+    <div class="dpd-copy">
+      <time class="dpd-eyebrow" datetime="2026-12-19">Ab 19. Dezember 2026</time>
+      <h2 id="dpd-title">DPD Paketshop bei Happy Eck</h2>
+      <p>Pakete abgeben &amp; abholen</p>
+    </div>
+    <a class="dpd-route" href="/anfahrt/">Anfahrt <span aria-hidden="true">↗</span></a>
+  </div>
+</section>
 <section class="hero kiosk-hero" aria-labelledby="kiosk-hero-title">
   <div class="wrap kiosk-hero-grid">
     <div class="kiosk-hero-copy">
