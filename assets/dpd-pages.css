@@ -52,3 +52,12 @@
 .page-dpd .dpd-faq p{padding:0 16px 14px;margin:0}
 .page-dpd .dpd-faq a{color:var(--dpd-accent);text-decoration:underline;text-underline-offset:3px}
 .page-dpd .dpd-more{margin-top:14px}
+
+.page-dpd .parcel-map-chooser{width:100%;margin-top:12px}
+.page-dpd .parcel-map-chooser summary{min-height:44px;padding-block:10px;font-weight:750;color:var(--dpd-accent);cursor:pointer}
+.page-dpd .parcel-map-chooser .dpd-actions{margin-top:4px}
+.page-dpd .dpd-faq summary{min-height:44px}
+@media(max-width:475px){
+  :is(.page-dpd,.page-gls-service) .dpd-actions{width:100%;display:grid;grid-template-columns:1fr}
+  :is(.page-dpd,.page-gls-service) .dpd-actions .dpd-button{justify-content:center;text-align:center}
+}

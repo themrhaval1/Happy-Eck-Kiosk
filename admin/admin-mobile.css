@@ -1,0 +1,55 @@
+body .admin-jump{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px;
+  margin-bottom:16px
+}
+body .admin-jump a{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:46px;
+  padding:7px 8px;
+  border:1px solid var(--he-admin-border);
+  border-radius:10px;
+  background:#fff;
+  color:var(--he-admin-forest);
+  font-size:.88rem;
+  font-weight:800;
+  text-decoration:none;
+  text-align:center
+}
+body .admin-jump a:hover{background:var(--he-admin-soft)}
+body #dashboard-view:has(#daily-details[hidden]) .admin-jump a:is([href="#click-title"],[href="#page-title"]){display:none}
+body :is(#admin-zahlen,#click-title,#page-title,#admin-links){scroll-margin-block-start:96px}
+body .admin-links-section{margin-top:25px}
+body .admin-links-section h2{color:#184432;margin:0 0 10px}
+body .admin-links-section .admin-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+body .admin-links-section .admin-shortcuts a{
+  min-height:48px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:10px 12px;
+  font-size:.88rem;
+  font-weight:780
+}
+body .admin-links-section .admin-shortcuts a>span:last-child{display:inline;align-self:center}
+@media(max-width:650px){
+  body :is(#login-view,#reset-view) .login-intro{min-height:0;padding:16px;margin:0;border-radius:16px}
+  body :is(#login-view,#reset-view) .login-intro h1{max-width:none;margin:5px 0;font-size:clamp(25px,7vw,34px);line-height:1.16}
+  body :is(#login-view,#reset-view) .login-intro>p{margin:4px 0;font-size:.88rem;line-height:1.45}
+  body #login-view .privacy-bullet{display:none}
+  body .login-card :is(input,select),body .dashboard-controls :is(input,select){font-size:16px}
+  body .login-card #forgot-password{min-height:44px}
+  body .dashboard-heading{min-height:0;margin-bottom:12px}
+  body .dashboard-heading h1{margin-top:6px}
+  body .admin-jump{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body .admin-links-section .admin-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:360px){
+  body .admin-links-section .admin-shortcuts{grid-template-columns:1fr}
+}
+@media print{
+  body .admin-jump,body .admin-links-section{display:none}
+}

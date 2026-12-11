@@ -1,0 +1,29 @@
+body.page-home .winter-banner[hidden]{display:none}
+body.page-home .winter-banner{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  max-width:32rem;
+  margin-block:14px;
+  padding:12px 15px;
+  border:1px solid #e8d6b7;
+  border-radius:12px;
+  background:#fff8e9;
+  color:#612d29
+}
+body.page-home .winter-banner strong{display:block;color:#542321;font-size:.96rem}
+body.page-home .winter-banner a{display:inline-flex;align-items:center;min-height:44px;color:#793a30;text-decoration:underline;text-underline-offset:3px}
+body.page-home .winter-mark{
+  display:grid;
+  place-items:center;
+  flex:0 0 42px;
+  height:42px;
+  border-radius:10px;
+  background:#7b352e;
+  color:#ffe5a0;
+  font-size:1.55rem
+}
+@media(max-width:480px){
+  body.page-home .winter-banner{margin-block:12px;padding:9px 11px;gap:10px}
+  body.page-home .winter-mark{flex-basis:35px;height:35px}
+}
