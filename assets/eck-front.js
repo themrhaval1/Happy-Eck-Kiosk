@@ -28,3 +28,15 @@
  });
  modal.addEventListener('click',event=>{if(event.target===modal)modal.close()});
 })();
+
+(()=>{
+ const bag=document.querySelector('a.bag');
+ if(!bag)return;
+ function sync(){
+  let count=0;
+  try{count=Object.values(JSON.parse(localStorage.eckBasket||'{}')).reduce((n,v)=>Number.isInteger(v)&&v>0&&v<=50?n+v:n,0)}catch{}
+  bag.querySelector('#bagCount').textContent=count;
+  bag.setAttribute('aria-label','Warenkorb, '+count+' Artikel')
+ }
+ sync();window.addEventListener('pageshow',sync);window.addEventListener('storage',sync)
+})();

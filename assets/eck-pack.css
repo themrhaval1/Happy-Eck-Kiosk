@@ -14,3 +14,25 @@
 .stage img:nth-child(4){mix-blend-mode:normal;clip-path:polygon(24% 2%,76% 2%,75% 98%,24% 98%);left:38%;bottom:4%;width:41%}
 .star{font-family:Arial,sans-serif;font-variant-emoji:text}.shelf .intro{z-index:1}
 @media(max-width:700px){.stage img:nth-child(4){width:34%;left:37%;bottom:4%}.stage img:nth-child(2){left:10%}.front .shelf h1{font-size:min(8.3vw,2.95rem)}.front .shelf h1 em{white-space:nowrap}.market .chips{scrollbar-width:none}.market .chips::-webkit-scrollbar{display:none}}
+
+.front header,.market header{position:sticky;top:0;z-index:10}
+.front,.market{--bar:74px}
+.front nav.top,.market nav.top{height:var(--bar);min-height:0;padding:0;gap:16px}
+.market .filters{top:var(--bar)}
+.market main{padding-bottom:38px}
+.front .top .bag,.market .top #cartBtn.bag{position:relative;inset:auto;transform:none;width:auto;min-width:44px;height:44px;padding:0 12px;border:0;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;background:#ffca36;color:#151e33;box-shadow:none;font-size:.9rem;line-height:1;font-weight:750;text-decoration:none}
+.front .top .bag:hover,.market .top #cartBtn.bag:hover{background:#ffbc18}
+.bag #bagCount{background:#151e33;color:white;display:grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:15px;font-size:.74rem;line-height:1}
+@media(max-width:980px){
+ .bagText{display:none}.front .top .bag,.market .top #cartBtn.bag{padding:0;width:44px}
+ .bag #bagCount{position:absolute;right:-5px;top:-4px;height:20px;min-width:20px;font-size:.69rem}
+}
+@media(max-width:700px){
+ .front,.market{--bar:64px}.front nav.top,.market nav.top{gap:9px}
+ .market .top #account{padding:10px;font-size:.8rem}
+ .market .top .word{font-size:1.04rem;gap:5px}
+}
+@media(max-width:380px){
+ .market .top .word{font-size:0;gap:0}.market .top .word img{width:39px;height:39px}
+}
+@media(max-height:590px){.market .filters{position:static}}
