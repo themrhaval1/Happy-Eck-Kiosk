@@ -13,3 +13,18 @@
  reveal();window.addEventListener('hashchange',reveal);
  if(document.getElementById('dpd')&&Date.now()>=Date.parse('2026-12-19T00:00:00+01:00'))document.querySelector('#dpd small').textContent='Pakete & Retouren';
 })();
+(()=>{
+ const modal=document.getElementById('eck-photo');
+ if(!modal?.showModal)return;
+ const photo=modal.querySelector('img');
+ document.querySelectorAll('.eck-photos a').forEach(link=>{
+  link.addEventListener('click',event=>{
+   if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+   event.preventDefault();
+   photo.src=link.href;
+   photo.alt=link.querySelector('img').alt;
+   modal.showModal();
+  });
+ });
+ modal.addEventListener('click',event=>{if(event.target===modal)modal.close()});
+})();
