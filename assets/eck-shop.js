@@ -149,34 +149,102 @@ function setupDesk(){
  };
  $('tabs').onclick=e=>{let v=e.target.dataset.view;if(!v||busy)return;view=v;version++;historyMode=v==='archive';previous='';
  for(let b of $('tabs').children)b.setAttribute('aria-pressed',String(b===e.target));
- $('orders').hidden=v==='stock';$('orders').innerHTML='';$('stockArea').hidden=v!=='stock';if(v==='stock')loadStock();poll()};
+ $('overview').hidden=v!=='open';current=[];$('orders').hidden=v==='stock';$('orders').innerHTML='';$('stockArea').hidden=v!=='stock';if(v==='stock')loadStock();poll()};
  $('reload').onclick=()=>{if(view==='stock')loadStock();poll()};
  $('orders').onclick=e=>{let b=e.target.closest('button');if(!b)return;let o=current.find(x=>x.id===(b.dataset.next||b.dataset.edit));if(o)editOrder(o,!!b.dataset.next)}
 }
+
+let unanswered=new Set(),lastTone=0,filterBy='all',ready=false;
+const pref=(key,values,defaultVal)=>values.includes(localStorage[key])?localStorage[key]:defaultVal;
+let level=Math.min(100,Math.max(20,Number(localStorage.eckVolume)||80)),repeat=Number(pref('eckRepeat',['7','14','21'],'7'));
+function chime(){
+ if(audio?.state!=='running')return;
+ lastTone=Date.now();
+ for(const [i,hz] of [659,880,1109,880].entries()){
+ let t=audio.currentTime+i*.19,osc=audio.createOscillator(),gain=audio.createGain();
+ osc.frequency.value=hz;gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(level*.002,t+.016);gain.gain.exponentialRampToValueAtTime(.0001,t+.48);
+ osc.connect(gain);gain.connect(audio.destination);osc.start(t);osc.stop(t+.5)
+ }
+}
+function ring(){if(unanswered.size&&Date.now()-lastTone>=repeat*1000-250)chime()}
+function wake(){
+ try{
+ if(!audio||audio.state==='closed'){audio=new AudioContext();audio.onstatechange=()=>{ring();audioInfo()}}
+ if(audio.state!=='running')audio.resume().then(ring).catch(()=>{});else ring()
+ }catch{}
+}
+function audioInfo(){if($('soundInfo'))$('soundInfo').textContent=audio?.state==='running'?'Bestellton ist bereit.':'Für die Tonwiedergabe einmal auf die Seite tippen.'}
+function settings(){
+ modal.classList.add('drawer');modal.addEventListener('close',()=>modal.classList.remove('drawer'),{once:true});
+ show('Einstellungen',`<h3>Neue Bestellungen</h3><p class="muted">Der Ton wiederholt sich, solange Bestellungen auf Annahme warten.</p>
+ <label>Lautstärke <output id="volLabel">${level} %</output><input type="range" min="20" max="100" step="5" id="vol" value="${level}"></label>
+ <label>Erinnerung<select id="repeat">${[7,14,21].map(n=>`<option value="${n}" ${repeat===n?'selected':''}>Alle ${n} Sekunden</option>`).join('')}</select></label>
+ <button id="sample">Ton anhören</button><p id="soundInfo" role="status"></p><hr>
+ <h3>Darstellung</h3><label>Bestellkarten<select id="density"><option value="normal">Standard</option><option value="compact">Kompakt</option></select></label>
+ <small>Änderungen werden auf diesem Gerät gespeichert.</small><hr><a href="/admin/">Zum Admin-Bereich</a><a href="/sortiment.html">Shop ansehen</a>${session?'<button id="logoutDesk">Abmelden</button>':''}`);
+ $('vol').oninput=e=>{localStorage.eckVolume=level=+e.target.value;$('volLabel').textContent=level+' %'};
+ $('repeat').onchange=e=>{localStorage.eckRepeat=repeat=+e.target.value};
+ $('density').value=document.body.classList.contains('compact')?'compact':'normal';
+ $('density').onchange=e=>{localStorage.eckDensity=e.target.value;document.body.classList.toggle('compact',e.target.value==='compact')};
+ $('sample').onclick=()=>{wake();if(audio)audio.resume().then(()=>{chime();audioInfo()}).catch(audioInfo)};
+ audioInfo();
+ if($('logoutDesk'))$('logoutDesk').onclick=logoutDesk
+}
+function logoutDesk(){unanswered.clear();clearInterval(timer);api('auth/v1/logout?scope=local',{}).catch(()=>{});save(null);location.reload()}
+function initStaff(){
+ document.body.classList.toggle('compact',localStorage.eckDensity==='compact');
+ $('menuDesk').onclick=settings;
+ for(let evt of ['pointerdown','touchend','keydown','click'])document.addEventListener(evt,wake,{capture:true,passive:true});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){wake();if(ready)poll()}});
+ window.addEventListener('online',()=>{if(ready)poll()});wake();setInterval(ring,1000)
+}
+function updateSummary(rows,fresh){
+ let incoming=fresh.some(o=>!unanswered.has(o.id));unanswered=new Set(fresh.map(o=>o.id));
+ if(incoming)lastTone=0;
+ if(!audio||audio.state==='closed')wake();else ring();$('status').classList.remove('offline');$('status').textContent='Live · '+new Date().toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin'});
+ $('openCount').textContent=rows.length;
+ for(let [key,value] of Object.entries({all:rows.length,new:fresh.length,delivery:rows.filter(o=>!pickup(o)).length,pickup:rows.filter(pickup).length}))$('num-'+key).textContent=value;
+ $('incoming').hidden=!fresh.length||(view==='open'&&['all','new'].includes(filterBy));$('incoming').textContent=fresh.length===1?'1 neue Bestellung ansehen':fresh.length+' neue Bestellungen ansehen';
+}
+function paint(){
+ const rows=current.filter(o=>historyMode||filterBy==='all'||(filterBy==='new'?o.state==='Neu':filterBy==='pickup'?pickup(o):!pickup(o)));
+ $('orders').innerHTML=rows.map(o=>card(o,true)).join('')||`<div class="blank"><svg width="54" height="54" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M5 26l7-15h24l7 15v12H5zM5 26h12l3 5h8l3-5h12M18 18h12"/></svg><h2>${historyMode?'Archiv ist leer':filterBy==='all'?'Keine offenen Bestellungen':'Keine passenden Bestellungen'}</h2><p>${historyMode?'Abgeschlossene und abgelehnte Anfragen erscheinen hier.':'Neue Bestellungen erscheinen automatisch.'}</p></div>`
+}
+function layout(){
+ app.innerHTML=`<div class="deskHead"><h1>Live Orders</h1><span id="status" role="status">Verbinde …</span><button aria-label="Aktualisieren" id="reload"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 5v6h-6M20 11a8 8 0 1 0-2 7"/></svg></button></div>
+ <div id="tabs"><button data-view="open" aria-pressed="true">Bestellungen <span id="openCount"></span></button><button data-view="stock">Produkte</button><button data-view="archive">Archiv</button></div>
+ <button hidden id="incoming" class="gold"></button>
+ <div id="overview">${[['all','Offen'],['new','Neu'],['delivery','Lieferung'],['pickup','Abholung']].map(([key,title])=>`<button data-filter="${key}" aria-pressed="${key==='all'}"><span>${title}</span><b id="num-${key}">–</b></button>`).join('')}</div>
+ <section hidden id="stockArea" class="panel"></section><div class="grid" id="orders"></div>`;
+ $('overview').onclick=e=>{let b=e.target.closest('button');if(!b)return;filterBy=b.dataset.filter;$('incoming').hidden=!unanswered.size||['all','new'].includes(filterBy);for(let el of $('overview').children)el.setAttribute('aria-pressed',String(el===b));paint()};
+ $('incoming').onclick=()=>{$('tabs').firstElementChild.click();$('overview').children[1].click()};
+ ready=true
+}
+
 async function poll(){
  if(fetching)return;fetching=true;let v=version;
  try{
  let rows=await api('rest/v1/eck_orders?state=not.in.(Erledigt,Abgelehnt)&order=placed.asc&limit=1000');
  let fresh=rows.filter(o=>o.state==='Neu');document.title=(fresh.length?'('+fresh.length+') ':'')+'Live Orders';
- $('status').textContent=fresh.length+' neu · '+rows.length+' offen · Stand '+timeDE(Date.now())+' Uhr';
- if(fresh.length&&audio?.state==='running'){let osc=audio.createOscillator(),gain=audio.createGain();gain.gain.value=.08;osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+.35)}
+ updateSummary(rows,fresh);
  if(view==='stock'||version!==v)return;
  if(historyMode)rows=await api('rest/v1/eck_orders?state=in.(Erledigt,Abgelehnt)&order=placed.desc&limit=100');
  else rows.sort((a,b)=>Number(b.state==='Neu')-Number(a.state==='Neu'));
  if(v!==version)return;current=rows;
- let sig=JSON.stringify(rows);if(sig!==previous){$('orders').innerHTML=rows.map(o=>card(o,true)).join('')||'<p>Keine Bestellungen in dieser Ansicht.</p>';previous=sig}
- }catch{$('status').textContent='Keine Verbindung. Anzeige möglicherweise veraltet. Bitte aktualisieren.'}finally{fetching=false;if(version!==v)poll()}
+ let sig=JSON.stringify(rows);if(sig!==previous){paint();previous=sig}
+ }catch{unanswered.clear();$('status').classList.add('offline');$('status').textContent='Keine Verbindung. Anzeige möglicherweise veraltet. Bitte aktualisieren.'}finally{fetching=false;if(version!==v)poll()}
 }
 let timer,historyMode=false,busy=false,previous='',audio;
 async function board(){
- clearInterval(timer);app.className='wrap staff';document.querySelector('header nav a:not(.brand)').outerHTML='<a href="/admin/">Admin</a>';app.innerHTML='<h1>Live Orders</h1><p>Direktanfragen bei Happy Eck</p><div id="status">Bitte mit dem Admin-Konto anmelden.</div>';
- if(!session){login();return}
- try{let roles=await api('rest/v1/admin_users?select=user_id&limit=1');if(!roles.length){$('status').textContent='Nur für das Kiosk-Team. Bitte über Mein Konto abmelden und den Admin-Zugang benutzen.';return}}catch{$('status').textContent='Zugriff konnte nicht geprüft werden. Bitte erneut anmelden.';return}
- app.innerHTML='<h1>Live Orders</h1><div id="tabs" class="row"><button data-view="open" aria-pressed="true">Bestellungen</button><button data-view="stock">Produkte</button><button data-view="archive">Archiv</button></div><div class="row tools"><button id="sound">Ton aktivieren</button><button id="reload">Aktualisieren</button></div><p></p><p id="status" role="status"></p><section hidden id="stockArea" class="panel"></section><div class="grid" id="orders"></div>';
- $('sound').onclick=async()=>{audio??=new AudioContext();if(audio.state==='running'&&$('sound').textContent==='Ton ausschalten'){await audio.suspend();$('sound').textContent='Ton aktivieren';$('sound').setAttribute('aria-pressed','false')}else{await audio.resume();$('sound').textContent='Ton ausschalten';$('sound').setAttribute('aria-pressed','true')}};
+ clearInterval(timer);app.className='wrap staff';app.innerHTML='<section class="gate"><img src="/assets/logo.jpg" alt="" width="68"><h1>Live Orders</h1><p id="status">Bitte melde dich mit deinem Teamkonto an.</p><button class="gold" id="enter">Als Team anmelden</button></section>';
+ $('enter').onclick=session?logoutDesk:()=>login();
+ if(!session)return;
+ $('enter').textContent='Konto wechseln';$('status').textContent='Zugang wird geprüft …';
+ try{let roles=await api('rest/v1/admin_users?select=user_id&limit=1');if(!roles.length){$('status').textContent='Nur für das Kiosk-Team. Bitte verwende dein Admin-Konto.';return}}catch{$('status').textContent='Zugriff konnte nicht geprüft werden. Bitte erneut anmelden.';return}
+ layout();
  setupDesk();poll();timer=setInterval(poll,7000)}
 let fetching=false;
-if(staff)board();else {
+if(staff){initStaff();board()}else {
  shop();
  let checking=false;
  async function checkChanges(){
