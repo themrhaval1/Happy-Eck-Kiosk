@@ -8,7 +8,7 @@ async function api(path,data,method=data?'POST':'GET',priv=true){
  refreshing??=api('auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token},'POST',false).then(save).catch(e=>{save(null);throw Error('Bitte erneut anmelden.')}).finally(()=>refreshing=null);await refreshing}
  let r=await fetch(base+path,{method,headers:{apikey:key,...(priv&&session?{Authorization:'Bearer '+session.access_token}:{}),'Content-Type':'application/json',...(method==='PATCH'?{Prefer:'return=representation'}:{})},body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(16000)});
  let t=await r.text(),x=t?JSON.parse(t):null;
- if(!r.ok)throw Error(({slow:'Bitte warte 30 Sekunden.',catalog:'Bitte lade das Sortiment neu. Prüfe bei 18+ die Abholung.',confirm:'Bitte bestätige zuerst deine E-Mail.'})[x?.message]|| (r.status===429?'Zu viele Versuche. Bitte später erneut versuchen.':path.startsWith('auth')?'Prüfe E-Mail, Passwort und E-Mail-Bestätigung.':'Verbindung fehlgeschlagen. Bitte neu anmelden und erneut versuchen.'));return x}
+ if(!r.ok)throw Error(({slow:'Bitte warte 30 Sekunden.',catalog:'Ein Artikel ist nicht mehr verfügbar oder der Preis hat sich geändert. Bitte öffne den Warenkorb erneut.',invalid:'Prüfe Name, Telefonnummer, Adresse und Warenkorb (max. 100 Positionen).',confirm:'Bitte bestätige zuerst deine E-Mail.'})[x?.message]|| (r.status===429?'Zu viele Versuche. Bitte später erneut versuchen.':path.startsWith('auth')?'Prüfe E-Mail, Passwort und E-Mail-Bestätigung.':'Verbindung fehlgeschlagen. Bitte neu anmelden und erneut versuchen.'));return x}
 function show(title,html){$('heading').textContent=title;$('body').innerHTML=html;$('error').textContent='';if(!modal.open)modal.showModal();modal.scrollTop=0}
 $('close').onclick=()=>modal.close();
 function handle(fn){return async e=>{e.preventDefault();let b=e.submitter||e.currentTarget;b.disabled=true;try{await fn(e)}catch(err){$('error').textContent=err.message;$('error').scrollIntoView()}finally{b.disabled=false}}}
@@ -18,7 +18,7 @@ function login(join=false,after=null){
  $('auth').onsubmit=handle(async e=>{let s=await api('auth/v1/'+(join?'signup?redirect_to=https%3A%2F%2Fhappyeck.de%2Fsortiment.html':'token?grant_type=password'),Object.fromEntries(new FormData(e.target)),'POST',false);
  if(!s.access_token){login(false,after);$('error').textContent='Prüfe dein E-Mail-Postfach und bestätige dein Konto. Danach kannst du dich hier anmelden.';return}
  save(s);modal.close();if(staff)board();else if(after)after();else account()})}
-function account(){if(!session)return login();show('Mein Konto','<button id="out">Abmelden</button><h3 style="margin-top:20px">Meine Bestellungen</h3><div id="mine">Wird geladen …</div>');$('out').onclick=()=>{api('auth/v1/logout?scope=local',{}).catch(()=>{});save(null);localStorage.removeItem('eckBasket');sessionStorage.removeItem('ticket');location.reload()};let target=$('mine');api('rest/v1/eck_orders?customer=eq.'+encodeURIComponent(session.uid)+'&order=placed.desc&limit=50').then(rows=>target.innerHTML=rows.map(o=>card(o,false)).join('')||'Noch keine Bestellungen.').catch(e=>target.textContent=e.message)}
+function account(){if(!session)return login();show('Mein Konto','<button id="out">Abmelden</button><h3 style="margin-top:20px">Meine Bestellungen</h3><small></small><div id="mine">Wird geladen …</div>');$('out').onclick=()=>{api('auth/v1/logout?scope=local',{}).catch(()=>{});save(null);localStorage.removeItem('eckBasket');sessionStorage.removeItem('ticket');location.reload()};watchMine($('mine'))}
 $('account').onclick=account;if(session)$('account').textContent='Mein Konto';
 const groups={'Getränke':['Softdrinks','Red Bull','Energy Drinks','Getränke','Wasser','Eistee & Säfte','Kaffee & Tee','Alkoholfreies Bier'],'Snacks':['Chips','Pringles Chips','Salzige Snacks','Kerne, Nüsse & Co.','Snacks'],'Süßes':['Schokolade','Haribo & Co.','Kaugummi','Kekse & Gebäck','Bonbons & Kaugummi'],'Eis':['Eis'],'Vorräte':['Lebensmittel','Haushalt','Fertiggerichte'],'Bier & Spirituosen':[],'Tabak & Zubehör':['IQOS','Zigaretten','Tabak','Raucherwaren'],'Vapes & Pods':[]};
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,''),qty=p=>'<div class="qty">'+(cart[p.id]?'<button aria-label="Weniger" data-step="-1" data-id="'+p.id+'">−</button>'+cart[p.id]:'')+'<button class="gold" aria-label="'+esc(p.title)+' hinzufügen" data-step="1" data-id="'+p.id+'">+</button></div>',chosen=()=>products.filter(p=>cart[p.id]),sum=()=>chosen().reduce((s,p)=>s+p.cents*cart[p.id],0);
@@ -47,13 +47,13 @@ function render(){let q=$('search').value.trim().split(/\s+/).map(norm),a=produc
 function filter(g){group=g;limit=32;$('chips').innerHTML=['Alle','Favoriten',...Object.keys(groups)].map(k=>'<button aria-pressed="'+(k===g)+'" data-group="'+k+'" class="'+(k===g?'selected':'')+'">'+k+'</button>').join('');$('category').innerHTML='<option value="">Alle Kategorien</option>'+ (g==='Alle'||g==='Favoriten'?Object.values(groups).flat():groups[g]).map(c=>'<option>'+esc(c)+'</option>').join('');render()}
 async function shop(){
  app.innerHTML='<section class="hero"><div class="copy"><span class="tag">HAPPY ECK · HAMM</span><h1>Unser Sortiment</h1><p>Wähle deine Artikel für die Abholung oder Lieferung. Wir rufen dich an und bestätigen Preis und Uhrzeit.</p></div><div class="photo" role="img" aria-label="Happy Eck Kiosk in Hamm"></div></section><div class="filters"><div class="row"><input type="search" id="search" aria-label="Produkte suchen" placeholder="Marke oder Sorte suchen …"><select aria-label="Kategorie" id="category"></select><select id="sort" aria-label="Sortierung"><option value="default">Nach Kategorie</option><option value="abc">Name A–Z</option><option value="low">Preis aufsteigend</option><option value="high">Preis absteigend</option></select></div><div class="chips" id="chips"></div></div><div class="row"><b class="push" id="count" aria-live="polite">Sortiment wird geladen …</b><small>Preise inkl. MwSt. und ggf. Pfand</small></div><div class="grid" id="list"></div><button hidden id="more">Weitere Artikel anzeigen</button>';
- try{products=await api('rest/v1/eck_catalog?select=*&order=id&limit=1000',null,'GET',false);if(!products.length)throw Error();
+ try{products=await api('rest/v1/eck_catalog?select=*&order=id&limit=1000',null,'GET',false);let missing=Object.keys(cart).filter(k=>!products.some(p=>String(p.id)===k));if(missing.length){missing.forEach(k=>delete cart[k]);localStorage.eckBasket=JSON.stringify(cart);sessionStorage.removeItem('ticket');ticket=null;$('list').insertAdjacentHTML('beforebegin','<p class="notice">Nicht mehr verfügbare Produkte wurden aus deinem Warenkorb entfernt.</p>')}
  for(let p of products){if(!Object.values(groups).flat().includes(p.category))groups[/bar|vuse/i.test(p.category)?'Vapes & Pods':'Bier & Spirituosen'].push(p.category);
- p.ask=p.title.includes('Preis auf Anfrage');p.search=norm(p.title+p.category+p.details);let m=p.details.match(/^([\d,]+)\s*(ml|l|g|kg)$/i),u='';
+ p.title=pretty(p.title);p.ask=p.title.includes('Preis auf Anfrage');p.search=norm(p.title+p.category+p.details);let m=p.details.match(/^([\d,]+)\s*(ml|l|g|kg)$/i),u='';
  if(m&&parseFloat(m[1].replace(',','.'))>0){let factor=/^(ml|g)$/i.test(m[2])?1000:1;u=eur((p.cents-p.deposit)*factor/Number(m[1].replace(',','.')))+(/l/i.test(m[2])?'/l':'/kg')}
- p.unit=p.ask?'':(p.deposit?'inkl. '+eur(p.deposit)+' Pfand · ':'')+u;if(!Number.isInteger(cart[p.id])||cart[p.id]<1||cart[p.id]>50||p.ask)delete cart[p.id]}
+ p.unit=p.ask?'':[measure(p),p.deposit?'inkl. '+eur(p.deposit)+' Pfand':'',u].filter(Boolean).join(' · ');if(!Number.isInteger(cart[p.id])||cart[p.id]<1||cart[p.id]>50||p.ask)delete cart[p.id]}
  let ranking=Object.values(groups).flat();products.sort((a,b)=>ranking.indexOf(a.category)-ranking.indexOf(b.category)||a.title.localeCompare(b.title,'de'));filter('Alle');
- $('sort').onchange=()=>{limit=32;render()};$('more').onclick=()=>{limit+=48;render()};$('search').oninput=()=>{limit=32;render()};$('category').onchange=()=>{limit=32;render()};$('cartBtn').onclick=basket;
+ $('sort').onchange=()=>{limit=32;render()};$('more').onclick=()=>{limit+=48;render()};$('search').oninput=()=>{limit=32;render()};$('category').onchange=()=>{limit=32;render()};$('cartBtn').onclick=async()=>{let b=$('cartBtn');b.disabled=true;try{let fresh=await api('rest/v1/eck_catalog?select=id,cents&order=id&limit=1000',null,'GET',false);let prices=new Map(fresh.map(p=>[p.id,p.cents]));if(chosen().some(p=>prices.get(p.id)!==p.cents)){show('Sortiment geändert','<p>Ein Artikel ist ausverkauft oder hat einen neuen Preis. Bitte prüfe deinen Warenkorb erneut.</p><button id="reloadShop" class="gold">Shop aktualisieren</button>');$('reloadShop').onclick=()=>location.reload();return}basket()}catch{show('Keine Verbindung','Bitte öffne den Warenkorb noch einmal.')}finally{b.disabled=false}};
  }catch{$('count').innerHTML='Sortiment konnte nicht geladen werden. <a href="/bestellen.html">Andere Bestellwege</a>'}}
 document.addEventListener('click',e=>{let {group:g,id,step}=e.target.dataset;if(e.target.id==='resetShop')return resetShop();
  if(e.target.dataset.save){let k=Number(e.target.dataset.save);if(saved.has(k))saved.delete(k);else saved.add(k);localStorage.eckSaved=JSON.stringify([...saved]);render();restoreFocus(document.querySelector('[data-save="'+k+'"]'));return}
@@ -61,28 +61,135 @@ document.addEventListener('click',e=>{let {group:g,id,step}=e.target.dataset;if(
  let v=Math.min(50,(cart[id]||0)+Number(step));if(v>0)cart[id]=v;else delete cart[id];localStorage.eckBasket=JSON.stringify(cart);ticket=null;sessionStorage.removeItem('ticket');render();if(modal.open){let pos=modal.scrollTop;basket();modal.scrollTop=pos}let root=modal.open?modal:$('list');restoreFocus(root.querySelector('[data-id="'+id+'"][data-step="'+step+'"]')||root.querySelector('[data-id="'+id+'"]'))});
 function basket(){let a=chosen();show('Warenkorb',a.length?(a.some(p=>p.restricted)?'<p class="notice">Dieser Warenkorb enthält Artikel ab 18. Nur Abholung mit Ausweis möglich.</p>':'')+a.map(p=>'<div class="line"><b>'+esc(p.title)+'</b><div class="row">'+qty(p)+'<span class="push"></span>'+eur(cart[p.id]*p.cents)+'</div></div>').join('')+'<div class="summary"><div class="row"><strong>Warenwert</strong><strong>'+eur(sum())+'</strong></div><small>Inkl. MwSt. und '+eur(a.reduce((s,p)=>s+p.deposit*cart[p.id],0))+' Pfand</small><p>Etwaige Lieferkosten besprechen wir vor deiner Zusage.</p></div><button id="next" class="gold">'+(session?'Weiter zur Anfrage':'Anmelden und weiter')+'</button>':'<div class="summary">Dein Warenkorb ist leer. Mit dem Plus fügst du Produkte hinzu.</div><button id="browse" class="gold">Produkte ansehen</button>');if(!a.length)$('browse').onclick=()=>modal.close();if(a.length)$('next').onclick=()=>session?checkout():login(false,checkout)}
 function checkout(){let adult=chosen().some(p=>p.restricted);
- show('Bestellung anfragen','<details class="summary"><summary>'+eur(sum())+' Warenwert inkl. Pfand</summary>'+chosen().map(p=>'<p>'+cart[p.id]+' × '+esc(p.title)+' · '+eur(p.cents*cart[p.id])+'</p>').join('')+'</details><form id="send"><label>Vor- und Nachname<input name="client_name" required minlength="2" maxlength="80" autocomplete="name"></label><label>Telefon für Rückfragen<input type="tel" name="telephone" required minlength="6" maxlength="30" autocomplete="tel"></label><label>Bestellart<select id="mode"><option>Abholung</option>'+(adult?'':'<option>Lieferung in Hamm anfragen</option>')+'</select></label><p id="pickup">Caldenhofer Weg 207, Hamm</p><label hidden id="delivery">Straße, Hausnummer, PLZ und Ort<input id="address" minlength="8" maxlength="220" autocomplete="street-address"></label>'+(adult?'<label><span><input style="width:auto" type="checkbox" required> Ich bin mindestens 18 Jahre alt und zeige bei der Abholung meinen Ausweis.</span></label>':'')+'<small>Unverbindliche Anfrage. Wir rufen dich an und vereinbaren Gesamtpreis, ggf. Lieferkosten und Zahlungsart. Kontakt und Warenkorb gehen an Happy Eck und werden bei Supabase gespeichert.</small><button class="gold">Unverbindlich anfragen</button><button type="button" id="back">Zum Warenkorb</button></form>');
- $('back').onclick=basket;$('mode').onchange=()=>{let d=!!$('mode').selectedIndex;$('delivery').hidden=!d;$('address').required=d;$('pickup').hidden=d};
- $('send').onsubmit=handle(async e=>{ticket??=crypto.randomUUID();sessionStorage.ticket=ticket;let id=await api('rest/v1/rpc/eck_submit',{ticket,...Object.fromEntries(new FormData(e.target)),address_line:$('mode').selectedIndex?'Lieferung · '+$('address').value.trim():'Abholung',basket:chosen().map(p=>({id:p.id,qty:cart[p.id],price:p.cents}))});
- cart={};ticket=null;localStorage.removeItem('eckBasket');sessionStorage.removeItem('ticket');render();show('Anfrage eingegangen','<p>Deine Nummer ist <b>#'+esc(id.slice(0,8))+'</b>. Bitte warte auf unseren Anruf. In „Mein Konto“ findest du den Status.</p>')})}
-const states=['Neu','Angenommen','In Vorbereitung','Abholbereit','Unterwegs','Erledigt','Abgelehnt'];
-function card(o,team){return '<article data-state="'+esc(o.state)+'"><div class="row"><strong class="push">#'+esc(o.id.slice(0,8))+'</strong><b class="state">'+esc(o.state)+'</b></div><small>'+new Date(o.placed).toLocaleString('de-DE',{timeZone:'Europe/Berlin'})+'</small><b>'+esc(o.destination)+'</b>'+(team?'<div>'+esc(o.contact)+' · <a href="tel:'+esc(o.phone)+'">'+esc(o.phone)+'</a></div>':'')+(o.items.some(x=>x.adult)?'<b class="notice">18+ · Ausweis prüfen</b>':'')+o.items.map(x=>'<div>'+x.qty+' × '+esc(x.name)+' · '+eur(x.qty*x.price)+'</div>').join('')+'<strong>'+eur(o.total)+'</strong>'+(team?'<select aria-label="Status" data-order="'+o.id+'" data-old="'+o.state+'">'+states.map(s=>'<option '+(s===o.state?'selected':'')+'>'+s+'</option>').join('')+'</select>':'')+'</article>'}
+ show('Bestellung anfragen','<details class="summary"><summary>'+eur(sum())+' Warenwert inkl. Pfand</summary>'+chosen().map(p=>'<p>'+cart[p.id]+' × '+esc(p.title)+' · '+eur(p.cents*cart[p.id])+'</p>').join('')+'</details><form id="send"><label>Vor- und Nachname<input name="client_name" required minlength="2" maxlength="80" autocomplete="name"></label><label>Telefon für Rückfragen<input type="tel" name="telephone" required minlength="6" maxlength="30" autocomplete="tel"></label><label>Bestellart<select id="mode"><option>Abholung</option>'+(adult?'':'<option>Lieferung in Hamm anfragen</option>')+'</select></label><p id="pickup">Caldenhofer Weg 207, Hamm</p><fieldset hidden disabled id="delivery"><legend>Lieferadresse</legend><label>Straße<input required id="street" minlength="2" maxlength="70" autocomplete="address-line1"></label><label>Hausnummer<input required id="house" pattern=".*[0-9].*" maxlength="12"></label><label>Postleitzahl<input required id="zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code"></label><label>Ort<input required id="town" value="Hamm" minlength="2" maxlength="40" autocomplete="address-level2"></label><label>Klingel oder Etage (optional)<input id="bell" maxlength="70"></label></fieldset>'+(adult?'<label><span><input style="width:auto" type="checkbox" required> Ich bin mindestens 18 Jahre alt und zeige bei der Abholung meinen Ausweis.</span></label>':'')+'<small>Unverbindliche Anfrage. Wir rufen dich an und vereinbaren Gesamtpreis, ggf. Lieferkosten und Zahlungsart. Kontakt und Warenkorb gehen an Happy Eck und werden bei Supabase gespeichert.</small><button class="gold">Unverbindlich anfragen</button><button type="button" id="back">Zum Warenkorb</button></form>');
+ $('back').onclick=basket;$('mode').onchange=()=>{let d=!!$('mode').selectedIndex;$('delivery').hidden=!d;$('delivery').disabled=!d;$('pickup').hidden=d};
+ $('send').onsubmit=handle(async e=>{if($('mode').selectedIndex&&($('street').value.trim().length<2||$('town').value.trim().length<2))throw Error('Bitte gib Straße und Ort ein.');ticket??=crypto.randomUUID();sessionStorage.ticket=ticket;let id=await api('rest/v1/rpc/eck_submit',{ticket,...Object.fromEntries(new FormData(e.target)),address_line:$('mode').selectedIndex?'Lieferung · '+[$('street').value.trim()+' '+$('house').value.trim(),$('zip').value+' '+$('town').value.trim(),$('bell').value.trim()].filter(Boolean).join(', '):'Abholung',basket:chosen().map(p=>({id:p.id,qty:cart[p.id],price:p.cents}))});
+ cart={};ticket=null;localStorage.removeItem('eckBasket');sessionStorage.removeItem('ticket');render();show('Anfrage eingegangen','<p>Deine Nummer ist <b>#'+esc(id.slice(0,8))+'</b>. Bitte warte auf unseren Anruf. Hier kannst du Status und Uhrzeit verfolgen.</p><button class="gold" id="track">Bestellung verfolgen</button>');$('track').onclick=account})}
+
+const pickup=o=>o.destination==='Abholung',done=o=>['Erledigt','Abgelehnt'].includes(o.state);
+const clockFormatter=new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const timeDE=(date,day=false)=>new Date(date).toLocaleString('de-DE',{timeZone:'Europe/Berlin',...(day?{day:'2-digit',month:'2-digit'}:{}),hour:'2-digit',minute:'2-digit'});
+const route=o=>['Neu','Angenommen','In Vorbereitung',pickup(o)?'Abholbereit':'Unterwegs','Erledigt'];
+function caption(o,s=o.state){return ({Neu:'Eingegangen',Unterwegs:'Wird geliefert',Erledigt:pickup(o)?'Abgeholt':'Geliefert'})[s]||s}
+function card(o,team){
+ const pick=pickup(o),steps=route(o),pos=steps.indexOf(o.state),next=steps[pos+1],place=pick?'Caldenhofer Weg 207, Hamm':o.destination.replace(/^Lieferung · /,'');
+ const eta=done(o)?'':o.state==='Abholbereit'?'Jetzt abholbereit':o.eta?(pick?'Abholung':'Lieferung')+' ca. '+timeDE(o.eta,true)+' Uhr':(pick?'Abholzeit':'Lieferzeit')+' noch offen';
+ return `<article data-state="${esc(o.state)}"><div class="row"><strong class="push">#${esc(o.id.slice(0,8))}</strong><b class="state">${esc(caption(o))}</b></div>
+ <small>${timeDE(o.placed,true)} Uhr · ${pick?'Abholung':'Lieferung'}</small>
+ ${eta?`<div class="eta">${eta}</div>`:''}
+ ${team?`<strong>${esc(o.contact)}</strong><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a>`:''}
+ <div class="dest">${esc(place)}</div>
+ ${!team&&pos>=0?`<ol class="track">${steps.map((s,i)=>`<li class="${i<=pos?'past':''}" ${i===pos?'aria-current="step"':''}>${caption(o,s)}</li>`).join('')}</ol>`:''}
+ ${o.items.some(x=>x.adult)?'<b class="notice">18+ · Ausweis bei Abholung erforderlich</b>':''}
+ <div>${o.items.map(x=>`<div class="item"><span>${x.qty} × ${esc(pretty(x.name))}</span><b>${eur(x.qty*x.price)}</b></div>`).join('')}</div>
+ <div class="row"><b class="push">Warenwert</b><strong>${eur(o.total)}</strong></div>
+ ${team?`<div class="actions">${!done(o)&&next?`<button class="gold" data-next="${o.id}">${({Angenommen:'Annehmen & Zeit wählen','In Vorbereitung':'Vorbereitung starten',Abholbereit:'Abholbereit melden',Unterwegs:'Lieferung starten',Erledigt:pick?'Abholung abschließen':'Als geliefert markieren'})[next]}</button>`:''}<button data-edit="${o.id}">Status und Zeit ändern</button></div>`:''}</article>`
+}
+let current=[],view='open',stock=[],stockLimit=40,customerTimer,version=0;
+function watchMine(target){
+ clearInterval(customerTimer);let loading=false,last='';
+ async function refresh(){
+ if(!target.isConnected||!modal.open||!session){clearInterval(customerTimer);return}
+ if(loading)return;loading=true;
+ try{let rows=await api('rest/v1/eck_orders?customer=eq.'+encodeURIComponent(session.uid)+'&order=placed.desc&limit=50');
+ let sig=JSON.stringify(rows);if(last!==sig){target.innerHTML=rows.map(o=>card(o,false)).join('')||'Noch keine Bestellungen.';last=sig}
+ target.previousElementSibling.textContent='Aktualisiert um '+timeDE(Date.now())+' Uhr · automatische Aktualisierung'
+ }catch{target.previousElementSibling.textContent='Keine Verbindung. Bitte erneut anmelden.'}finally{loading=false}}
+ refresh();customerTimer=setInterval(refresh,7000)
+}
+function editOrder(o,advance){
+ const pick=pickup(o),steps=route(o),state=advance?steps[steps.indexOf(o.state)+1]:o.state;
+ show('#'+o.id.slice(0,8),`<p>${esc(o.contact)} · ${pick?'Abholung':'Lieferung'}</p><form id="update"><label>Status<select id="stage">${[...steps,'Abgelehnt'].map(s=>`<option value="${s}" ${s===state?'selected':''}>${caption(o,s)}</option>`).join('')}</select></label>
+ <div id="times"><b>${pick?'Voraussichtliche Abholung':'Voraussichtliche Lieferung'}</b><p class="muted">${o.eta?'Bisher '+timeDE(o.eta,true)+' Uhr':'Noch keine Uhrzeit angegeben'}</p>
+ <div class="row">${[10,15,20,30,45,60].map(n=>`<button type="button" data-min="${n}">${n} Min.</button>`).join('')}</div>
+ <label>Eigene Uhrzeit in Hamm<input type="time" id="clock"></label><p id="preview" class="summary" aria-live="polite"></p></div>
+ <button class="gold">Speichern und dem Kunden anzeigen</button></form>`);
+ let eta=o.eta;
+ function preview(){let hide=['Erledigt','Abgelehnt','Abholbereit'].includes($('stage').value);$('times').hidden=hide;$('preview').textContent=eta?'Kunden sehen ca. '+timeDE(eta,true)+' Uhr':'Zeit noch offen'}
+ $('stage').onchange=preview;preview();
+ $('times').onclick=e=>{if(!e.target.dataset.min)return;eta=new Date(Date.now()+60000*Number(e.target.dataset.min)).toISOString();$('clock').value='';preview()};
+ $('clock').oninput=()=>{eta=null;let t=$('clock').value;if(t){let now=Date.now();for(let i=1;i<=1500;i++){let d=new Date(now+60000*i);if(clockFormatter.format(d)===t){eta=d.toISOString();break}}}preview()};
+ $('update').onsubmit=handle(async e=>{
+ let state=$('stage').value;
+ if(!$('times').hidden&&state!=='Neu'&&(!eta||Date.parse(eta)<=Date.now()))throw Error('Bitte eine zukünftige Uhrzeit wählen.');
+ let r=await desk({action:'order',id:o.id,old:o.state,prior:o.eta,state,eta:$('times').hidden?null:eta});
+ if(!r.length)throw Error('Die Bestellung wurde bereits geändert. Bitte schließen und neu öffnen.');
+ modal.close();version++;previous='';poll()
+ })
+}
+
+const desk=data=>api('functions/v1/eck-team-desk',data);
+function pretty(n){return n.replace(/\b[A-ZÄÖÜ]{4,}\b/g,v=>/^(IQOS|ELFA|ELFLIQ|VUSE|GIZEH|BIFI|OREO)$/.test(v)?v:v[0]+v.slice(1).toLowerCase()).replace('Loeslicher','Löslicher').replace('Rel.-Flasche','Flasche').replace(' -Dose',' Dose').replace(/ Fl\.$/,' Flasche').replace('Becks CAN','Beck’s Dose').replace(/0,50 L/g,'0,5 l').replace('H&S ','').replace('S Sours','Super Sours')}
+function measure(p){let t=p.details.replace(/,0(?=\s*[gG])/, '').replace(/(\d)(ml|l|g|kg)$/i,'$1 $2');return !t||/^0([.,]0)?\s*[lg]$/i.test(t)||/\d\s*(ml|l|g|kg|cl)\b/i.test(p.title)?'':t}
+async function loadStock(){
+ $('stockMsg').textContent='Produkte werden geladen …';
+ try{stock=await desk({action:'list'});let c=$('stockCategory'),v=c.value;
+ c.innerHTML='<option value="">Alle Kategorien</option>'+[...new Set(stock.map(p=>p.category))].sort().map(k=>`<option>${esc(k)}</option>`).join('');
+ c.value=v;drawStock()
+ }catch{$('stockMsg').textContent='Produkte konnten nicht geladen werden. Bitte aktualisieren.'}
+}
+function drawStock(){
+ let terms=$('findStock').value.split(/\s+/).map(norm),mode=$('availability').value;
+ let list=stock.filter(p=>(!$('stockCategory').value||p.category===$('stockCategory').value)&&(!mode||String(p.active)===mode)&&terms.every(t=>norm(p.title+p.category+p.details).includes(t))).sort((a,b)=>a.title.localeCompare(b.title,'de'));
+ $('stockMsg').textContent=list.length+' Treffer · '+stock.filter(x=>!x.active).length+' ausverkauft im Sortiment';
+ $('stockList').innerHTML=list.slice(0,stockLimit).map(p=>`<div class="stockrow"><div><b>${esc(pretty(p.title))}</b><br><small>${esc(p.category)} · ${p.title.includes('Preis auf Anfrage')?'Preis auf Anfrage':eur(p.cents)}</small></div><div class="stockAction"><span class="${p.active?'':'off'}">${p.active?'Verfügbar':'Ausverkauft'}</span><button class="${p.active?'':'gold'}" data-stock="${p.id}">${p.active?'Als ausverkauft markieren':'Wieder aktivieren'}</button></div></div>`).join('')||'<p>Keine passenden Produkte.</p>';
+ $('moreStock').hidden=list.length<=stockLimit
+}
+function setupDesk(){
+ $('stockArea').innerHTML=`<div class="row"><input type="search" id="findStock" placeholder="Produkt oder Marke suchen" aria-label="Produktsuche"><select id="stockCategory" aria-label="Kategorie"></select><select id="availability" aria-label="Verfügbarkeit"><option value="">Alle Produkte</option><option value="false">Ausverkauft</option><option value="true">Verfügbar</option></select></div><p id="stockMsg" role="status"></p><div id="stockList"></div><button hidden id="moreStock">Mehr anzeigen</button>`;
+ for(let key of ['findStock','stockCategory','availability'])$(key).oninput=()=>{stockLimit=40;drawStock()};
+ $('moreStock').onclick=()=>{stockLimit+=40;drawStock()};
+ $('stockList').onclick=async e=>{
+ let b=e.target.closest('[data-stock]');if(!b||busy)return;
+ let p=stock.find(x=>x.id===Number(b.dataset.stock)),active=!p.active;
+ busy=true;b.disabled=true;
+ try{let r=await desk({action:'stock',id:p.id,active});if(!r.length){await loadStock();return}
+ p.active=active;drawStock();$('stockMsg').textContent=pretty(p.title)+(active?' ist wieder verfügbar.':' ist jetzt ausverkauft.')
+ }catch{$('stockMsg').textContent='Änderung nicht bestätigt. Bitte aktualisieren.'}finally{busy=false;b.disabled=false}
+ };
+ $('tabs').onclick=e=>{let v=e.target.dataset.view;if(!v||busy)return;view=v;version++;historyMode=v==='archive';previous='';
+ for(let b of $('tabs').children)b.setAttribute('aria-pressed',String(b===e.target));
+ $('orders').hidden=v==='stock';$('orders').innerHTML='';$('stockArea').hidden=v!=='stock';if(v==='stock')loadStock();poll()};
+ $('reload').onclick=()=>{if(view==='stock')loadStock();poll()};
+ $('orders').onclick=e=>{let b=e.target.closest('button');if(!b)return;let o=current.find(x=>x.id===(b.dataset.next||b.dataset.edit));if(o)editOrder(o,!!b.dataset.next)}
+}
+async function poll(){
+ if(fetching)return;fetching=true;let v=version;
+ try{
+ let rows=await api('rest/v1/eck_orders?state=not.in.(Erledigt,Abgelehnt)&order=placed.asc&limit=1000');
+ let fresh=rows.filter(o=>o.state==='Neu');document.title=(fresh.length?'('+fresh.length+') ':'')+'Live Orders';
+ $('status').textContent=fresh.length+' neu · '+rows.length+' offen · Stand '+timeDE(Date.now())+' Uhr';
+ if(fresh.length&&audio?.state==='running'){let osc=audio.createOscillator(),gain=audio.createGain();gain.gain.value=.08;osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+.35)}
+ if(view==='stock'||version!==v)return;
+ if(historyMode)rows=await api('rest/v1/eck_orders?state=in.(Erledigt,Abgelehnt)&order=placed.desc&limit=100');
+ else rows.sort((a,b)=>Number(b.state==='Neu')-Number(a.state==='Neu'));
+ if(v!==version)return;current=rows;
+ let sig=JSON.stringify(rows);if(sig!==previous){$('orders').innerHTML=rows.map(o=>card(o,true)).join('')||'<p>Keine Bestellungen in dieser Ansicht.</p>';previous=sig}
+ }catch{$('status').textContent='Keine Verbindung. Anzeige möglicherweise veraltet. Bitte aktualisieren.'}finally{fetching=false;if(version!==v)poll()}
+}
 let timer,historyMode=false,busy=false,previous='',audio;
 async function board(){
  clearInterval(timer);app.className='wrap staff';document.querySelector('header nav a:not(.brand)').outerHTML='<a href="/admin/">Admin</a>';app.innerHTML='<h1>Live Orders</h1><p>Direktanfragen bei Happy Eck</p><div id="status">Bitte mit dem Admin-Konto anmelden.</div>';
  if(!session){login();return}
  try{let roles=await api('rest/v1/admin_users?select=user_id&limit=1');if(!roles.length){$('status').textContent='Nur für das Kiosk-Team. Bitte über Mein Konto abmelden und den Admin-Zugang benutzen.';return}}catch{$('status').textContent='Zugriff konnte nicht geprüft werden. Bitte erneut anmelden.';return}
- app.innerHTML='<h1>Live Orders</h1><div class="row tools"><button id="archive">Archiv</button><button id="sound">Ton aktivieren</button><button id="reload">Aktualisieren</button></div><p></p><p id="status" role="status"></p><div class="grid" id="orders"></div>';
+ app.innerHTML='<h1>Live Orders</h1><div id="tabs" class="row"><button data-view="open" aria-pressed="true">Bestellungen</button><button data-view="stock">Produkte</button><button data-view="archive">Archiv</button></div><div class="row tools"><button id="sound">Ton aktivieren</button><button id="reload">Aktualisieren</button></div><p></p><p id="status" role="status"></p><section hidden id="stockArea" class="panel"></section><div class="grid" id="orders"></div>';
  $('sound').onclick=async()=>{audio??=new AudioContext();if(audio.state==='running'&&$('sound').textContent==='Ton ausschalten'){await audio.suspend();$('sound').textContent='Ton aktivieren';$('sound').setAttribute('aria-pressed','false')}else{await audio.resume();$('sound').textContent='Ton ausschalten';$('sound').setAttribute('aria-pressed','true')}};
- $('archive').onclick=()=>{historyMode=!historyMode;$('archive').textContent=historyMode?'Offene Anfragen':'Archiv';previous='';$('orders').innerHTML='';poll()};$('reload').onclick=poll;
- $('orders').onchange=async e=>{let s=e.target;busy=true;s.disabled=true;try{let r=await api('rest/v1/eck_orders?id=eq.'+s.dataset.order+'&state=eq.'+encodeURIComponent(s.dataset.old),{state:s.value},'PATCH');if(!r.length)throw Error();previous=''}catch{s.value=s.dataset.old;alert('Änderung nicht gespeichert. Bitte aktualisieren.')}finally{busy=false;s.disabled=false;s.blur();poll()}};
- poll();timer=setInterval(poll,7000)}
+ setupDesk();poll();timer=setInterval(poll,7000)}
 let fetching=false;
-async function poll(){if(busy||fetching)return;fetching=true;let h=historyMode;
- try{let rows=await api('rest/v1/eck_orders?state='+(h?'':'not.')+'in.(Erledigt,Abgelehnt)&order=placed.desc&limit='+(h?100:1000));if(h!==historyMode||busy)return;
- let fresh=rows.filter(o=>o.state==='Neu');document.title=(fresh.length?'('+fresh.length+') ':'')+'Live Orders';
- $('status').textContent=(h?'Archiv · letzte 100':fresh.length+' neu · '+rows.length+' offen')+' · Stand '+new Date().toLocaleTimeString('de-DE');
- if(fresh.length&&audio?.state==='running'){let osc=audio.createOscillator(),gain=audio.createGain();gain.gain.value=.08;osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+.35)}
- if(!h)rows.sort((a,b)=>Number(b.state==='Neu')-Number(a.state==='Neu')||a.placed.localeCompare(b.placed));let sig=JSON.stringify(rows);if(sig!==previous&&!$('orders').contains(document.activeElement)){$('orders').innerHTML=rows.map(o=>card(o,true)).join('')||'<p>Hier erscheinen neue Anfragen automatisch.</p>';previous=sig}
- }catch{$('status').textContent='Verbindung unterbrochen. Anzeige eventuell veraltet. Bitte Anmeldung prüfen.'}finally{fetching=false}}
-if(staff)board();else shop();
+if(staff)board();else {
+ shop();
+ let checking=false;
+ async function checkChanges(){
+ if(document.hidden||checking||modal.open||!$('list')||!$('cartBtn').onclick)return;
+ checking=true;
+ try{
+ const active=await api('rest/v1/eck_catalog?select=id&order=id&limit=1000',null,'GET',false);
+ const ids=new Set(active.map(p=>p.id));
+ if((products.length!==ids.size||products.some(p=>!ids.has(p.id)))&&!$('changes')){
+ $('list').insertAdjacentHTML('beforebegin','<div id="changes" class="notice row"><b class="push">Die Verfügbarkeit hat sich geändert.</b><button id="refreshCatalog">Sortiment aktualisieren</button></div>');
+ $('refreshCatalog').onclick=()=>location.reload()
+ }
+ }catch{}finally{checking=false}
+ }
+ setInterval(checkChanges,30000);document.addEventListener('visibilitychange',checkChanges)
+}
