@@ -9,7 +9,7 @@ async function api(path,data,method=data?'POST':'GET',priv=true){
  let r=await fetch(base+path,{method,headers:{apikey:key,...(priv&&session?{Authorization:'Bearer '+session.access_token}:{}),'Content-Type':'application/json',...(method==='PATCH'?{Prefer:'return=representation'}:{})},body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(16000)});
  let t=await r.text(),x=t?JSON.parse(t):null;
  if(!r.ok)throw Error(({quote:'Bitte prüfe die Lieferadresse und berechne die Gebühr erneut.',slow:'Bitte warte 30 Sekunden.',catalog:'Ein Artikel ist nicht mehr verfügbar oder der Preis hat sich geändert. Bitte öffne den Warenkorb erneut.',invalid:'Prüfe Name, Telefonnummer, Adresse und Warenkorb (max. 100 Positionen).',confirm:'Bitte bestätige zuerst deine E-Mail.'})[x?.message]|| (r.status===429?'Zu viele Versuche. Bitte später erneut versuchen.':path.startsWith('auth')?'Prüfe E-Mail, Passwort und E-Mail-Bestätigung.':'Verbindung fehlgeschlagen. Bitte neu anmelden und erneut versuchen.'));return x}
-function show(title,html){modal.classList.toggle('memberDialog',title==='Mein Konto');modal.classList.toggle('receiptDialog',title==='Beleg');$('heading').textContent=title;$('body').innerHTML=html;$('error').textContent='';if(!modal.open)modal.showModal();modal.scrollTop=0}
+function show(title,html){modal.classList.toggle('authDialog',html.includes('id="auth"'));modal.classList.toggle('memberDialog',title==='Mein Konto');modal.classList.toggle('receiptDialog',title==='Beleg');$('heading').textContent=title;$('body').innerHTML=html;$('error').textContent='';if(!modal.open)modal.showModal();modal.scrollTop=0}
 $('close').onclick=()=>modal.close();
 function handle(fn){return async e=>{e.preventDefault();let b=e.submitter||e.currentTarget;b.disabled=true;try{await fn(e)}catch(err){$('error').textContent=err.message;$('error').scrollIntoView()}finally{b.disabled=false}}}
 function login(join=false,after=null){
@@ -31,8 +31,8 @@ async function getMember(){
 function account(){
  if(!session)return login();
  clearInterval(customerTimer);accountTab='orders';
- show('Mein Konto',`<section class="member"><div class="identity"><b id="initial">HE</b><div><strong id="who">Happy Eck Kiosk</strong><small id="mail">Kundenkonto</small></div><button id="out">Abmelden</button></div>
- <div class="memberTabs"><button data-pane="orders" aria-pressed="true">Bestellungen</button><button data-pane="profile">Mein Profil</button><button data-pane="saved">Favoriten</button></div>
+ show('Mein Konto',`<section class="member"><div class="memberSide"><div class="identity"><b id="initial">HE</b><div><strong id="who">Happy Eck Kiosk</strong><small id="mail">Kundenkonto</small></div><button id="out">Abmelden</button></div>
+ <div class="memberTabs"><button data-pane="orders" aria-pressed="true">Bestellungen</button><button data-pane="profile">Mein Profil</button><button data-pane="saved">Favoriten</button></div></div>
  <section id="accountArea"></section></section>`);
  $('out').onclick=handle(async()=>{clearAccount();try{await api('auth/v1/logout?scope=local',{})}catch{}save(null);localStorage.removeItem('eckBasket');sessionStorage.removeItem('ticket');location.reload()});
  getMember().then(identity).catch(()=>{if($('mail'))$('mail').textContent='Profil nicht geladen'});
@@ -93,7 +93,7 @@ function orderRow(o){
  <span class="orderMeta"><small>${timeDE(o.placed,true)} Uhr</small><span class="state">${esc(caption(o))}</span></span>
  ${end?'':'<span class="estimate">'+when+'</span>'}</summary>
  <div class="insideOrder">${card(o,false)}${end?'':cancelPhone}</div>
- </details><button class="receiptBtn" data-slip="${o.id}">Beleg ansehen ↗</button>`
+ </details><button class="receiptBtn" data-slip="${o.id}">Beleg ansehen</button>`
 }
 function watchMine(target){
  clearInterval(customerTimer);let loading=false,last='',owner=session.uid;
