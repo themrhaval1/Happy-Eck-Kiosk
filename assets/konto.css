@@ -1,0 +1,37 @@
+dialog.memberDialog{width:min(625px,96%);padding:0 24px 24px;max-height:91dvh;background:#f7f8fa;scrollbar-width:thin}
+.memberDialog>.row{position:sticky;top:0;background:#f7f8fa;z-index:2;padding:18px 0 12px;margin:0}
+.memberDialog #heading{font-size:1.55rem}
+.identity,.welcome{display:flex;align-items:center;gap:12px;padding:17px;border-radius:20px;background:#17233c;color:white;margin-bottom:16px}
+.welcome img{border-radius:50%}.welcome small,.identity small{display:block;color:#e3e7ed;font-size:.81rem}
+.identity>div{flex:1;min-width:0;overflow-wrap:anywhere}.identity #initial{display:grid;place-items:center;aspect-ratio:1;width:46px;flex-shrink:0;border-radius:50%;background:#ffcb40;color:#17233c}
+.identity #out{font-size:.8rem;background:transparent;color:white;border:1px solid #ffffff50;padding:8px 10px}
+.memberTabs{display:flex;gap:3px;padding:4px;background:#e8ebf0;margin-bottom:20px;border-radius:15px}
+.memberTabs button{flex:auto;font-weight:650;font-size:.92rem;padding:10px 6px;border:0;background:none;color:#566178}
+.memberTabs [aria-pressed=true]{background:white;color:#14233b;box-shadow:0 2px 6px #0f172a10}
+.ordersHead,.orderTop,.orderMeta,.costs>div,.rates>div{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ordersHead h3{margin:0;letter-spacing:-.03em}.ordersHead small{font-size:.76rem}
+#mine h4{margin:20px 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:#566178}
+.orderRow,.receiptBtn{background:white;border:1px solid #e1e6ec}
+.orderRow{border-radius:17px 17px 0 0}.orderRow summary{list-style:none;padding:15px 44px 14px 16px;cursor:pointer;position:relative}.orderRow summary::-webkit-details-marker{display:none}
+.orderRow summary:after{content:'';position:absolute;right:19px;top:calc(50% - 6px);width:8px;height:8px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg)}
+.orderRow[open] summary:after{transform:rotate(225deg)}.orderTop strong{font-size:1rem}.orderMeta{margin-top:7px}
+.orderMeta .state{font-size:.78rem;padding:4px 10px;border-radius:22px;background:#fff0c8;color:#644209}
+.orderRow[data-state="Erledigt"] .state{background:#e5f5ec;color:#155037}.orderRow[data-state="Abgelehnt"] .state{background:#ffebe7;color:#9e3426}
+.estimate{display:block;margin-top:8px;color:#294a83;font-weight:700;font-size:.93rem}
+.member .insideOrder article{padding:0;border:0;gap:9px}
+.insideOrder{padding:0 16px 14px}.insideOrder article>.row:first-child,.insideOrder article>small,.insideOrder article>.eta{display:none}
+.insideOrder .dest{padding-top:12px;border-top:1px solid #ebeef2;font-size:.93rem}.insideOrder .track{border-left:2px solid #e5e9f1;margin:4px 6px;padding:0 15px}
+.insideOrder .track li{font-size:.88rem}.insideOrder .track li:before{margin-left:-21px;margin-right:11px}
+.orderRow[data-state="Erledigt"] .track{display:none}.member .receiptBtn{width:100%;margin-bottom:13px;border-top:0;border-radius:0 0 17px 17px;font-size:.85rem;color:#31527b;padding:10px}
+.receiptBtn:hover{background:#fff5da}.callShop{display:block;margin:10px 0 0;font-weight:650;color:#803312;background:#fff2df;padding:11px;border-radius:10px;font-size:.87rem}
+.emptyOrders{padding:32px 12px;margin-top:16px;background:white;text-align:center;border-radius:16px}.emptyOrders p{margin:10px 0 16px}
+.costs,.rates{display:grid;gap:6px;border-radius:14px;padding:14px;background:#f1f4f9;font-size:.92rem}
+.costs>div:last-child:has(strong){border-top:1px solid #d5dce7;padding-top:9px;margin-top:4px;font-weight:750}
+.rates{font-size:.86rem;background:#fff5d9}.addressPair{display:grid;grid-template-columns:1fr 2fr;gap:10px}.addressPair.street{grid-template-columns:2fr 1fr}.addressPair label,.addressPair input,#profileForm input,#send label{min-width:0}
+.zoneOK,.zoneFail{padding:12px;background:#e8f7ed;color:#125436;border-radius:12px;font-size:.91rem;overflow-wrap:anywhere}.zoneFail{background:#ffebe5;color:#8f301b}
+#result:empty{display:none}#submitOrder:disabled{opacity:.52;cursor:not-allowed}
+#slip{font-size:.94rem}#slip .slipHead{text-align:center;border-bottom:1px dashed #b5bdcc;padding:0 0 16px;margin-bottom:16px}
+.slipHead b{font-size:1.3rem;letter-spacing:.05em}#slip p{margin:12px 0}#slip .costs{margin-top:14px}#slip small{display:block;text-align:center;margin:15px 0}.slipActions{display:grid;gap:8px}
+.desk .deskHead h1{font-size:clamp(1.3rem,3vw,2.1rem)}.desk .gate h1{font-size:1.65rem}
+@media(max-width:520px){dialog.memberDialog{width:100%;max-width:100%;padding:0 13px 15px;border-radius:20px 20px 0 0;margin:auto auto 0;max-height:96dvh}.identity{padding:14px;gap:9px}.identity #initial{width:36px;font-size:.9rem}.identity #out{padding:8px;font-size:.74rem}.memberTabs button{font-size:.81rem}.orderTop strong,.orderTop b{font-size:.9rem}.orderRow summary{padding:14px 34px 14px 12px}.ordersHead h3{font-size:1.06rem}.insideOrder{padding:0 12px 12px}#delivery{padding:10px}.addressPair input{padding:10px 7px}.desk .deskHead{gap:6px}}
+@media print{body:has(.receiptDialog[open])>*:not(.receiptDialog),.receiptDialog>.row,.receiptDialog .slipActions,.receiptDialog #error{display:none!important}.receiptDialog::backdrop{background:white}.receiptDialog[open]{display:block!important;position:static!important;overflow:visible!important;margin:0 auto!important;width:100%!important;max-width:155mm;max-height:none!important;height:auto!important;box-shadow:none!important;border:none!important;padding:0!important}.receiptDialog .item{break-inside:avoid}body:has(.receiptDialog[open]){background:white!important;overflow:visible!important;height:auto!important}#slip .callShop{color:black}#slip .costs{break-inside:avoid}}

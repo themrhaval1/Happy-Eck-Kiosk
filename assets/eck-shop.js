@@ -8,18 +8,118 @@ async function api(path,data,method=data?'POST':'GET',priv=true){
  refreshing??=api('auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token},'POST',false).then(save).catch(e=>{save(null);throw Error('Bitte erneut anmelden.')}).finally(()=>refreshing=null);await refreshing}
  let r=await fetch(base+path,{method,headers:{apikey:key,...(priv&&session?{Authorization:'Bearer '+session.access_token}:{}),'Content-Type':'application/json',...(method==='PATCH'?{Prefer:'return=representation'}:{})},body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(16000)});
  let t=await r.text(),x=t?JSON.parse(t):null;
- if(!r.ok)throw Error(({slow:'Bitte warte 30 Sekunden.',catalog:'Ein Artikel ist nicht mehr verfügbar oder der Preis hat sich geändert. Bitte öffne den Warenkorb erneut.',invalid:'Prüfe Name, Telefonnummer, Adresse und Warenkorb (max. 100 Positionen).',confirm:'Bitte bestätige zuerst deine E-Mail.'})[x?.message]|| (r.status===429?'Zu viele Versuche. Bitte später erneut versuchen.':path.startsWith('auth')?'Prüfe E-Mail, Passwort und E-Mail-Bestätigung.':'Verbindung fehlgeschlagen. Bitte neu anmelden und erneut versuchen.'));return x}
-function show(title,html){$('heading').textContent=title;$('body').innerHTML=html;$('error').textContent='';if(!modal.open)modal.showModal();modal.scrollTop=0}
+ if(!r.ok)throw Error(({quote:'Bitte prüfe die Lieferadresse und berechne die Gebühr erneut.',slow:'Bitte warte 30 Sekunden.',catalog:'Ein Artikel ist nicht mehr verfügbar oder der Preis hat sich geändert. Bitte öffne den Warenkorb erneut.',invalid:'Prüfe Name, Telefonnummer, Adresse und Warenkorb (max. 100 Positionen).',confirm:'Bitte bestätige zuerst deine E-Mail.'})[x?.message]|| (r.status===429?'Zu viele Versuche. Bitte später erneut versuchen.':path.startsWith('auth')?'Prüfe E-Mail, Passwort und E-Mail-Bestätigung.':'Verbindung fehlgeschlagen. Bitte neu anmelden und erneut versuchen.'));return x}
+function show(title,html){modal.classList.toggle('memberDialog',title==='Mein Konto');modal.classList.toggle('receiptDialog',title==='Beleg');$('heading').textContent=title;$('body').innerHTML=html;$('error').textContent='';if(!modal.open)modal.showModal();modal.scrollTop=0}
 $('close').onclick=()=>modal.close();
 function handle(fn){return async e=>{e.preventDefault();let b=e.submitter||e.currentTarget;b.disabled=true;try{await fn(e)}catch(err){$('error').textContent=err.message;$('error').scrollIntoView()}finally{b.disabled=false}}}
 function login(join=false,after=null){
- show(join?'Konto erstellen':'Anmelden','<form id="auth"><label>E-Mail<input type=email name=email required autocomplete=username></label><label>Passwort<input type=password name=password required autocomplete="'+(join?'new':'current')+'-password" '+(join?'minlength=10 placeholder="Mindestens 10 Zeichen"':'')+'></label><button class="gold">'+(join?'Registrieren':'Anmelden')+'</button></form><p></p><button id="switch">'+(join?'Zur Anmeldung':'Neues Konto erstellen')+'</button><p></p><small>Für Konto und Bestellungen verarbeiten wir deine Daten mit Supabase. <a href="/#datenschutz" target="_blank">Datenschutzhinweise</a></small>');
+ show(staff?'Team-Anmeldung':join?'Konto erstellen':'Willkommen zurück','<div class="welcome"><img src="/assets/logo.jpg" alt="" width="50"><span><b>Happy Eck Kiosk</b><small>'+(staff?'Bestellzentrale':join?'Dein persönliches Kundenkonto':'Bestellungen, Belege und Lieferadresse')+'</small></span></div><form id="auth"><label>E-Mail<input type=email name=email required autocomplete=username></label><label>Passwort<input type=password name=password required autocomplete="'+(join?'new':'current')+'-password" '+(join?'minlength=10 placeholder="Mindestens 10 Zeichen"':'')+'></label><button class="gold">'+(join?'Registrieren':'Anmelden')+'</button></form><p></p><button id="switch">'+(join?'Zur Anmeldung':'Neues Konto erstellen')+'</button><p></p><small>Für Konto und Bestellungen verarbeiten wir deine Daten mit Supabase. <a href="/#datenschutz" target="_blank">Datenschutzhinweise</a></small>');
  $('switch').onclick=()=>login(!join,after);
  $('auth').onsubmit=handle(async e=>{let s=await api('auth/v1/'+(join?'signup?redirect_to=https%3A%2F%2Fhappyeck.de%2Fsortiment.html':'token?grant_type=password'),Object.fromEntries(new FormData(e.target)),'POST',false);
  if(!s.access_token){login(false,after);$('error').textContent='Prüfe dein E-Mail-Postfach und bestätige dein Konto. Danach kannst du dich hier anmelden.';return}
  save(s);modal.close();if(staff)board();else if(after)after();else account()})}
-function account(){if(!session)return login();show('Mein Konto','<button id="out">Abmelden</button><h3 style="margin-top:20px">Meine Bestellungen</h3><small></small><div id="mine">Wird geladen …</div>');$('out').onclick=()=>{api('auth/v1/logout?scope=local',{}).catch(()=>{});save(null);localStorage.removeItem('eckBasket');sessionStorage.removeItem('ticket');location.reload()};watchMine($('mine'))}
-$('account').onclick=account;if(session)$('account').textContent='Mein Konto';
+let member=null,personalOrders=[],accountTab='orders';
+const cancelPhone='<a class="callShop" href="tel:+4917661020308">Stornierung nur telefonisch · 0176 61020308</a>';
+const profileFields=[['client_name','Vor- und Nachname','name',80],['telephone','Telefon','tel',30],['street','Straße','address-line1',70],['house','Hausnummer','address-line2',12],['zip','PLZ','postal-code',5],['town','Ort','address-level2',40],['bell','Klingel oder Etage','off',70]];
+function clearAccount(){member=null;personalOrders=[];clearInterval(customerTimer)}
+async function getMember(){
+ if(member?.id===session?.uid&&member)return member;
+ const user=await api('auth/v1/user');
+ if(user.id!==session?.uid)throw Error('Bitte neu anmelden.');
+ member=user;return user
+}
+function account(){
+ if(!session)return login();
+ clearInterval(customerTimer);accountTab='orders';
+ show('Mein Konto',`<section class="member"><div class="identity"><b id="initial">HE</b><div><strong id="who">Happy Eck Kiosk</strong><small id="mail">Kundenkonto</small></div><button id="out">Abmelden</button></div>
+ <div class="memberTabs"><button data-pane="orders" aria-pressed="true">Bestellungen</button><button data-pane="profile">Mein Profil</button><button data-pane="saved">Favoriten</button></div>
+ <section id="accountArea"></section></section>`);
+ $('out').onclick=handle(async()=>{clearAccount();try{await api('auth/v1/logout?scope=local',{})}catch{}save(null);localStorage.removeItem('eckBasket');sessionStorage.removeItem('ticket');location.reload()});
+ getMember().then(identity).catch(()=>{if($('mail'))$('mail').textContent='Profil nicht geladen'});
+ document.querySelectorAll('[data-pane]').forEach(b=>b.onclick=()=>pane(b.dataset.pane));pane('orders')
+}
+function identity(user){
+ if(!$('who')||user.id!==session?.uid)return;
+ let name=user.user_metadata?.happy_eck?.client_name||user.email?.split('@')[0]||'Gast';
+ $('who').textContent=name;$('mail').textContent=user.email;
+ $('initial').textContent=String(name).split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase()
+}
+async function pane(key){
+ clearInterval(customerTimer);accountTab=key;
+ document.querySelectorAll('[data-pane]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pane===key)));
+ let area=$('accountArea');$('error').textContent='';
+ if(key==='orders'){
+ area.innerHTML='<div class="ordersHead"><h3>Meine Bestellungen</h3><small id="lastSync"></small></div><div id="mine">Bestellungen werden geladen …</div>';
+ watchMine($('mine'));return
+ }
+ if(key==='saved'){
+ area.innerHTML='<h3>Deine Favoriten</h3><p>Auf diesem Gerät gespeichert</p><a class="btn gold" href="/sortiment.html?k=Favoriten">Favoriten öffnen</a>';return
+ }
+ area.innerHTML='<p>Profil wird geladen …</p>';
+ try{
+ let user=await getMember();if(!area.isConnected||accountTab!==key)return;
+ let profile=user.user_metadata?.happy_eck||{};
+ area.innerHTML=`<h3>Kontakt & Lieferadresse</h3><p class="muted">Optional im Konto speichern und beim nächsten Einkauf übernehmen.</p><form id="profileForm">${profileFields.map(([id,label,auto,max])=>'<label>'+label+'<input autocomplete="'+auto+'" name="'+id+'" maxlength="'+max+'" value="'+esc(profile[id]||'')+'" '+(id==='zip'?'inputmode="numeric" pattern="[0-9]{5}"':id==='telephone'?'type="tel"':'')+'></label>').join('')}<button class="gold">Profil speichern</button><output role="status" id="savedInfo"></output></form>`;
+ $('profileForm').onsubmit=handle(async e=>{
+ let profile=Object.fromEntries(new FormData(e.target));let user=await api('auth/v1/user',{data:{happy_eck:profile}},'PUT');
+ if(user.id===session?.uid){member=user;identity(user);if($('savedInfo'))$('savedInfo').textContent='Gespeichert.'}
+ })
+ }catch{area.textContent='Profil konnte nicht geladen werden. Bitte erneut anmelden.'}
+}
+function totals(o){
+ let pickupOrder=pickup(o),fee=pickupOrder?0:o.delivery_fee;
+ return '<div class="costs"><div>Warenwert <b>'+eur(o.total)+'</b></div><div>'+(pickupOrder?'Abholung':'Liefergebühr'+(o.distance_m!=null?' · '+distance(o.distance_m):''))+'<b>'+(fee==null?'nicht erfasst':eur(fee))+'</b></div>'+(fee==null?'':'<div>Gesamt <strong>'+eur(o.total+fee)+'</strong></div>')+'</div>'
+}
+function receipt(o){
+ let label=o.state==='Abgelehnt'?'Anfrage abgelehnt':o.state==='Neu'?'Anfrage eingegangen':'Bestellbeleg';
+ show('Beleg',`<section id="slip"><div class="slipHead"><b>HAPPY ECK KIOSK</b><br>Caldenhofer Weg 207 · 59063 Hamm<br>0176 61020308</div>
+ <h3>${label} #${esc(o.id.slice(0,8))}</h3>
+ <p>${new Date(o.placed).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Berlin'})} Uhr · ${pickup(o)?'Abholung':'Lieferung'}<br>${esc(caption(o))}</p>
+ ${!pickup(o)?'<p>'+esc(o.destination.replace(/^Lieferung · /,''))+'</p>':''}
+ ${o.eta&&!done(o)?'<p>Voraussichtlich '+timeDE(o.eta,true)+' Uhr</p>':''}
+ ${o.items.map(x=>'<div class="item"><span>'+x.qty+' × '+esc(pretty(x.name))+'</span><b>'+eur(x.price*x.qty)+'</b></div>').join('')}
+ ${totals(o)}
+ <p><b>Öffnungszeiten</b><br>Mo–Do & So · 08:30–00:00 Uhr<br>Fr & Sa · 08:30–01:00 Uhr</p>
+ ${!done(o)?cancelPhone:''}
+ <small>Bestellübersicht · Kein Zahlungsnachweis<br>www.happyeck.de</small></section>
+ <div class="slipActions"><button class="gold" id="printReceipt">Drucken / als PDF speichern</button><button id="goOrders">Zurück zu Bestellungen</button></div>`);
+ $('goOrders').onclick=account;$('printReceipt').onclick=()=>window.print()
+}
+function orderRow(o){
+ let end=done(o),kind=pickup(o)?'Abholung':'Lieferung',price=pickup(o)||o.delivery_fee!=null?eur(o.total+(o.delivery_fee||0)):eur(o.total)+' Warenwert';
+ let when=o.state==='Abholbereit'?'Jetzt abholbereit':o.eta?kind+' ca. '+timeDE(o.eta,true)+' Uhr':'Uhrzeit folgt nach Annahme';
+ return `<details class="orderRow" data-key="${o.id}" data-state="${esc(o.state)}" ${end?'':'open'}>
+ <summary><span class="orderTop"><strong>${kind} · #${esc(o.id.slice(0,8))}</strong><b>${price}</b></span>
+ <span class="orderMeta"><small>${timeDE(o.placed,true)} Uhr</small><span class="state">${esc(caption(o))}</span></span>
+ ${end?'':'<span class="estimate">'+when+'</span>'}</summary>
+ <div class="insideOrder">${card(o,false)}${end?'':cancelPhone}</div>
+ </details><button class="receiptBtn" data-slip="${o.id}">Beleg ansehen ↗</button>`
+}
+function watchMine(target){
+ clearInterval(customerTimer);let loading=false,last='',owner=session.uid;
+ target.onclick=e=>{let b=e.target.closest('[data-slip]');if(!b)return;let o=personalOrders.find(x=>x.id===b.dataset.slip);if(o){clearInterval(customerTimer);receipt(o)}};
+ async function refresh(){
+ if(!target.isConnected||!modal.open||owner!==session?.uid||loading)return;
+ loading=true;
+ try{
+ const rows=await api('rest/v1/eck_orders?customer=eq.'+encodeURIComponent(owner)+'&order=placed.desc&limit=1000');
+ if(!target.isConnected||!modal.open||owner!==session?.uid)return;
+ const sig=JSON.stringify(rows);
+ if(last!==sig){
+ let open=new Map([...target.querySelectorAll('details')].map(e=>[e.dataset.key,e.open]));
+ last=sig;personalOrders=rows;
+ const active=rows.filter(o=>!done(o)),past=rows.filter(done);
+ target.innerHTML=rows.length?(active.length?'<h4>Aktuell</h4>'+active.map(orderRow).join(''):'')+(past.length?'<h4>Verlauf</h4>'+past.map(orderRow).join(''):''):'<div class="emptyOrders"><b>Noch keine Bestellungen</b><p>Hier siehst du später den Status und deine Belege.</p><button id="discover">Sortiment entdecken</button></div>';
+ if($('discover'))$('discover').onclick=()=>modal.close();
+ for(let d of target.querySelectorAll('details'))if(open.has(d.dataset.key))d.open=open.get(d.dataset.key)
+ }
+ $('lastSync').textContent='Aktuell · '+timeDE(Date.now())
+ }catch{if(target.isConnected)$('lastSync').textContent='Verbindung prüfen'}finally{loading=false}}
+ refresh();customerTimer=setInterval(refresh,7000)
+}
+modal.addEventListener('close',()=>{if(!modal.open){clearInterval(customerTimer);personalOrders=[]}})
+
+$('account').onclick=account;if(session)$('account').textContent='Mein Konto';if(!staff&&location.hash==='#konto'){history.replaceState(null,'',location.pathname+location.search);account()}
 const groups={'Getränke':['Softdrinks','Getränke','Wasser','Eistee & Säfte','Kaffee & Tee','Alkoholfreies Bier'],'Snacks':['Chips','Pringles Chips','Salzige Snacks','Kerne, Nüsse & Co.','Snacks'],'Süßes':['Schokolade','Haribo & Co.','Kaugummi','Kekse & Gebäck','Bonbons & Kaugummi'],'Eis':['Eis'],'Vorräte':['Lebensmittel','Haushalt','Fertiggerichte'],'Bier & Spirituosen':[],'Tabak & Zubehör':['IQOS','Zigaretten','Tabak','Raucherwaren'],'Vapes & Pods':[],'Energy':['Red Bull','Energy Drinks'],'Weitere':[]};
 const groupNames=['Getränke','Energy','Snacks','Süßes','Eis','Vorräte','Bier & Spirituosen','Tabak & Zubehör','Vapes & Pods','Weitere'];
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,''),qty=p=>'<div class="qty">'+(cart[p.id]?'<button aria-label="Weniger" data-step="-1" data-id="'+p.id+'">−</button>'+cart[p.id]:'')+'<button class="gold" aria-label="'+esc(p.title)+' hinzufügen" data-step="1" data-id="'+p.id+'">+</button></div>',chosen=()=>products.filter(p=>cart[p.id]),sum=()=>chosen().reduce((s,p)=>s+p.cents*cart[p.id],0);
@@ -85,12 +185,96 @@ document.addEventListener('click',e=>{let {group:g,id,step}=e.target.dataset;if(
  if(e.target.dataset.save){let k=Number(e.target.dataset.save);if(saved.has(k))saved.delete(k);else saved.add(k);localStorage.eckSaved=JSON.stringify([...saved]);render();restoreFocus(document.querySelector('[data-save="'+k+'"]'));return}
  if(g){$('search').value='';history.replaceState(null,'',location.pathname);filter(g);let btn=$('chips').querySelector('.selected');btn.scrollIntoView({inline:'nearest',block:'nearest'});restoreFocus(btn);window.scrollTo(0,document.querySelector('.hero').getBoundingClientRect().bottom+scrollY-document.querySelector('header').offsetHeight)}if(!step)return;
  let v=Math.min(50,(cart[id]||0)+Number(step));if(v>0)cart[id]=v;else delete cart[id];localStorage.eckBasket=JSON.stringify(cart);ticket=null;sessionStorage.removeItem('ticket');render();if(modal.open){let pos=modal.scrollTop;basket();modal.scrollTop=pos}let root=modal.open?modal:$('list');restoreFocus(root.querySelector('[data-id="'+id+'"][data-step="'+step+'"]')||root.querySelector('[data-id="'+id+'"]'))});
-function basket(){let a=chosen();show('Warenkorb',a.length?(a.some(p=>p.restricted)?'<p class="notice">Dieser Warenkorb enthält Artikel ab 18. Nur Abholung mit Ausweis möglich.</p>':'')+a.map(p=>'<div class="line">'+thumb(p)+'<b>'+esc(p.title)+'</b><div class="row">'+qty(p)+'<span class="push"></span>'+eur(cart[p.id]*p.cents)+'</div></div>').join('')+'<div class="summary"><div class="row"><strong>Warenwert</strong><strong>'+eur(sum())+'</strong></div><small>Inkl. MwSt. und '+eur(a.reduce((s,p)=>s+p.deposit*cart[p.id],0))+' Pfand</small><p>Etwaige Lieferkosten besprechen wir vor deiner Zusage.</p></div><button id="next" class="gold">'+(session?'Weiter zur Anfrage':'Anmelden und weiter')+'</button>':'<div class="summary">Dein Warenkorb ist leer. Mit dem Plus fügst du Produkte hinzu.</div><button id="browse" class="gold">Produkte ansehen</button>');if(!a.length)$('browse').onclick=()=>modal.close();if(a.length)$('next').onclick=()=>session?checkout():login(false,checkout)}
-function checkout(){let adult=chosen().some(p=>p.restricted);
- show('Bestellung anfragen','<details class="summary"><summary>'+eur(sum())+' Warenwert inkl. Pfand</summary>'+chosen().map(p=>'<p>'+cart[p.id]+' × '+esc(p.title)+' · '+eur(p.cents*cart[p.id])+'</p>').join('')+'</details><form id="send"><label>Vor- und Nachname<input name="client_name" required minlength="2" maxlength="80" autocomplete="name"></label><label>Telefon für Rückfragen<input type="tel" name="telephone" required minlength="6" maxlength="30" autocomplete="tel"></label><label>Bestellart<select id="mode"><option>Abholung</option>'+(adult?'':'<option>Lieferung in Hamm anfragen</option>')+'</select></label><p id="pickup">Caldenhofer Weg 207, Hamm</p><fieldset hidden disabled id="delivery"><legend>Lieferadresse</legend><label>Straße<input required id="street" minlength="2" maxlength="70" autocomplete="address-line1"></label><label>Hausnummer<input required id="house" pattern=".*[0-9].*" maxlength="12"></label><label>Postleitzahl<input required id="zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code"></label><label>Ort<input required id="town" value="Hamm" minlength="2" maxlength="40" autocomplete="address-level2"></label><label>Klingel oder Etage (optional)<input id="bell" maxlength="70"></label></fieldset>'+(adult?'<label><span><input style="width:auto" type="checkbox" required> Ich bin mindestens 18 Jahre alt und zeige bei der Abholung meinen Ausweis.</span></label>':'')+'<small>Unverbindliche Anfrage. Wir rufen dich an und vereinbaren Gesamtpreis, ggf. Lieferkosten und Zahlungsart. Kontakt und Warenkorb gehen an Happy Eck und werden bei Supabase gespeichert.</small><button class="gold">Unverbindlich anfragen</button><button type="button" id="back">Zum Warenkorb</button></form>');
- $('back').onclick=basket;$('mode').onchange=()=>{let d=!!$('mode').selectedIndex;$('delivery').hidden=!d;$('delivery').disabled=!d;$('pickup').hidden=d};
- $('send').onsubmit=handle(async e=>{if($('mode').selectedIndex&&($('street').value.trim().length<2||$('town').value.trim().length<2))throw Error('Bitte gib Straße und Ort ein.');ticket??=crypto.randomUUID();sessionStorage.ticket=ticket;let id=await api('rest/v1/rpc/eck_submit',{ticket,...Object.fromEntries(new FormData(e.target)),address_line:$('mode').selectedIndex?'Lieferung · '+[$('street').value.trim()+' '+$('house').value.trim(),$('zip').value+' '+$('town').value.trim(),$('bell').value.trim()].filter(Boolean).join(', '):'Abholung',basket:chosen().map(p=>({id:p.id,qty:cart[p.id],price:p.cents}))});
- cart={};ticket=null;localStorage.removeItem('eckBasket');sessionStorage.removeItem('ticket');render();show('Anfrage eingegangen','<p>Deine Nummer ist <b>#'+esc(id.slice(0,8))+'</b>. Bitte warte auf unseren Anruf. Hier kannst du Status und Uhrzeit verfolgen.</p><button class="gold" id="track">Bestellung verfolgen</button>');$('track').onclick=account})}
+function basket(){let a=chosen();show('Warenkorb',a.length?(a.some(p=>p.restricted)?'<p class="notice">Dieser Warenkorb enthält Artikel ab 18. Nur Abholung mit Ausweis möglich.</p>':'')+a.map(p=>'<div class="line">'+thumb(p)+'<b>'+esc(p.title)+'</b><div class="row">'+qty(p)+'<span class="push"></span>'+eur(cart[p.id]*p.cents)+'</div></div>').join('')+'<div class="summary"><div class="row"><strong>Warenwert</strong><strong>'+eur(sum())+'</strong></div><small>Inkl. MwSt. und '+eur(a.reduce((s,p)=>s+p.deposit*cart[p.id],0))+' Pfand</small><p>Abholung kostenlos · Lieferung bis 10 km ab 2,99 €.</p></div><button id="next" class="gold">'+(session?'Weiter zur Anfrage':'Anmelden und weiter')+'</button>':'<div class="summary">Dein Warenkorb ist leer. Mit dem Plus fügst du Produkte hinzu.</div><button id="browse" class="gold">Produkte ansehen</button>');if(!a.length)$('browse').onclick=()=>modal.close();if(a.length)$('next').onclick=()=>session?checkout():login(false,checkout)}
+const distance=m=>m<1000?m+' m':(m/1000).toLocaleString('de-DE',{maximumFractionDigits:3})+' km';
+const rates='<div class="rates"><b>Lieferung bis 10 km</b><div>Bis 3 km <b>2,99 €</b></div><div>Über 3 bis 6 km <b>5,00 €</b></div><div>Über 6 bis 10 km <b>6,50 €</b></div></div>';
+let streets;
+function checkout(){
+ let adult=chosen().some(p=>p.restricted),quote=null,version=0,delay=null;
+ show('Deine Bestellung',`<form id="send">
+ <label>Vor- und Nachname<input name="client_name" required minlength="2" maxlength="80" autocomplete="name"></label>
+ <label>Telefon für Rückfragen<input type="tel" name="telephone" required minlength="6" maxlength="30" autocomplete="tel"></label>
+ <label>Bestellart<select id="mode"><option>Abholung · kostenlos</option>${adult?'':'<option>Lieferung · bis 10 km</option>'}</select></label>
+ <p id="pickup">Happy Eck Kiosk · Caldenhofer Weg 207, Hamm</p>
+ <fieldset hidden disabled id="delivery"><legend>Lieferadresse</legend>
+ <div class="addressPair"><label>PLZ<input required id="zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code"></label><label>Ort<input required id="town" value="Hamm" minlength="2" maxlength="40" autocomplete="address-level2"></label></div>
+ <div class="addressPair street"><label>Straße<input required id="street" list="streetNames" minlength="2" maxlength="70" autocomplete="address-line1"></label><label>Hausnr.<input required id="house" maxlength="12" pattern=".*[0-9].*"></label></div><datalist id="streetNames"></datalist>
+ <label>Klingel oder Etage (optional)<input id="bell" maxlength="70"></label>
+ <button type="button" id="calc">Liefergebühr berechnen</button>
+ <div id="result" role="status"></div>${rates}
+ <small>Geschätzte Fahrstrecke ab Caldenhofer Weg 207. Keine Live-Verkehrsdaten. <a href="/liefergebiet.html" target="_blank" rel="noopener">© OpenStreetMap-Mitwirkende · Berechnung</a></small></fieldset>
+ ${adult?'<label><span><input style="width:auto" type="checkbox" required> Ich bin mindestens 18 Jahre alt und zeige bei der Abholung meinen Ausweis.</span></label>':''}
+ <details class="summary"><summary>Artikel anzeigen</summary>${chosen().map(p=>'<p>'+cart[p.id]+' × '+esc(p.title)+' · '+eur(p.cents*cart[p.id])+'</p>').join('')}</details>
+ <div class="costs" id="payment" aria-live="polite"></div>
+ <small>Unverbindliche Anfrage. Wir bestätigen die Bestellung telefonisch und vereinbaren die Zahlungsart. Kontakt und Warenkorb werden bei Supabase gespeichert. Stornierung nur telefonisch unter <a href="tel:+4917661020308">0176 61020308</a>.</small>
+ <button id="submitOrder" class="gold">Unverbindlich anfragen</button><button type="button" id="back">Zum Warenkorb</button></form>`);
+ const form=$('send'),delivering=()=>!!form.querySelector('#mode').selectedIndex;
+ let busy=false;
+ function summary(){
+ let d=delivering(),fee=d?quote?.fee:0;
+ $('payment').innerHTML='<div>Warenwert inkl. Pfand<b>'+eur(sum())+'</b></div><div>'+(d?'Liefergebühr':'Abholung')+'<b>'+(fee==null?'noch offen':eur(fee))+'</b></div><div>Gesamt<strong>'+(fee==null?'–':eur(sum()+fee))+'</strong></div>';
+ $('submitOrder').disabled=busy||fee==null
+ }
+ function addr(){return Object.fromEntries(['zip','town','street','house'].map(k=>[k,$(k).value.trim()]))}
+ function suggest(auto=true){
+ if(!form.isConnected||!streets)return;
+ let zip=$('zip').value,match=streets.filter(a=>a[0]===zip);
+ if(auto&&match.length&&new Set(match.map(a=>a[1])).size===1)$('town').value=match[0][1];
+ $('streetNames').innerHTML=match.map(a=>'<option value="'+esc(a[2])+'"></option>').join('')
+ }
+ function reset(){
+ clearTimeout(delay);version++;quote=null;$('result').textContent='';$('error').textContent='';summary()
+ }
+ function fail(message){$('result').innerHTML='<div class="zoneFail">'+message+'<br>Abholung ist möglich. <a href="tel:+4917661020308">Kiosk anrufen</a></div>'}
+ async function check(){
+ if(!form.isConnected||!delivering())return;
+ reset();let n=version;
+ for(let id of ['zip','town','street','house'])if(!$(id).reportValidity())return;
+ const query=addr();$('result').textContent='Fahrstrecke wird geprüft …';
+ try{
+ let r=await api('rest/v1/rpc/eck_quote',{addr:query});
+ if(n!==version||!form.isConnected||JSON.stringify(query)!==JSON.stringify(addr()))return;
+ if(!r)return fail('Adresse nicht eindeutig gefunden. Bitte prüfe PLZ, Ort, Straße und Hausnummer.');
+ if(r.fee==null||r.meters>10000)return fail('Diese Adresse liegt mit '+distance(r.meters)+' außerhalb unseres Liefergebiets von 10 km.');
+ if(!Number.isInteger(r.meters)||r.meters<0||![299,500,650].includes(r.fee))throw Error();
+ quote={...query,fee:r.fee,meters:r.meters};
+ $('result').innerHTML='<div class="zoneOK"><b>'+esc(r.address)+'</b><br>'+distance(r.meters)+' · '+eur(r.fee)+' Liefergebühr</div>';summary()
+ }catch{if(n===version&&form.isConnected)fail('Die Strecke konnte nicht geprüft werden. Bitte versuche es erneut.')}
+ }
+ $('calc').onclick=check;
+ $('delivery').oninput=e=>{
+ if(e.target.id==='bell')return;reset();if(e.target.id==='zip')suggest();
+ if(/^\d{5}$/.test($('zip').value)&&$('street').value.trim().length>1&&$('town').value.trim().length>1&&/\d/.test($('house').value))delay=setTimeout(check,550)
+ };
+ $('mode').onchange=()=>{
+ const d=delivering();$('delivery').hidden=!d;$('delivery').disabled=!d;$('pickup').hidden=d;reset();
+ if(d){
+ if(streets)suggest(false);else fetch('/assets/eck-streets.json?v=1').then(r=>r.json()).then(data=>{streets=data;if(form.isConnected&&!$('town').value)suggest();else if(form.isConnected)$('streetNames').innerHTML=streets.filter(a=>a[0]===$('zip').value).map(a=>'<option value="'+esc(a[2])+'"></option>').join('')}).catch(()=>{});
+ if(Object.values(addr()).every(Boolean))check()
+ }
+ };
+ $('back').onclick=basket;summary();
+ let touched=false;form.addEventListener('input',()=>touched=true);
+ getMember().then(u=>{
+ if(!form.isConnected||touched)return;
+ const data=u.user_metadata?.happy_eck||{};
+ for(const [id] of profileFields){let field=form.elements.namedItem(id);if(field&&data[id]&&(field.value===''||id==='town'))field.value=data[id]}
+ }).catch(()=>{});
+ form.onsubmit=async e=>{
+ e.preventDefault();if(busy)return;
+ if(delivering()&&(!quote||Object.entries(addr()).some(([k,v])=>v!==quote[k]))){reset();await check();return}
+ busy=true;summary();$('error').textContent='';
+ let payload={...Object.fromEntries(new FormData(form)),address_line:delivering()?JSON.stringify({...quote,bell:$('bell').value.trim()}):'Abholung',basket:chosen().map(p=>({id:p.id,qty:cart[p.id],price:p.cents}))};
+ ticket??=crypto.randomUUID();sessionStorage.ticket=ticket;
+ form.querySelectorAll('input,button,select').forEach(el=>el.disabled=true);$('close').disabled=true;modal.oncancel=e=>e.preventDefault();
+ try{
+ const id=await api('rest/v1/rpc/eck_submit',{ticket,...payload});
+ cart={};ticket=null;localStorage.removeItem('eckBasket');sessionStorage.removeItem('ticket');render();show('Anfrage eingegangen','<p>Deine Nummer ist <b>#'+esc(id.slice(0,8))+'</b>. Wir rufen dich an. Den Status und die Uhrzeit findest du in deinem Konto.</p><button class="gold" id="track">Meine Bestellungen</button>'+cancelPhone);$('track').onclick=account
+ }catch(err){
+ form.querySelectorAll('input,button,select').forEach(el=>el.disabled=false);busy=false;reset();$('error').textContent=err.message;$('error').scrollIntoView()
+ }finally{$('close').disabled=false;modal.oncancel=null}
+ }
+}
 
 const pickup=o=>o.destination==='Abholung',done=o=>['Erledigt','Abgelehnt'].includes(o.state);
 const clockFormatter=new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
@@ -108,21 +292,10 @@ function card(o,team){
  ${!team&&pos>=0?`<ol class="track">${steps.map((s,i)=>`<li class="${i<=pos?'past':''}" ${i===pos?'aria-current="step"':''}>${caption(o,s)}</li>`).join('')}</ol>`:''}
  ${o.items.some(x=>x.adult)?'<b class="notice">18+ · Ausweis bei Abholung erforderlich</b>':''}
  <div>${o.items.map(x=>`<div class="item"><span>${x.qty} × ${esc(pretty(x.name))}</span><b>${eur(x.qty*x.price)}</b></div>`).join('')}</div>
- <div class="row"><b class="push">Warenwert</b><strong>${eur(o.total)}</strong></div>
+ ${totals(o)}
  ${team?`<div class="actions">${!done(o)&&next?`<button class="gold" data-next="${o.id}">${({Angenommen:'Annehmen & Zeit wählen','In Vorbereitung':'Vorbereitung starten',Abholbereit:'Abholbereit melden',Unterwegs:'Lieferung starten',Erledigt:pick?'Abholung abschließen':'Als geliefert markieren'})[next]}</button>`:''}<button data-edit="${o.id}">Status und Zeit ändern</button></div>`:''}</article>`
 }
 let current=[],view='open',stock=[],stockLimit=40,customerTimer,version=0;
-function watchMine(target){
- clearInterval(customerTimer);let loading=false,last='';
- async function refresh(){
- if(!target.isConnected||!modal.open||!session){clearInterval(customerTimer);return}
- if(loading)return;loading=true;
- try{let rows=await api('rest/v1/eck_orders?customer=eq.'+encodeURIComponent(session.uid)+'&order=placed.desc&limit=50');
- let sig=JSON.stringify(rows);if(last!==sig){target.innerHTML=rows.map(o=>card(o,false)).join('')||'Noch keine Bestellungen.';last=sig}
- target.previousElementSibling.textContent='Aktualisiert um '+timeDE(Date.now())+' Uhr · automatische Aktualisierung'
- }catch{target.previousElementSibling.textContent='Keine Verbindung. Bitte erneut anmelden.'}finally{loading=false}}
- refresh();customerTimer=setInterval(refresh,7000)
-}
 function editOrder(o,advance){
  const pick=pickup(o),steps=route(o),state=advance?steps[steps.indexOf(o.state)+1]:o.state;
  show('#'+o.id.slice(0,8),`<p>${esc(o.contact)} · ${pick?'Abholung':'Lieferung'}</p><form id="update"><label>Status<select id="stage">${[...steps,'Abgelehnt'].map(s=>`<option value="${s}" ${s===state?'selected':''}>${caption(o,s)}</option>`).join('')}</select></label>
@@ -237,7 +410,7 @@ function paint(){
  $('orders').innerHTML=rows.map(o=>card(o,true)).join('')||`<div class="blank"><svg width="54" height="54" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M5 26l7-15h24l7 15v12H5zM5 26h12l3 5h8l3-5h12M18 18h12"/></svg><h2>${historyMode?'Archiv ist leer':filterBy==='all'?'Keine offenen Bestellungen':'Keine passenden Bestellungen'}</h2><p>${historyMode?'Abgeschlossene und abgelehnte Anfragen erscheinen hier.':'Neue Bestellungen erscheinen automatisch.'}</p></div>`
 }
 function layout(){
- app.innerHTML=`<div class="deskHead"><h1>Live Orders</h1><span id="status" role="status">Verbinde …</span><button aria-label="Aktualisieren" id="reload"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 5v6h-6M20 11a8 8 0 1 0-2 7"/></svg></button></div>
+ app.innerHTML=`<div class="deskHead"><h1>Bestellzentrale</h1><span id="status" role="status">Verbinde …</span><button aria-label="Aktualisieren" id="reload"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 5v6h-6M20 11a8 8 0 1 0-2 7"/></svg></button></div>
  <div id="tabs"><button data-view="open" aria-pressed="true">Bestellungen <span id="openCount"></span></button><button data-view="stock">Produkte</button><button data-view="archive">Archiv</button></div>
  <button hidden id="incoming" class="gold"></button>
  <div id="overview">${[['all','Offen'],['new','Neu'],['delivery','Lieferung'],['pickup','Abholung']].map(([key,title])=>`<button data-filter="${key}" aria-pressed="${key==='all'}"><span>${title}</span><b id="num-${key}">–</b></button>`).join('')}</div>
@@ -251,7 +424,7 @@ async function poll(){
  if(fetching)return;fetching=true;let v=version;
  try{
  let rows=await api('rest/v1/eck_orders?state=not.in.(Erledigt,Abgelehnt)&order=placed.asc&limit=1000');
- let fresh=rows.filter(o=>o.state==='Neu');document.title=(fresh.length?'('+fresh.length+') ':'')+'Live Orders';
+ let fresh=rows.filter(o=>o.state==='Neu');document.title=(fresh.length?'('+fresh.length+') ':'')+'Bestellzentrale';
  updateSummary(rows,fresh);
  if(view==='stock'||version!==v)return;
  if(historyMode)rows=await api('rest/v1/eck_orders?state=in.(Erledigt,Abgelehnt)&order=placed.desc&limit=100');
@@ -262,7 +435,7 @@ async function poll(){
 }
 let timer,historyMode=false,busy=false,previous='',audio;
 async function board(){
- clearInterval(timer);app.className='wrap staff';app.innerHTML='<section class="gate"><img src="/assets/logo.jpg" alt="" width="68"><h1>Live Orders</h1><p id="status">Bitte melde dich mit deinem Teamkonto an.</p><button class="gold" id="enter">Als Team anmelden</button></section>';
+ clearInterval(timer);app.className='wrap staff';app.innerHTML='<section class="gate"><img src="/assets/logo.jpg" alt="" width="68"><h1>Bestellzentrale</h1><p id="status">Bitte melde dich mit deinem Teamkonto an.</p><button class="gold" id="enter">Als Team anmelden</button></section>';
  $('enter').onclick=session?logoutDesk:()=>login();
  if(!session)return;
  $('enter').textContent='Konto wechseln';$('status').textContent='Zugang wird geprüft …';
