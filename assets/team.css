@@ -1,0 +1,60 @@
+:root{--deep:#112039;--forest:#192a48;--pine:#24416b;--gold:#ffcb46;--ink:#112039;--muted:#586880;--line:#dfe4ec;--bg:#f4f6fa}
+.he-admin-skip:not(:focus){position:absolute;left:-9999px}
+.office .topbar,.desk>header{background:#112039;color:white;border:0}
+.desk .adminBack,.office .private-tag{color:white;font-size:.95rem;text-decoration:none}
+.desk #menuDesk{color:white;background:#ffffff16;border:1px solid #ffffff36}
+.desk .gate,.office .login-card,.office .admin-period,.office .chart-card,.office .stat-card,.office .rank-card,.office .admin-links-section,.office .admin-help{background:white;border:1px solid #dfe4ec;border-radius:20px;box-shadow:0 6px 22px #12203a05;color:#112039}
+.office .login-intro{background:#112039;color:white;border-radius:24px;padding:clamp(22px,4vw,48px)}
+.office .login-intro h1,.office .login-intro p,.office .login-intro .privacy-bullet{color:white}
+.office .login-intro h1{font-size:clamp(2rem,4vw,3.8rem);letter-spacing:-.05em}
+.office .login-intro .eyebrow{color:#ffcb46}
+.office .login-icon,.office .stat-icon{background:#fff2cd;color:#72520b}
+.office .primary-btn,.office .deskLink,.desk .gate button.gold{display:inline-flex;align-items:center;justify-content:center;min-height:48px;color:#112039;background:#ffca44;text-decoration:none;padding:12px 20px;font-weight:750;border-radius:14px;border:none}
+.office .primary-btn:hover,.office .deskLink:hover,.desk .gate button:hover{background:#ffda74}
+.office .deskLink{margin-bottom:20px}
+.office .admin-period,.office .admin-links-section,.office .admin-help{padding:clamp(16px,3vw,26px);margin:18px 0}
+.admin-jump,.admin-period-buttons,.admin-shortcuts,.admin-period-head,.dashboard-controls,.time-controls,.dashboard-heading{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.admin-period-head,.dashboard-heading{justify-content:space-between;margin-bottom:12px}
+.admin-period-head h2{margin-bottom:0}
+.office :is(.admin-period-buttons button,.admin-shortcuts a,.admin-jump a,.refresh-btn,.logout-btn,select,.time-controls input){border:1px solid #d5deeb;background:white;color:#112039;font:inherit;font-weight:650;font-size:.95rem;padding:10px 15px;border-radius:12px;text-decoration:none;max-width:100%}
+.office .admin-period-buttons [aria-pressed=true],.office .admin-jump a:hover,.office .admin-shortcuts a:hover,.office .refresh-btn:hover{color:white;background:#112039}
+.office summary{cursor:pointer;font-weight:700}
+.office .admin-simple-note,.office .dashboard-controls{margin:14px 0}
+.office [id]{scroll-margin-top:15px}
+.office .chart-bar{background:#264778}
+.office .eyebrow{color:#536581}
+.office .dashboard-heading h1{font-size:clamp(1.7rem,4vw,2.7rem)}
+.office .stat-card strong{color:#112039}
+.desk .gate{max-width:600px;margin:9vh auto;padding:clamp(22px,5vw,56px);text-align:center}
+.desk .gate img{border-radius:50%}
+.desk .gate #status{font-size:1.04rem;color:#54647a;margin:14px 0 24px}
+.desk .deskHead{padding:18px 0 4px;flex-wrap:wrap}
+.desk .deskHead h1{font-size:clamp(1.5rem,3vw,2.35rem)}
+.desk #tabs{display:flex;gap:8px;background:#e6ebf2;padding:5px;border-radius:16px;width:fit-content;max-width:100%}
+.desk #tabs button{background:transparent;color:#44536b;border:0;border-radius:12px;padding:12px 18px;font-weight:700}
+.desk #tabs button[aria-pressed=true]{background:white;color:#112039;box-shadow:0 2px 6px #15243b12}
+.desk #overview button{border-radius:16px;box-shadow:0 4px 14px #13254105}
+.desk #orders article,.desk .blank,.desk #stockArea{border:1px solid #dde4ee;border-radius:18px;box-shadow:0 6px 20px #12203a06}
+.desk .stockrow{padding-block:15px}
+@media(max-width:720px){
+.office .login-intro,.office .login-card{padding:20px}
+.office .login-intro .privacy-bullet{display:none}
+.office .login-intro p{margin:0}
+.office .topbar{padding:14px 16px}
+.office .admin-period-buttons,.office .admin-jump,.office .admin-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.office .admin-period-buttons button,.office .admin-shortcuts a,.office .admin-jump a{padding:10px 6px;text-align:center;font-size:.86rem}
+.office .dashboard-view,.office .stat-card,.office .admin-period,.office .chart-card,.office .dashboard-heading-main{min-width:0;overflow-wrap:anywhere}
+.desk #tabs{width:100%;gap:3px}
+.desk #tabs button{padding:12px 4px;flex:auto;font-size:clamp(.76rem,3.6vw,.95rem)}
+.desk .brand{font-size:.92rem}
+.desk .brand img{width:34px}
+.desk .deskHead h1{font-size:1.45rem}
+}
+.office h1,.office h2,.office h3,.office .stat-card strong{font-family:system-ui,sans-serif;font-weight:750;letter-spacing:-.04em}
+.office .login-card h2,.office .login-card label,.office .admin-period h2{color:#112039}
+.office .login-card input{background:#f8f9fb;border-color:#dbe1ea;color:#112039;font-size:1rem}
+.office .login-intro{align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.office .login-intro h1{overflow-wrap:anywhere}
+#findOrder{width:100%;padding:14px 18px;font-size:1rem;margin:0 0 16px}
+.office #dashboard-title,.office .dashboard-view h2{color:#112039}
+.office .login-card .login-note{display:none}

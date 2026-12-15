@@ -9,15 +9,15 @@ async function api(path,data,method=data?'POST':'GET',priv=true){
  let r=await fetch(base+path,{method,headers:{apikey:key,...(priv&&session?{Authorization:'Bearer '+session.access_token}:{}),'Content-Type':'application/json',...(method==='PATCH'?{Prefer:'return=representation'}:{})},body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(16000)});
  let t=await r.text(),x=t?JSON.parse(t):null;
  if(!r.ok)throw Error(({quote:'Bitte prüfe die Lieferadresse und berechne die Gebühr erneut.',slow:'Bitte warte 30 Sekunden.',catalog:'Ein Artikel ist nicht mehr verfügbar oder der Preis hat sich geändert. Bitte öffne den Warenkorb erneut.',invalid:'Prüfe Name, Telefonnummer, Adresse und Warenkorb (max. 100 Positionen).',confirm:'Bitte bestätige zuerst deine E-Mail.'})[x?.message]|| (r.status===429?'Zu viele Versuche. Bitte später erneut versuchen.':path.startsWith('auth')?'Prüfe E-Mail, Passwort und E-Mail-Bestätigung.':'Verbindung fehlgeschlagen. Bitte neu anmelden und erneut versuchen.'));return x}
-function show(title,html){modal.classList.toggle('authDialog',html.includes('id="auth"'));modal.classList.toggle('memberDialog',title==='Mein Konto');modal.classList.toggle('receiptDialog',title==='Beleg');$('heading').textContent=title;$('body').innerHTML=html;$('error').textContent='';if(!modal.open)modal.showModal();modal.scrollTop=0}
+function show(title,html){modal.classList.toggle('authDialog',html.includes('id="auth"'));modal.classList.toggle('memberDialog',title==='Mein Konto'&&!html.includes('id="auth"'));modal.classList.toggle('receiptDialog',title==='Beleg');$('heading').textContent=title;$('body').innerHTML=html;$('error').textContent='';if(!modal.open)modal.showModal();modal.scrollTop=0}
 $('close').onclick=()=>modal.close();
 function handle(fn){return async e=>{e.preventDefault();let b=e.submitter||e.currentTarget;b.disabled=true;try{await fn(e)}catch(err){$('error').textContent=err.message;$('error').scrollIntoView()}finally{b.disabled=false}}}
-function login(join=false,after=null,item='',email=''){
+function login(join=false,after=null,email=''){
  const tabs=staff?'':`<div class="authTabs" role="group" aria-label="Kundenzugang"><button type="button" aria-pressed="${!join}" id="signIn">Anmelden</button><button type="button" aria-pressed="${join}" id="signUp">Registrieren</button></div>`;
- show(staff?'Team-Anmeldung':join?'Konto erstellen':item?'In den Warenkorb':'Willkommen zurück',`
- <div class="welcome"><img src="/assets/logo.jpg" alt="" width="50"><span><b>Happy Eck Kiosk</b><small>${staff?'Bestellzentrale':join?'Dein persönliches Kundenkonto':'Bestellungen, Belege und Lieferadresse'}</small></span></div>
+ show(staff?'Team-Anmeldung':'Mein Konto',`
+ <div class="welcome"><img src="/assets/logo.jpg" alt="" width="50"><span><b>Happy Eck Kiosk</b><small>${staff?'Bestellzentrale':join?'Dein persönliches Kundenkonto':'Dein Kundenkonto'}</small></span></div>
  <div class="authFields">${tabs}
- ${item?`<p class="basketPrompt">Melde dich an oder registriere dich. Danach legen wir <strong>${esc(item)}</strong> in deinen Warenkorb.</p>`:''}
+ 
  <div id="authNotice" role="alert"></div>
  <form id="auth"><label>E-Mail<input type="email" name="email" required autocomplete="username"></label>
  <label>Passwort<input type="password" name="password" required autocomplete="${join?'new':'current'}-password" ${join?'minlength="10" placeholder="Mindestens 10 Zeichen"':''}></label>
@@ -25,14 +25,14 @@ function login(join=false,after=null,item='',email=''){
  <small>Für Konto und Bestellungen verarbeiten wir deine Daten mit Supabase. <a href="/#datenschutz" target="_blank">Datenschutzhinweise</a></small></div>`);
  const form=$('auth');
  form.elements.email.value=email;
- if(!staff)(join?$('signIn'):$('signUp')).onclick=()=>login(!join,after,item,form.elements.email.value);
+ if(!staff)(join?$('signIn'):$('signUp')).onclick=()=>login(!join,after,form.elements.email.value);
  form.onsubmit=handle(async e=>{
   const data=Object.fromEntries(new FormData(form));
   let s;
   try{s=await api('auth/v1/'+(join?'signup?redirect_to=https%3A%2F%2Fhappyeck.de%2Fsortiment.html':'token?grant_type=password'),data,'POST',false)}
   catch(err){if(modal.open&&form===$('auth')){$('authNotice').textContent=err.message;$('authNotice').scrollIntoView({block:'nearest'})}return}
   if(!modal.open||form!==$('auth'))return;
-  if(!s.access_token){login(false,after,item,data.email);$('authNotice').textContent='Bestätige deine E-Mail und melde dich danach hier an.';return}
+  if(!s.access_token){login(false,after,data.email);$('authNotice').textContent='Bestätige deine E-Mail und melde dich danach hier an.';return}
   save(s);verifiedSession=session;modal.close();if(staff)board();else if(after)after();else account()
  })
 }
@@ -219,7 +219,7 @@ async function addProduct(id){
   finally{checkingLogin=false}
  }
  if(!session||session!==verifiedSession){
-  login(false,()=>{changeQuantity(id,'1');if(fromBasket)basket()},product.title);
+  login(false,()=>{changeQuantity(id,'1');if(fromBasket)basket()});
   return
  }
  changeQuantity(id,'1');
@@ -388,9 +388,9 @@ function setupDesk(){
  p.active=active;drawStock();$('stockMsg').textContent=pretty(p.title)+(active?' ist wieder verfügbar.':' ist jetzt ausverkauft.')
  }catch{$('stockMsg').textContent='Änderung nicht bestätigt. Bitte aktualisieren.'}finally{busy=false;b.disabled=false}
  };
- $('tabs').onclick=e=>{let v=e.target.dataset.view;if(!v||busy)return;view=v;version++;historyMode=v==='archive';previous='';
- for(let b of $('tabs').children)b.setAttribute('aria-pressed',String(b===e.target));
- $('overview').hidden=v!=='open';current=[];$('orders').hidden=v==='stock';$('orders').innerHTML='';$('stockArea').hidden=v!=='stock';if(v==='stock')loadStock();poll()};
+ $('findOrder').oninput=paint; $('tabs').onclick=e=>{let tab=e.target.closest('button');let v=tab?.dataset.view;if(!v||busy)return;view=v;version++;historyMode=v==='archive';previous='';
+ for(let b of $('tabs').children)b.setAttribute('aria-pressed',String(b===tab));
+ $('findOrder').hidden=v==='stock';$('findOrder').value='';$('overview').hidden=v!=='open';current=[];$('orders').hidden=v==='stock';$('orders').innerHTML='';$('stockArea').hidden=v!=='stock';if(v==='stock')loadStock();poll()};
  $('reload').onclick=()=>{if(view==='stock')loadStock();poll()};
  $('orders').onclick=e=>{let b=e.target.closest('button');if(!b)return;let o=current.find(x=>x.id===(b.dataset.next||b.dataset.edit));if(o)editOrder(o,!!b.dataset.next)}
 }
@@ -445,18 +445,18 @@ function updateSummary(rows,fresh){
  if(!audio||audio.state==='closed')wake();else ring();$('status').classList.remove('offline');$('status').textContent='Live · '+new Date().toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin'});
  $('openCount').textContent=rows.length;
  for(let [key,value] of Object.entries({all:rows.length,new:fresh.length,delivery:rows.filter(o=>!pickup(o)).length,pickup:rows.filter(pickup).length}))$('num-'+key).textContent=value;
- $('incoming').hidden=!fresh.length||(view==='open'&&['all','new'].includes(filterBy));$('incoming').textContent=fresh.length===1?'1 neue Bestellung ansehen':fresh.length+' neue Bestellungen ansehen';
+ $('incoming').hidden=!fresh.length||(view==='open'&&!$('findOrder').value.trim()&&['all','new'].includes(filterBy));$('incoming').textContent=fresh.length===1?'1 neue Bestellung ansehen':fresh.length+' neue Bestellungen ansehen';
 }
 function paint(){
- const rows=current.filter(o=>historyMode||filterBy==='all'||(filterBy==='new'?o.state==='Neu':filterBy==='pickup'?pickup(o):!pickup(o)));
- $('orders').innerHTML=rows.map(o=>card(o,true)).join('')||`<div class="blank"><svg width="54" height="54" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M5 26l7-15h24l7 15v12H5zM5 26h12l3 5h8l3-5h12M18 18h12"/></svg><h2>${historyMode?'Archiv ist leer':filterBy==='all'?'Keine offenen Bestellungen':'Keine passenden Bestellungen'}</h2><p>${historyMode?'Abgeschlossene und abgelehnte Anfragen erscheinen hier.':'Neue Bestellungen erscheinen automatisch.'}</p></div>`
+ const query=$('findOrder').value.trim().toLowerCase().replace(/^#/,''); if(view==='open')$('incoming').hidden=!unanswered.size||(!query&&['all','new'].includes(filterBy)); const rows=current.filter(o=>!query||[o.id.slice(0,8),o.contact,o.destination].some(s=>s?.toLowerCase().includes(query))).filter(o=>historyMode||filterBy==='all'||(filterBy==='new'?o.state==='Neu':filterBy==='pickup'?pickup(o):!pickup(o)));
+ $('orders').innerHTML=rows.map(o=>card(o,true)).join('')||`<div class="blank"><svg width="54" height="54" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M5 26l7-15h24l7 15v12H5zM5 26h12l3 5h8l3-5h12M18 18h12"/></svg><h2>${query?'Keine Treffer':historyMode?'Archiv ist leer':filterBy==='all'?'Keine offenen Bestellungen':'Keine passenden Bestellungen'}</h2><p>${query?'Prüfe den Suchbegriff oder ändere den Filter.':historyMode?'Abgeschlossene und abgelehnte Anfragen erscheinen hier.':'Neue Bestellungen erscheinen automatisch.'}</p></div>`
 }
 function layout(){
  app.innerHTML=`<div class="deskHead"><h1>Bestellzentrale</h1><span id="status" role="status">Verbinde …</span><button aria-label="Aktualisieren" id="reload"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 5v6h-6M20 11a8 8 0 1 0-2 7"/></svg></button></div>
  <div id="tabs"><button data-view="open" aria-pressed="true">Bestellungen <span id="openCount"></span></button><button data-view="stock">Produkte</button><button data-view="archive">Archiv</button></div>
  <button hidden id="incoming" class="gold"></button>
  <div id="overview">${[['all','Offen'],['new','Neu'],['delivery','Lieferung'],['pickup','Abholung']].map(([key,title])=>`<button data-filter="${key}" aria-pressed="${key==='all'}"><span>${title}</span><b id="num-${key}">–</b></button>`).join('')}</div>
- <section hidden id="stockArea" class="panel"></section><div class="grid" id="orders"></div>`;
+ <input type="search" id="findOrder" autocomplete="off" placeholder="Bestellnummer, Name oder Adresse" aria-label="Bestellungen durchsuchen"><section hidden id="stockArea" class="panel"></section><div class="grid" id="orders"></div>`;
  $('overview').onclick=e=>{let b=e.target.closest('button');if(!b)return;filterBy=b.dataset.filter;$('incoming').hidden=!unanswered.size||['all','new'].includes(filterBy);for(let el of $('overview').children)el.setAttribute('aria-pressed',String(el===b));paint()};
  $('incoming').onclick=()=>{$('tabs').firstElementChild.click();$('overview').children[1].click()};
  ready=true
@@ -477,7 +477,7 @@ async function poll(){
 }
 let timer,historyMode=false,busy=false,previous='',audio;
 async function board(){
- clearInterval(timer);app.className='wrap staff';app.innerHTML='<section class="gate"><img src="/assets/logo.jpg" alt="" width="68"><h1>Bestellzentrale</h1><p id="status">Bitte melde dich mit deinem Teamkonto an.</p><button class="gold" id="enter">Als Team anmelden</button></section>';
+ clearInterval(timer);app.className='wrap staff';app.innerHTML='<section class="gate"><img src="/assets/logo.jpg" alt="" width="68"><h1>Bestellzentrale</h1><p id="status">Bestellungen und Verfügbarkeit verwalten.</p><button class="gold" id="enter">Team-Anmeldung</button></section>';
  $('enter').onclick=session?logoutDesk:()=>login();
  if(!session)return;
  $('enter').textContent='Konto wechseln';$('status').textContent='Zugang wird geprüft …';
