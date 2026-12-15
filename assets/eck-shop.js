@@ -12,12 +12,31 @@ async function api(path,data,method=data?'POST':'GET',priv=true){
 function show(title,html){modal.classList.toggle('authDialog',html.includes('id="auth"'));modal.classList.toggle('memberDialog',title==='Mein Konto');modal.classList.toggle('receiptDialog',title==='Beleg');$('heading').textContent=title;$('body').innerHTML=html;$('error').textContent='';if(!modal.open)modal.showModal();modal.scrollTop=0}
 $('close').onclick=()=>modal.close();
 function handle(fn){return async e=>{e.preventDefault();let b=e.submitter||e.currentTarget;b.disabled=true;try{await fn(e)}catch(err){$('error').textContent=err.message;$('error').scrollIntoView()}finally{b.disabled=false}}}
-function login(join=false,after=null){
- show(staff?'Team-Anmeldung':join?'Konto erstellen':'Willkommen zurück','<div class="welcome"><img src="/assets/logo.jpg" alt="" width="50"><span><b>Happy Eck Kiosk</b><small>'+(staff?'Bestellzentrale':join?'Dein persönliches Kundenkonto':'Bestellungen, Belege und Lieferadresse')+'</small></span></div><form id="auth"><label>E-Mail<input type=email name=email required autocomplete=username></label><label>Passwort<input type=password name=password required autocomplete="'+(join?'new':'current')+'-password" '+(join?'minlength=10 placeholder="Mindestens 10 Zeichen"':'')+'></label><button class="gold">'+(join?'Registrieren':'Anmelden')+'</button></form><p></p><button id="switch">'+(join?'Zur Anmeldung':'Neues Konto erstellen')+'</button><p></p><small>Für Konto und Bestellungen verarbeiten wir deine Daten mit Supabase. <a href="/#datenschutz" target="_blank">Datenschutzhinweise</a></small>');
- $('switch').onclick=()=>login(!join,after);
- $('auth').onsubmit=handle(async e=>{let s=await api('auth/v1/'+(join?'signup?redirect_to=https%3A%2F%2Fhappyeck.de%2Fsortiment.html':'token?grant_type=password'),Object.fromEntries(new FormData(e.target)),'POST',false);
- if(!s.access_token){login(false,after);$('error').textContent='Prüfe dein E-Mail-Postfach und bestätige dein Konto. Danach kannst du dich hier anmelden.';return}
- save(s);modal.close();if(staff)board();else if(after)after();else account()})}
+function login(join=false,after=null,item='',email=''){
+ const tabs=staff?'':`<div class="authTabs" role="group" aria-label="Kundenzugang"><button type="button" aria-pressed="${!join}" id="signIn">Anmelden</button><button type="button" aria-pressed="${join}" id="signUp">Registrieren</button></div>`;
+ show(staff?'Team-Anmeldung':join?'Konto erstellen':item?'In den Warenkorb':'Willkommen zurück',`
+ <div class="welcome"><img src="/assets/logo.jpg" alt="" width="50"><span><b>Happy Eck Kiosk</b><small>${staff?'Bestellzentrale':join?'Dein persönliches Kundenkonto':'Bestellungen, Belege und Lieferadresse'}</small></span></div>
+ <div class="authFields">${tabs}
+ ${item?`<p class="basketPrompt">Melde dich an oder registriere dich. Danach legen wir <strong>${esc(item)}</strong> in deinen Warenkorb.</p>`:''}
+ <div id="authNotice" role="alert"></div>
+ <form id="auth"><label>E-Mail<input type="email" name="email" required autocomplete="username"></label>
+ <label>Passwort<input type="password" name="password" required autocomplete="${join?'new':'current'}-password" ${join?'minlength="10" placeholder="Mindestens 10 Zeichen"':''}></label>
+ <button class="gold">${join?'Registrieren':'Anmelden'}</button></form>
+ <small>Für Konto und Bestellungen verarbeiten wir deine Daten mit Supabase. <a href="/#datenschutz" target="_blank">Datenschutzhinweise</a></small></div>`);
+ const form=$('auth');
+ form.elements.email.value=email;
+ if(!staff)(join?$('signIn'):$('signUp')).onclick=()=>login(!join,after,item,form.elements.email.value);
+ form.onsubmit=handle(async e=>{
+  const data=Object.fromEntries(new FormData(form));
+  let s;
+  try{s=await api('auth/v1/'+(join?'signup?redirect_to=https%3A%2F%2Fhappyeck.de%2Fsortiment.html':'token?grant_type=password'),data,'POST',false)}
+  catch(err){if(modal.open&&form===$('auth')){$('authNotice').textContent=err.message;$('authNotice').scrollIntoView({block:'nearest'})}return}
+  if(!modal.open||form!==$('auth'))return;
+  if(!s.access_token){login(false,after,item,data.email);$('authNotice').textContent='Bestätige deine E-Mail und melde dich danach hier an.';return}
+  save(s);verifiedSession=session;modal.close();if(staff)board();else if(after)after();else account()
+ })
+}
+let verifiedSession=null;
 let member=null,personalOrders=[],accountTab='orders';
 const cancelPhone='<a class="callShop" href="tel:+4917661020308">Stornierung nur telefonisch · 0176 61020308</a>';
 const profileFields=[['client_name','Vor- und Nachname','name',80],['telephone','Telefon','tel',30],['street','Straße','address-line1',70],['house','Hausnummer','address-line2',12],['zip','PLZ','postal-code',5],['town','Ort','address-level2',40],['bell','Klingel oder Etage','off',70]];
@@ -184,7 +203,30 @@ async function shop(){
 document.addEventListener('click',e=>{let {group:g,id,step}=e.target.dataset;if(e.target.id==='resetShop')return resetShop();
  if(e.target.dataset.save){let k=Number(e.target.dataset.save);if(saved.has(k))saved.delete(k);else saved.add(k);localStorage.eckSaved=JSON.stringify([...saved]);render();restoreFocus(document.querySelector('[data-save="'+k+'"]'));return}
  if(g){$('search').value='';history.replaceState(null,'',location.pathname);filter(g);let btn=$('chips').querySelector('.selected');btn.scrollIntoView({inline:'nearest',block:'nearest'});restoreFocus(btn);window.scrollTo(0,document.querySelector('.hero').getBoundingClientRect().bottom+scrollY-document.querySelector('header').offsetHeight)}if(!step)return;
- let v=Math.min(50,(cart[id]||0)+Number(step));if(v>0)cart[id]=v;else delete cart[id];localStorage.eckBasket=JSON.stringify(cart);ticket=null;sessionStorage.removeItem('ticket');render();if(modal.open){let pos=modal.scrollTop;basket();modal.scrollTop=pos}let root=modal.open?modal:$('list');restoreFocus(root.querySelector('[data-id="'+id+'"][data-step="'+step+'"]')||root.querySelector('[data-id="'+id+'"]'))});
+ if(Number(step)>0)return addProduct(id);
+ changeQuantity(id,step);
+});
+let checkingLogin=false;
+async function addProduct(id){
+ const product=products.find(p=>String(p.id)===id);
+ if(!product||checkingLogin)return;
+ const fromBasket=!!$('next');
+ if(session&&(!verifiedSession||session!==verifiedSession||session.expires_at<Date.now()/1000+60)){
+  checkingLogin=true;
+  const previous=session;
+  try{const user=await api('auth/v1/user');if(!session||session.uid!==user.id)return;verifiedSession=session}
+  catch{if(session===previous)save(null)}
+  finally{checkingLogin=false}
+ }
+ if(!session||session!==verifiedSession){
+  login(false,()=>{changeQuantity(id,'1');if(fromBasket)basket()},product.title);
+  return
+ }
+ changeQuantity(id,'1');
+}
+function changeQuantity(id,step){
+ let v=Math.min(50,(cart[id]||0)+Number(step));if(v>0)cart[id]=v;else delete cart[id];localStorage.eckBasket=JSON.stringify(cart);ticket=null;sessionStorage.removeItem('ticket');render();if(modal.open){let pos=modal.scrollTop;basket();modal.scrollTop=pos}let root=modal.open?modal:$('list');restoreFocus(root.querySelector('[data-id="'+id+'"][data-step="'+step+'"]')||root.querySelector('[data-id="'+id+'"]'))
+}
 function basket(){let a=chosen();show('Warenkorb',a.length?(a.some(p=>p.restricted)?'<p class="notice">Dieser Warenkorb enthält Artikel ab 18. Nur Abholung mit Ausweis möglich.</p>':'')+a.map(p=>'<div class="line">'+thumb(p)+'<b>'+esc(p.title)+'</b><div class="row">'+qty(p)+'<span class="push"></span>'+eur(cart[p.id]*p.cents)+'</div></div>').join('')+'<div class="summary"><div class="row"><strong>Warenwert</strong><strong>'+eur(sum())+'</strong></div><small>Inkl. MwSt. und '+eur(a.reduce((s,p)=>s+p.deposit*cart[p.id],0))+' Pfand</small><p>Abholung kostenlos · Lieferung bis 10 km ab 2,99 €.</p></div><button id="next" class="gold">'+(session?'Weiter zur Anfrage':'Anmelden und weiter')+'</button>':'<div class="summary">Dein Warenkorb ist leer. Mit dem Plus fügst du Produkte hinzu.</div><button id="browse" class="gold">Produkte ansehen</button>');if(!a.length)$('browse').onclick=()=>modal.close();if(a.length)$('next').onclick=()=>session?checkout():login(false,checkout)}
 const distance=m=>m<1000?m+' m':(m/1000).toLocaleString('de-DE',{maximumFractionDigits:3})+' km';
 const rates='<div class="rates"><b>Lieferung bis 10 km</b><div>Bis 3 km <b>2,99 €</b></div><div>Über 3 bis 6 km <b>5,00 €</b></div><div>Über 6 bis 10 km <b>6,50 €</b></div></div>';
