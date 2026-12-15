@@ -501,8 +501,8 @@ function editOrder(o,advance){
  let eta=o.eta;
  function preview(){let hide=['Erledigt','Abgelehnt','Abholbereit'].includes($('stage').value);$('times').hidden=hide;$('preview').textContent=eta?'Kunden sehen ca. '+timeDE(eta,true)+' Uhr':'Zeit noch offen'}
  $('stage').onchange=preview;preview();
- $('times').onclick=e=>{if(!e.target.dataset.min)return;eta=new Date(Date.now()+60000*Number(e.target.dataset.min)).toISOString();$('clock').value='';preview()};
- $('clock').oninput=()=>{eta=null;let t=$('clock').value;if(t){let now=Date.now();for(let i=1;i<=1500;i++){let d=new Date(now+60000*i);if(clockFormatter.format(d)===t){eta=d.toISOString();break}}}preview()};
+ $('times').onclick=e=>{if(!e.target.dataset.min)return;for(const b of $('times').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b===e.target));eta=new Date(Date.now()+60000*Number(e.target.dataset.min)).toISOString();$('clock').value='';preview()};
+ $('clock').oninput=()=>{for(const b of $('times').querySelectorAll('button'))b.removeAttribute('aria-pressed');eta=null;let t=$('clock').value;if(t){let now=Date.now();for(let i=1;i<=1500;i++){let d=new Date(now+60000*i);if(clockFormatter.format(d)===t){eta=d.toISOString();break}}}preview()};
  $('update').onsubmit=handle(async e=>{
  let state=$('stage').value;
  if(!$('times').hidden&&state!=='Neu'&&(!eta||Date.parse(eta)<=Date.now()))throw Error('Bitte eine zukünftige Uhrzeit wählen.');
@@ -541,7 +541,7 @@ function setupDesk(){
  p.active=active;drawStock();$('stockMsg').textContent=pretty(p.title)+(active?' ist wieder verfügbar.':' ist jetzt ausverkauft.')
  }catch{$('stockMsg').textContent='Änderung nicht bestätigt. Bitte aktualisieren.'}finally{busy=false;b.disabled=false}
  };
- $('state17').onchange=paint;$('sortOrders').onchange=paint;$('findOrder').oninput=paint; $('tabs').onclick=e=>{let tab=e.target.closest('button');let v=tab?.dataset.view;if(!v||busy)return;view=v;version++;historyMode=v==='archive';previous='';
+ $('state17').onchange=paint;$('sortOrders').onchange=paint;$('findOrder').oninput=paint; $('tabs').onclick=e=>{let tab=e.target.closest('button');let v=tab?.dataset.view;if(!v||busy)return;filterBy='all';for(const el of $('overview').children)el.setAttribute('aria-pressed',String(el.dataset.filter==='all'));$('sortOrders').value='standard';view=v;version++;historyMode=v==='archive';previous='';
  for(let b of $('tabs').children)b.setAttribute('aria-pressed',String(b===tab));
  $('state17').value='';$('deskSort').hidden=v!=='open';$('findOrder').hidden=v==='stock';$('findOrder').value='';$('overview').hidden=v!=='open';current=[];$('orders').hidden=v==='stock';$('orders').innerHTML='';$('stockArea').hidden=v!=='stock';if(v==='stock')loadStock();poll()};
  $('reload').onclick=()=>{if(view==='stock')loadStock();poll()};
@@ -600,16 +600,44 @@ async function renewDesk(s){
  })
  save(s)
 }
+function glyph21(name){
+ const d={lock:'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3',bag:'M4 8h16l1 13H3z M8 10V6a4 4 0 0 1 8 0v4',truck:'M2 17V5h12v12H8 M14 9h5l3 5v3h-2 M4 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0 M16 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0',box:'M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 7v5l3 2',del:'M3 12l6-8h13v16H9z M12 9l6 6m0-6-6 6',go:'M4 12h16m-7-7 7 7-7 7',bell:'M4 17h16l-2-4V9a6 6 0 1 0-12 0v4z M10 20q2 3 4 0',check:'M4 13l5 5L20 6',call:'M5 3h4l2 5-3 2q2 4 6 6l2-3 5 2v4q0 3-5 2Q5 18 3 7q-1-4 2-4Z',list:'M5 3h14v18l-3-2-4 2-4-2-3 2z M9 8h6M9 12h6'}
+ return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d[name]+'"/></svg>'
+}
+function order21(o){
+ const pick=pickup(o),steps=route(o),pos=steps.indexOf(o.state),next=steps[pos+1],id=esc(o.id),title=({Angenommen:'Annehmen & Zeit wählen','In Vorbereitung':'Vorbereitung starten',Abholbereit:'Abholbereit melden',Unterwegs:'Lieferung starten',Erledigt:pick?'Abholung abschließen':'Als geliefert markieren'})[next]
+ const place=o.destination.replace(/^Lieferung · /,'')
+ const phone=String(o.phone||'').replace(/[^+0-9]/g,'')
+ return `<article data-state="${esc(o.state)}">
+ <div class="topline"><b class="state">${esc(o.state==='Neu'?'Neu':caption(o))}</b><span>#${id.slice(0,8)}</span><time>${timeDE(o.placed,done(o))} Uhr</time></div>
+ <div class="method">${glyph21(pick?'bag':'truck')}${pick?'Abholung':'Lieferung'}<strong>${!done(o)&&o.eta&&o.state!=='Abholbereit'?timeDE(o.eta)+' Uhr':''}</strong></div>
+ <div class="who"><b>${esc(o.contact)}</b>${phone?'<a href="tel:'+phone+'" aria-label="Anrufen '+esc(o.phone)+'">'+glyph21('call')+esc(o.phone)+'</a>':''}</div>
+ ${!pick?'<a class="address" href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(place)+'" target="_blank" rel="noopener noreferrer">'+esc(place)+' · Route</a>':''}
+ ${o.items.some(x=>x.adult)?'<b class="notice">18+ · Ausweis prüfen</b>':''}
+ <div class="items">${o.items.map(x=>'<div class="item"><b>'+x.qty+'×</b><span>'+esc(pretty(x.name))+'</span><strong>'+eur(x.qty*x.price)+'</strong></div>').join('')}</div>
+ ${totals(o)}
+ <div class="actions">${!done(o)&&title?'<button class="gold" data-next="'+id+'">'+title+glyph21('go')+'</button>':''}<button data-edit="${id}">Status & Zeit ändern</button></div></article>`
+}
+function keypad21(){
+ const pin=$('pin'),form=$('pinForm'),pad=$('pad21')
+ pad.innerHTML=['1','2','3','4','5','6','7','8','9','del','0','ok'].map(k=>'<button type="'+(k==='ok'?'submit':'button')+'" data-key="'+k+'" '+(k==='del'?'aria-label="Ziffer löschen"':k==='ok'?'aria-label="Entsperren" class="gold"':'')+'>'+(k==='del'?glyph21('del'):k==='ok'?glyph21('go'):k)+'</button>').join('')
+ const sync=()=>{pin.value=pin.value.replace(/[^0-9]/g,'').slice(0,4);[...$('dots21').children].forEach((el,i)=>el.classList.toggle('filled',i<pin.value.length))}
+ pin.oninput=sync;form.onreset=()=>queueMicrotask(sync)
+ pad.onclick=e=>{const b=e.target.closest('button');if(!b||b.type==='submit'||form.querySelector('[type=submit]').disabled)return
+ pin.value=b.dataset.key==='del'?pin.value.slice(0,-1):(pin.value+b.dataset.key).slice(0,4);sync()}
+ if(matchMedia('(pointer:fine)').matches)pin.focus()
+}
+
 function pinForm(message=''){
- app.innerHTML='<section class="gate pin19"><img src="/assets/logo.jpg" width="64" alt="Happy Eck"><h1>Bestellzentrale</h1><form id="pinForm"><label>Vierstellige PIN<input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label><p id="pinError" role="alert"></p><button class="gold">Entsperren</button></form><a id="fallback19" href="/admin/#geraet">Gerät freigeben oder PIN ändern</a></section>'
- const form=$('pinForm'),note=$('pinError'),go=form.querySelector('button')
+ app.innerHTML=`<section class="gate"><div class="symbol">${glyph21('lock')}</div><h1>Live Orders</h1><p>Team-PIN eingeben</p><form id="pinForm"><label class="digits"><span id="dots21" aria-hidden="true"><i></i><i></i><i></i><i></i></span><input id="pin" type="password" aria-label="Vierstellige PIN" inputmode="none" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label><div id="pad21"></div><p id="pinError" role="alert"></p></form><a id="fallback19" href="/admin/#geraet">Gerät freigeben oder PIN ändern</a></section>`
+ keypad21()
+ const form=$('pinForm'),note=$('pinError'),go=form.querySelector('[type=submit]')
  note.textContent=message
- $('pin').focus()
  form.onsubmit=async e=>{
   e.preventDefault();if(go.disabled)return
   const p=$('pin').value
   if(!/^[0-9]{4}$/.test(p))return
-  go.disabled=true;note.textContent='';form.reset()
+  go.disabled=true;note.className='';note.textContent='';form.reset()
   try{
    const result=await exclusive(async()=>{
     const v=await device()
@@ -632,7 +660,7 @@ function pinForm(message=''){
    if(result==='ok')return board()
    if(result==='reset')return pinForm('Gerät noch nicht freigegeben oder PIN gesperrt. Bitte im Adminbereich einrichten.')
   }catch{note.textContent='Entsperren fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.'}
-  finally{go.disabled=false;if(form.isConnected)$('pin').focus()}
+  finally{go.disabled=false;if(form.isConnected&&matchMedia('(pointer:fine)').matches)$('pin').focus()}
  }
 }
 window.addEventListener('pageshow',e=>{if(staff&&e.persisted)location.reload()})
@@ -672,17 +700,21 @@ function updateSummary(rows,fresh){
  $('incoming').hidden=!fresh.length||(view==='open'&&!$('findOrder').value.trim()&&!$('state17').value&&['all','new'].includes(filterBy));$('incoming').textContent=fresh.length===1?'1 neue Bestellung ansehen':fresh.length+' neue Bestellungen ansehen';
 }
 function paint(){
+ $('options21').textContent=$('state17').value||$('sortOrders').value!=='standard'?'Filter •':'Filter'
  const query=$('findOrder').value.trim().toLowerCase().replace(/^#/,''); if(view==='open')$('incoming').hidden=!unanswered.size||(!query&&!$('state17').value&&['all','new'].includes(filterBy)); const rows=current.filter(o=>!$('state17').value||o.state===$('state17').value).filter(o=>!query||[o.id.slice(0,8),o.contact,o.destination].some(s=>s?.toLowerCase().includes(query))).filter(o=>historyMode||filterBy==='all'||(filterBy==='new'?o.state==='Neu':filterBy==='pickup'?pickup(o):!pickup(o)));
  if(!historyMode&&$('sortOrders').value==='eta')rows.sort((a,b)=>(a.eta?Date.parse(a.eta):Infinity)-(b.eta?Date.parse(b.eta):Infinity));
  if(!historyMode&&$('sortOrders').value==='old')rows.sort((a,b)=>Date.parse(a.placed)-Date.parse(b.placed));
- $('orders').innerHTML=rows.map(o=>card(o,true).replace('<article ', '<article data-due="'+(historyMode||!o.eta||o.state==='Abholbereit'?0:Date.parse(o.eta))+'" ')).join('')||`<div class="blank"><svg width="54" height="54" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M5 26l7-15h24l7 15v12H5zM5 26h12l3 5h8l3-5h12M18 18h12"/></svg><h2>${(query||$('state17').value)?'Keine Treffer':historyMode?'Archiv ist leer':filterBy==='all'?'Keine offenen Bestellungen':'Keine passenden Bestellungen'}</h2><p>${(query||$('state17').value)?'Prüfe den Suchbegriff oder ändere den Filter.':historyMode?'Abgeschlossene und abgelehnte Anfragen erscheinen hier.':'Neue Bestellungen erscheinen automatisch.'}</p></div>`
+ $('orders').innerHTML=rows.map(o=>order21(o).replace('<article ', '<article data-due="'+(historyMode||!o.eta||o.state==='Abholbereit'?0:Date.parse(o.eta))+'" ')).join('')||`<div class="blank"><svg width="54" height="54" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M5 26l7-15h24l7 15v12H5zM5 26h12l3 5h8l3-5h12M18 18h12"/></svg><h2>${(query||$('state17').value)?'Keine Treffer':historyMode?'Archiv ist leer':filterBy==='all'?'Keine offenen Bestellungen':'Keine passenden Bestellungen'}</h2><p>${(query||$('state17').value)?'Prüfe den Suchbegriff oder ändere den Filter.':historyMode?'Abgeschlossene und abgelehnte Anfragen erscheinen hier.':'Neue Bestellungen erscheinen automatisch.'}</p></div>`
 }
 function layout(){
- app.innerHTML=`<div class="deskHead"><h1>Bestellzentrale</h1><span id="status" role="status">Verbinde …</span><button aria-label="Aktualisieren" id="reload"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 5v6h-6M20 11a8 8 0 1 0-2 7"/></svg></button></div>
- <div id="tabs"><button data-view="open" aria-pressed="true">Bestellungen <span id="openCount"></span></button><button data-view="stock">Produkte</button><button data-view="archive">Archiv</button></div>
+ $('lock21').hidden=false;$('lock21').innerHTML=glyph21('lock')+'<span>Sperren</span>';$('lock21').onclick=()=>location.reload()
+
+ app.innerHTML=`<div class="deskHead"><h1>Live Orders</h1><span id="status" role="status">Verbinde …</span><button aria-label="Aktualisieren" id="reload"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 5v6h-6M20 11a8 8 0 1 0-2 7"/></svg></button></div>
+ <div id="tabs"><button data-view="open" aria-pressed="true">${glyph21('list')}Bestellungen <span id="openCount"></span></button><button data-view="stock">${glyph21('box')}Produkte</button><button data-view="archive">${glyph21('clock')}Archiv</button></div>
  <button hidden id="incoming" class="gold"></button>
- <div id="overview">${[['all','Offen'],['new','Neu'],['delivery','Lieferung'],['pickup','Abholung']].map(([key,title])=>`<button data-filter="${key}" aria-pressed="${key==='all'}"><span>${title}</span><b id="num-${key}">–</b></button>`).join('')}</div>
- <div id="deskSort"><label>Status <select id="state17"><option value="">Alle</option><option>Neu</option><option>Angenommen</option><option>In Vorbereitung</option><option>Abholbereit</option><option>Unterwegs</option></select></label><label>Reihenfolge <select id="sortOrders"><option value="standard">Neue zuerst</option><option value="eta">Nächster Termin</option><option value="old">Älteste zuerst</option></select></label></div><input type="search" id="findOrder" autocomplete="off" placeholder="Bestellnummer, Name oder Adresse" aria-label="Bestellungen durchsuchen"><section hidden id="stockArea" class="panel"></section><div class="grid" id="orders"></div>`;
+ <div id="overview">${[['all','Offen'],['new','Neu'],['delivery','Lieferung'],['pickup','Abholung']].map(([key,title])=>`<button data-filter="${key}" aria-pressed="${key==='all'}"><span>${glyph21(({all:'list',new:'bell',delivery:'truck',pickup:'bag'})[key])}${title}</span><b id="num-${key}">–</b></button>`).join('')}</div>
+ <div id="tools21"><button id="options21" aria-expanded="false" aria-controls="deskSort">Filter</button><div id="deskSort"><label>Status <select id="state17"><option value="">Alle</option><option>Neu</option><option>Angenommen</option><option>In Vorbereitung</option><option>Abholbereit</option><option>Unterwegs</option></select></label><label>Reihenfolge <select id="sortOrders"><option value="standard">Neu zuerst</option><option value="eta">Nächster Termin</option><option value="old">Älteste zuerst</option></select></label></div><input type="search" id="findOrder" autocomplete="off" placeholder="Nr., Name oder Adresse" aria-label="Bestellungen durchsuchen"></div><section hidden id="stockArea" class="panel"></section><div class="grid" id="orders"></div>`;
+ $('options21').onclick=()=>{const btn=$('options21');btn.setAttribute('aria-expanded',String(btn.getAttribute('aria-expanded')!=='true'))}
  $('overview').onclick=e=>{let b=e.target.closest('button');if(!b)return;$('state17').value='';filterBy=b.dataset.filter;$('incoming').hidden=!unanswered.size||['all','new'].includes(filterBy);for(let el of $('overview').children)el.setAttribute('aria-pressed',String(el===b));paint()};
  $('incoming').onclick=()=>{$('tabs').firstElementChild.click();$('overview').children[1].click()};
  ready=true
@@ -708,7 +740,7 @@ async function board(){
   pinForm()
   try{
    if(!navigator.locks||!crypto.subtle)throw Error()
-   if(!await device()&&$('pinError'))$('pinError').textContent='Dieses Gerät einmal im Adminbereich freigeben.'
+   if(!await device()&&$('pinError')&&!$('pinError').textContent){$('pinError').className='info';$('pinError').textContent='Dieses Gerät ist noch nicht freigegeben.'}
   }catch{if($('pinError'))$('pinError').textContent='Bitte nutze einen aktuellen Browser mit aktiviertem Gerätespeicher.'}
   return
  }
