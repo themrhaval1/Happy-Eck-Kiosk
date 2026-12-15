@@ -17,20 +17,92 @@ async function api(path,data,method=data?'POST':'GET',priv=true){
 function show(title,html){modal.classList.toggle('cart16',title==='Warenkorb');modal.classList.toggle('pay16',title==='Deine Bestellung');modal.classList.toggle('authDialog',html.includes('id="auth"'));modal.classList.toggle('memberDialog',title==='Mein Konto'&&!html.includes('id="auth"'));modal.classList.toggle('receiptDialog',title==='Beleg');$('heading').textContent=title;$('body').innerHTML=html;$('error').textContent='';if(!modal.open)modal.showModal();modal.scrollTop=0}
 $('close').onclick=()=>modal.close();
 function handle(fn){return async e=>{e.preventDefault();let b=e.submitter||e.currentTarget;b.disabled=true;try{await fn(e)}catch(err){$('error').textContent=err.message;$('error').scrollIntoView()}finally{b.disabled=false}}}
+const auth18Key='happy-eck-social-v1';
+const icons18={apple:'data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjZmZmZmZmIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+QXBwbGU8L3RpdGxlPjxwYXRoIGQ9Ik0xMi4xNTIgNi44OTZjLS45NDggMC0yLjQxNS0xLjA3OC0zLjk2LTEuMDQtMi4wNC4wMjctMy45MSAxLjE4My00Ljk2MSAzLjAxNC0yLjExNyAzLjY3NS0uNTQ2IDkuMTAzIDEuNTE5IDEyLjA5IDEuMDEzIDEuNDU0IDIuMjA4IDMuMDkgMy43OTIgMy4wMzkgMS41Mi0uMDY1IDIuMDktLjk4NyAzLjkzNS0uOTg3IDEuODMxIDAgMi4zNS45ODcgMy45Ni45NDggMS42MzctLjAyNiAyLjY3Ni0xLjQ4IDMuNjc2LTIuOTQ4IDEuMTU2LTEuNjg4IDEuNjM2LTMuMzI1IDEuNjYyLTMuNDE1LS4wMzktLjAxMy0zLjE4Mi0xLjIyMS0zLjIyLTQuODU3LS4wMjYtMy4wNCAyLjQ4LTQuNDk0IDIuNTk3LTQuNTU5LTEuNDI5LTIuMDktMy42MjMtMi4zMjQtNC4zOS0yLjM3Ni0yLS4xNTYtMy42NzUgMS4wOS00LjYxIDEuMDl6TTE1LjUzIDMuODNjLjg0My0xLjAxMiAxLjQtMi40MjcgMS4yNDUtMy44My0xLjIwNy4wNTItMi42NjIuODA1LTMuNTMyIDEuODE4LS43OC44OTYtMS40NTQgMi4zMzgtMS4yNzMgMy43MTQgMS4zMzguMTA0IDIuNzE1LS42ODggMy41NTktMS43MDEiLz48L3N2Zz4=',google:'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjwhLS0gQ29weXJpZ2h0IChjKSAyMDE2IEdvb2dsZSBJbmMuIEFsbCByaWdodHMgcmVzZXJ2ZWQuIC0tPgo8c3ZnIHdpZHRoPSIxMThweCIgaGVpZ2h0PSIxMjBweCIgdmlld0JveD0iMCAwIDExOCAxMjAiIHZlcnNpb249IjEuMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayI+CiAgICA8IS0tIEdlbmVyYXRvcjogU2tldGNoIDMuNiAoMjYzMDQpIC0gaHR0cDovL3d3dy5ib2hlbWlhbmNvZGluZy5jb20vc2tldGNoIC0tPgogICAgPHRpdGxlPmdvb2dsZV9idXR0bjwvdGl0bGU+CiAgICA8ZGVzYz5DcmVhdGVkIHdpdGggU2tldGNoLjwvZGVzYz4KICAgIDxkZWZzPjwvZGVmcz4KICAgIDxnIGlkPSJQYWdlLTEiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIxIiBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPgogICAgICAgIDxnIGlkPSJBcnRib2FyZC0xIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMzMyLjAwMDAwMCwgLTYzOS4wMDAwMDApIj4KICAgICAgICAgICAgPGcgaWQ9Imdvb2dsZV9idXR0biIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzMyLjAwMDAwMCwgNjM5LjAwMDAwMCkiPgogICAgICAgICAgICAgICAgPGcgaWQ9ImxvZ29fZ29vZ2xlZ180OGRwIj4KICAgICAgICAgICAgICAgICAgICA8cGF0aCBkPSJNMTE3LjYsNjEuMzYzNjM2NCBDMTE3LjYsNTcuMTA5MDkwOSAxMTcuMjE4MTgyLDUzLjAxODE4MTggMTE2LjUwOTA5MSw0OS4wOTA5MDkxIEw2MCw0OS4wOTA5MDkxIEw2MCw3Mi4zIEw5Mi4yOTA5MDkxLDcyLjMgQzkwLjksNzkuOCA4Ni42NzI3MjczLDg2LjE1NDU0NTUgODAuMzE4MTgxOCw5MC40MDkwOTA5IEw4MC4zMTgxODE4LDEwNS40NjM2MzYgTDk5LjcwOTA5MDksMTA1LjQ2MzYzNiBDMTExLjA1NDU0NSw5NS4wMTgxODE4IDExNy42LDc5LjYzNjM2MzYgMTE3LjYsNjEuMzYzNjM2NCBMMTE3LjYsNjEuMzYzNjM2NCBaIiBpZD0iU2hhcGUiIGZpbGw9IiM0Mjg1RjQiPjwvcGF0aD4KICAgICAgICAgICAgICAgICAgICA8cGF0aCBkPSJNNjAsMTIwIEM3Ni4yLDEyMCA4OS43ODE4MTgyLDExNC42MjcyNzMgOTkuNzA5MDkwOSwxMDUuNDYzNjM2IEw4MC4zMTgxODE4LDkwLjQwOTA5MDkgQzc0Ljk0NTQ1NDUsOTQuMDA5MDkwOSA2OC4wNzI3MjczLDk2LjEzNjM2MzYgNjAsOTYuMTM2MzYzNiBDNDQuMzcyNzI3Myw5Ni4xMzYzNjM2IDMxLjE0NTQ1NDUsODUuNTgxODE4MiAyNi40MjcyNzI3LDcxLjQgTDYuMzgxODE4MTgsNzEuNCBMNi4zODE4MTgxOCw4Ni45NDU0NTQ1IEMxNi4yNTQ1NDU1LDEwNi41NTQ1NDUgMzYuNTQ1NDU0NSwxMjAgNjAsMTIwIEw2MCwxMjAgWiIgaWQ9IlNoYXBlIiBmaWxsPSIjMzRBODUzIj48L3BhdGg+CiAgICAgICAgICAgICAgICAgICAgPHBhdGggZD0iTTI2LjQyNzI3MjcsNzEuNCBDMjUuMjI3MjcyNyw2Ny44IDI0LjU0NTQ1NDUsNjMuOTU0NTQ1NSAyNC41NDU0NTQ1LDYwIEMyNC41NDU0NTQ1LDU2LjA0NTQ1NDUgMjUuMjI3MjcyNyw1Mi4yIDI2LjQyNzI3MjcsNDguNiBMMjYuNDI3MjcyNywzMy4wNTQ1NDU1IEw2LjM4MTgxODE4LDMzLjA1NDU0NTUgQzIuMzE4MTgxODIsNDEuMTU0NTQ1NSAwLDUwLjMxODE4MTggMCw2MCBDMCw2OS42ODE4MTgyIDIuMzE4MTgxODIsNzguODQ1NDU0NSA2LjM4MTgxODE4LDg2Ljk0NTQ1NDUgTDI2LjQyNzI3MjcsNzEuNCBMMjYuNDI3MjcyNyw3MS40IFoiIGlkPSJTaGFwZSIgZmlsbD0iI0ZCQkMwNSI+PC9wYXRoPgogICAgICAgICAgICAgICAgICAgIDxwYXRoIGQ9Ik02MCwyMy44NjM2MzY0IEM2OC44MDkwOTA5LDIzLjg2MzYzNjQgNzYuNzE4MTgxOCwyNi44OTA5MDkxIDgyLjkzNjM2MzYsMzIuODM2MzYzNiBMMTAwLjE0NTQ1NSwxNS42MjcyNzI3IEM4OS43NTQ1NDU1LDUuOTQ1NDU0NTUgNzYuMTcyNzI3MywwIDYwLDAgQzM2LjU0NTQ1NDUsMCAxNi4yNTQ1NDU1LDEzLjQ0NTQ1NDUgNi4zODE4MTgxOCwzMy4wNTQ1NDU1IEwyNi40MjcyNzI3LDQ4LjYgQzMxLjE0NTQ1NDUsMzQuNDE4MTgxOCA0NC4zNzI3MjczLDIzLjg2MzYzNjQgNjAsMjMuODYzNjM2NCBMNjAsMjMuODYzNjM2NCBaIiBpZD0iU2hhcGUiIGZpbGw9IiNFQTQzMzUiPjwvcGF0aD4KICAgICAgICAgICAgICAgICAgICA8cGF0aCBkPSJNMCwwIEwxMjAsMCBMMTIwLDEyMCBMMCwxMjAgTDAsMCBaIiBpZD0iU2hhcGUiPjwvcGF0aD4KICAgICAgICAgICAgICAgIDwvZz4KICAgICAgICAgICAgPC9nPgogICAgICAgIDwvZz4KICAgIDwvZz4KPC9zdmc+Cg=='};
+let providers18;
+async function setup18(container,after){
+ if(staff||!container)return
+ try{
+  providers18??=api('auth/v1/settings',null,'GET',false).then(r=>r.external).catch(()=>{providers18=null;return null});
+  const enabled=await providers18
+  if(!container.isConnected||!enabled)return
+  const names={apple:'Apple',google:'Google'}
+  for(const provider of ['apple','google']){
+   if(enabled[provider]!==true)continue
+   const b=document.createElement('button');b.type='button';b.dataset.provider=provider
+   b.innerHTML='<img width="21" height="21" src="'+icons18[provider]+'" alt=""><span>Mit '+names[provider]+' fortfahren</span>'
+   b.onclick=async()=>{
+    for(const button of container.querySelectorAll('button'))button.disabled=true
+    const note=$('authNotice');note.textContent=''
+    try{await start18(provider,after)}
+    catch{if(note.isConnected)note.textContent='Anmeldung gerade nicht möglich. Bitte versuche es erneut oder nutze deine E-Mail.'}
+    finally{for(const button of container.querySelectorAll('button'))button.disabled=false}
+   }
+   container.append(b)
+  }
+  if(container.childElementCount)container.insertAdjacentHTML('beforeend','<div class="or18">oder mit E-Mail</div>')
+ }catch{}
+}
+function b64u18(a){return btoa(String.fromCharCode(...new Uint8Array(a))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')}
+async function start18(provider,after){
+ if(!['apple','google'].includes(provider)||staff||location.origin!=='https://happyeck.de')throw Error()
+ const verifier=b64u18(crypto.getRandomValues(new Uint8Array(48)))
+ const challenge=b64u18(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)))
+ const action=after===checkout?{kind:'checkout'}:after?.resume18||{kind:'account'}
+ const intent={verifier,action,ts:Date.now(),delivery:wantDelivery,group,query:$('search')?.value?.slice(0,120)||''}
+ sessionStorage.setItem(auth18Key,JSON.stringify(intent))
+ const url=new URL('auth/v1/authorize',base)
+ url.search=new URLSearchParams({provider,redirect_to:'https://happyeck.de/sortiment.html',code_challenge:challenge,code_challenge_method:'s256',...(provider==='google'?{scopes:'openid email profile'}:{})})
+ location.assign(url.href)
+}
+function resume18(fn,id,amount,open){return Object.assign(fn,{resume18:{kind:'add',id,amount,open}})}
+async function customerShop18(){
+ const params=new URLSearchParams(location.search),hash=new URLSearchParams(location.hash.slice(1))
+ const code=params.get('code'),error=params.get('error')||hash.get('error')
+ if(!code&&!error)return shop()
+ let intent
+ try{intent=JSON.parse(sessionStorage.getItem(auth18Key))}catch{}
+ sessionStorage.removeItem(auth18Key)
+ history.replaceState(null,'',location.pathname)
+ if(!intent||!code||error||Date.now()-intent.ts>900000||!intent.verifier){
+  await shop();login();$('authNotice').textContent=error?'Anmeldung abgebrochen. Du kannst es erneut versuchen.':'Anmeldung abgelaufen. Bitte starte sie erneut.';return
+ }
+ try{
+  const result=await api('auth/v1/token?grant_type=pkce',{auth_code:code,code_verifier:intent.verifier},'POST',false)
+  if(!result?.access_token||!result.user?.id)throw Error()
+  save(result);verifiedSession=session
+ }catch{await shop();login();$('authNotice').textContent='Anmeldung nicht abgeschlossen. Bitte versuche es erneut.';return}
+ wantDelivery=!!intent.delivery
+ await shop()
+ if($('cartBtn').disabled){account();return}
+ if(intent.query||intent.group!=='Alle'){$('search').value=intent.query||'';filter(intent.group)}
+ const a=intent.action
+ if(a?.kind==='add'){
+  const product=products.find(p=>String(p.id)===String(a.id))
+  if(product&&!product.ask&&Number.isInteger(a.amount)&&a.amount>0&&a.amount<=50){
+   changeQuantity(product.id,a.amount)
+   if(a.open)basket()
+   else $('list').querySelector('[data-id="'+product.id+'"]')?.scrollIntoView({block:'center'})
+  }else show('Artikel nicht verfügbar','<p>Du bist angemeldet. Der gewählte Artikel ist gerade nicht verfügbar.</p>')
+ }else if(a?.kind==='checkout'&&chosen().length)checkout()
+ else account()
+}
+
 function login(join=false,after=null,email=''){
  const tabs=staff?'':`<div class="authTabs" role="group" aria-label="Kundenzugang"><button type="button" aria-pressed="${!join}" id="signIn">Anmelden</button><button type="button" aria-pressed="${join}" id="signUp">Registrieren</button></div>`;
  show(staff?'Team-Anmeldung':'Mein Konto',`
  <div class="welcome"><img src="/assets/logo.jpg" alt="" width="50"><span><b>Happy Eck Kiosk</b><small>${staff?'Bestellzentrale':join?'Dein persönliches Kundenkonto':'Dein Kundenkonto'}</small></span></div>
- <div class="authFields">${tabs}
+ <div class="authFields">${tabs}${staff?'':'<div id="providers18"></div>'}
  
  <div id="authNotice" role="alert"></div>
  <form id="auth"><label>E-Mail<input type="email" name="email" required autocomplete="username"></label>
  <label>Passwort<input type="password" name="password" required autocomplete="${join?'new':'current'}-password" ${join?'minlength="10" placeholder="Mindestens 10 Zeichen"':''}></label>
  <button class="gold">${join?'Registrieren':'Anmelden'}</button></form><button type="button" class="eye17" aria-pressed="false">Passwort anzeigen</button>
  ${join?'':'<button type="button" class="authHelp" id="forgot">Passwort vergessen?</button>'}
- <small>Für Konto und Bestellungen verarbeiten wir deine Daten mit Supabase. <a href="/#datenschutz" target="_blank">Datenschutzhinweise</a></small></div>`);
+ <small>Konto und Bestellungen werden über Supabase verwaltet. <a href="/#datenschutz" target="_blank">Datenschutzhinweise</a></small></div>`);
  const form=$('auth');
  form.elements.email.value=email;
+ if(!staff)setup18($('providers18'),after);
  if(!join)$('forgot').onclick=()=>requestLink(form.elements.email.value,after,false);
  if(!staff)(join?$('signIn'):$('signUp')).onclick=()=>login(!join,after,form.elements.email.value);
  form.onsubmit=handle(async e=>{
@@ -171,7 +243,7 @@ function watchMine(target){
 }
 modal.addEventListener('close',()=>{if(!modal.open){clearInterval(customerTimer);personalOrders=[]}})
 
-$('account').onclick=account;if(session)$('account').textContent='Mein Konto';if(!staff&&location.hash==='#konto'){history.replaceState(null,'',location.pathname+location.search);account()}
+$('account').onclick=account;if(session)$('account').textContent='Mein Konto';if(!staff&&!new URLSearchParams(location.search).has('code')&&location.hash==='#konto'){history.replaceState(null,'',location.pathname+location.search);account()}
 const groups={'Getränke':['Softdrinks','Getränke','Wasser','Eistee & Säfte','Kaffee & Tee','Alkoholfreies Bier'],'Snacks':['Chips','Pringles Chips','Salzige Snacks','Kerne, Nüsse & Co.','Snacks'],'Süßes':['Schokolade','Haribo & Co.','Kaugummi','Kekse & Gebäck','Bonbons & Kaugummi'],'Eis':['Eis'],'Vorräte':['Lebensmittel','Haushalt','Fertiggerichte'],'Bier & Spirituosen':[],'Tabak & Zubehör':['IQOS','Zigaretten','Tabak','Raucherwaren'],'Vapes & Pods':[],'Energy':['Red Bull','Energy Drinks'],'Weitere':[]};
 const groupNames=['Getränke','Energy','Snacks','Süßes','Eis','Vorräte','Bier & Spirituosen','Tabak & Zubehör','Vapes & Pods','Weitere'];
 const norm=s=>s.toLowerCase().replaceAll('ß','ss').normalize('NFD').replace(/[^a-z0-9]/g,''),qty=p=>'<div class="qty">'+(cart[p.id]?'<button aria-label="Weniger" data-step="-1" data-id="'+p.id+'">−</button>'+cart[p.id]:'')+'<button class="gold" aria-label="'+esc(p.title)+' hinzufügen" data-step="1" data-id="'+p.id+'">+</button></div>',chosen=()=>products.filter(p=>cart[p.id]),sum=()=>chosen().reduce((s,p)=>s+p.cents*cart[p.id],0);
@@ -221,7 +293,7 @@ function filter(g){
  group=['Alle','Favoriten',...active].includes(g)?g:'Alle';limit=32;
  $('chips').innerHTML=['Alle','Favoriten',...active].map(k=>'<button aria-pressed="'+(k===group)+'" data-group="'+k+'" class="'+(k===group?'selected':'')+'">'+k+'</button>').join('');
  const options=active.includes(group)?groups[group]:active.flatMap(k=>groups[k]);
- $('category').innerHTML='<option value="">'+(active.includes(group)?'Alle Sorten':'Alle Untergruppen')+'</option>'+options.map(c=>'<option>'+esc(c)+'</option>').join('');
+ $('category').innerHTML='<option value="">'+(active.includes(group)?'Alle Sorten':'Alle Sorten')+'</option>'+options.map(c=>'<option>'+esc(c)+'</option>').join('');
  $('category').hidden=options.length<2;
  const params=new URLSearchParams(location.search);
  if(group==='Alle')params.delete('k');else params.set('k',group);
@@ -265,7 +337,7 @@ async function addProduct(id){
   finally{checkingLogin=false}
  }
  if(!session||session!==verifiedSession){
-  login(false,()=>{changeQuantity(id,'1');if(fromBasket)basket()});
+  login(false,resume18(()=>{changeQuantity(id,'1');if(fromBasket)basket()},id,1,fromBasket));
   return
  }
  changeQuantity(id,'1');
@@ -297,7 +369,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.drop){
  const id=b.dataset.drop;removed={id,n:cart[id]};changeQuantity(id,-cart[id]);return
  }
- if(b.hasAttribute('data-undo')&&removed){const {id,n}=removed;removed=null;if(!session)return login(false,()=>{changeQuantity(id,n);basket()});changeQuantity(id,n)}
+ if(b.hasAttribute('data-undo')&&removed){const {id,n}=removed;removed=null;if(!session)return login(false,resume18(()=>{changeQuantity(id,n);basket()},id,n,true));changeQuantity(id,n)}
 })
 const distance=m=>m<1000?m+' m':(m/1000).toLocaleString('de-DE',{maximumFractionDigits:3})+' km';
 const rates='<div class="rates"><b>Lieferung bis 10 km</b><div>Bis 3 km <b>2,99 €</b></div><div>Über 3 bis 6 km <b>5,00 €</b></div><div>Über 6 bis 10 km <b>6,50 €</b></div></div>';
@@ -568,7 +640,7 @@ async function board(){
  setupDesk();const tab=location.hash==='#produkte'?'stock':location.hash==='#archiv'?'archive':'open';if(tab==='open')poll();else document.querySelector('[data-view="'+tab+'"]').click();timer=setInterval(poll,7000)}
 let fetching=false;
 if(staff){initStaff();board()}else {
- shop();
+ customerShop18();
  let checking=false;
  async function checkChanges(){
  if(document.hidden||checking||modal.open||!$('list')||!$('cartBtn').onclick)return;
