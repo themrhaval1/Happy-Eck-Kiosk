@@ -14,7 +14,7 @@ async function api(path,data,method=data?'POST':'GET',priv=true){
  throw Object.assign(Error(r.status===429?'Zu viele Versuche. Bitte warte etwas und versuche es erneut.':messages[code]||(path.includes('signup')?'Registrierung fehlgeschlagen. Prüfe deine Angaben oder nutze die Anmeldung.':'Anmeldung fehlgeschlagen. Bitte versuche es erneut.')),{code})
  }
  if(!r.ok)throw Error(({quote:'Bitte prüfe die Lieferadresse und berechne die Gebühr erneut.',slow:'Bitte warte 30 Sekunden.',catalog:'Ein Artikel ist nicht mehr verfügbar oder der Preis hat sich geändert. Bitte öffne den Warenkorb erneut.',invalid:'Prüfe Name, Telefonnummer, Adresse und Warenkorb (max. 100 Positionen).',confirm:'Bitte bestätige zuerst deine E-Mail.'})[x?.message]|| (r.status===429?'Zu viele Versuche. Bitte später erneut versuchen.':'Verbindung fehlgeschlagen. Bitte neu anmelden und erneut versuchen.'));return x}
-function show(title,html){modal.classList.toggle('authDialog',html.includes('id="auth"'));modal.classList.toggle('memberDialog',title==='Mein Konto'&&!html.includes('id="auth"'));modal.classList.toggle('receiptDialog',title==='Beleg');$('heading').textContent=title;$('body').innerHTML=html;$('error').textContent='';if(!modal.open)modal.showModal();modal.scrollTop=0}
+function show(title,html){modal.classList.toggle('cart16',title==='Warenkorb');modal.classList.toggle('pay16',title==='Deine Bestellung');modal.classList.toggle('authDialog',html.includes('id="auth"'));modal.classList.toggle('memberDialog',title==='Mein Konto'&&!html.includes('id="auth"'));modal.classList.toggle('receiptDialog',title==='Beleg');$('heading').textContent=title;$('body').innerHTML=html;$('error').textContent='';if(!modal.open)modal.showModal();modal.scrollTop=0}
 $('close').onclick=()=>modal.close();
 function handle(fn){return async e=>{e.preventDefault();let b=e.submitter||e.currentTarget;b.disabled=true;try{await fn(e)}catch(err){$('error').textContent=err.message;$('error').scrollIntoView()}finally{b.disabled=false}}}
 function login(join=false,after=null,email=''){
@@ -203,6 +203,7 @@ function render(){let q=$('search').value.trim().split(/\s+/).map(norm),a=produc
  $('more').hidden=a.length<=limit;const count=chosen().reduce((n,p)=>n+cart[p.id],0);
  $('bagCount').textContent=count;
  $('cartBtn').setAttribute('aria-label','Warenkorb, '+count+' Artikel, '+eur(sum()));
+ if($('sideBasket'))$('sideBasket').innerHTML=cartContents(true);
  const dock=$('cartDock');
  if(dock){dock.hidden=!count;dock.textContent='Warenkorb ('+count+') · '+eur(sum())}
  $('cartBtn').title=count+' Artikel · '+eur(sum())
@@ -221,14 +222,14 @@ function filter(g){
 }
 async function shop(){
  const openCartOnLoad=location.hash==='#warenkorb';
- app.innerHTML='<section class="hero"><div><h1>Sortiment</h1><p>Preis und Uhrzeit bestätigen wir telefonisch.</p></div><a href="/liefergebiet.html">Lieferkosten prüfen →</a></section><div class="filters"><div class="row"><input type="search" id="search" aria-label="Produkte suchen" placeholder="Produkt oder Marke suchen"><select aria-label="Kategorie" id="category"></select><select id="sort" aria-label="Sortierung"><option value="default">Empfohlen</option><option value="abc">Name A–Z</option><option value="low">Preis aufsteigend</option><option value="high">Preis absteigend</option></select></div><div class="chips" id="chips"></div></div><div class="row"><b class="push" id="count" aria-live="polite">Sortiment wird geladen …</b><small>Preise inkl. MwSt. und ggf. Pfand</small></div><div class="grid" id="list"></div><button hidden id="more">Weitere Artikel anzeigen</button><button id="cartDock" hidden></button>'; $("cartDock").onclick=basket;
+ app.innerHTML='<section class="hero"><h1>Shop</h1><a href="/liefergebiet.html">Lieferung bis 10 km →</a></section><div class="filters"><div class="row"><input type="search" id="search" aria-label="Produkte suchen" placeholder="Produkt oder Marke suchen"><select aria-label="Kategorie" id="category"></select><select id="sort" aria-label="Sortierung"><option value="default">Empfohlen</option><option value="abc">Name A–Z</option><option value="low">Preis aufsteigend</option><option value="high">Preis absteigend</option></select></div><div class="chips" id="chips"></div></div><div class="shopBody"><div class="stock16"><div class="row"><b class="push" id="count" aria-live="polite">Sortiment wird geladen …</b><small>Preise inkl. MwSt. und ggf. Pfand</small></div><div class="grid" id="list"></div><button hidden id="more">Weitere Artikel anzeigen</button></div><aside id="sideBasket" aria-label="Warenkorbübersicht"></aside></div><button id="cartDock" hidden></button>'; $("cartDock").onclick=()=>$("cartBtn").click();
  try{products=await api('rest/v1/eck_catalog?select=*&order=id&limit=1000',null,'GET',false);let missing=Object.keys(cart).filter(k=>!products.some(p=>String(p.id)===k));if(missing.length){missing.forEach(k=>delete cart[k]);localStorage.eckBasket=JSON.stringify(cart);sessionStorage.removeItem('ticket');ticket=null;$('list').insertAdjacentHTML('beforebegin','<p class="notice">Nicht mehr verfügbare Produkte wurden aus deinem Warenkorb entfernt.</p>')}
  for(let p of products){if(!Object.values(groups).flat().includes(p.category))groups[/vape|flerbar|elfbar|vuse|pods?|e-zigarette/i.test(p.category)?'Vapes & Pods':/energy|red ?bull|monster/i.test(p.category)?'Energy':/bier|wein|spirit|alkohol|mixed drinks|whisk|vodka|wodka|rum|gin\b|sekt|likör|cocktail|longdrink|mixgetränke/i.test(p.category)?'Bier & Spirituosen':/chips|salzig|nüsse|snack/i.test(p.category)?'Snacks':/süß|schoko|bonbon/i.test(p.category)?'Süßes':/saft|säfte|wasser|softdrink|getränke|eistee/i.test(p.category)?'Getränke':'Weitere'].push(p.category);
  p.title=pretty(p.title);p.ask=p.title.includes('Preis auf Anfrage');p.search=norm(p.title+p.category+p.details+(p.id===82?' PET Flasche Coca Cola Light 500 ml':''));let m=p.details.match(/^([\d,]+)\s*(ml|l|g|kg)$/i),u='';
  if(m&&parseFloat(m[1].replace(',','.'))>0){let factor=/^(ml|g)$/i.test(m[2])?1000:1;u=eur((p.cents-p.deposit)*factor/Number(m[1].replace(',','.')))+(/l/i.test(m[2])?'/l':'/kg')}
  p.unit=p.ask?'':[measure(p),p.deposit?'inkl. '+eur(p.deposit)+' Pfand':'',u].filter(Boolean).join(' · ');if(!Number.isInteger(cart[p.id])||cart[p.id]<1||cart[p.id]>50||p.ask)delete cart[p.id]}
  let available=new Set(products.map(p=>p.category));for(let k of groupNames)groups[k]=groups[k].filter(c=>available.has(c));let ranking=groupNames.flatMap(k=>groups[k]);products.sort((a,b)=>ranking.indexOf(a.category)-ranking.indexOf(b.category)||a.title.localeCompare(b.title,'de'));let query=new URLSearchParams(location.search);$('search').value=query.get('q')||'';filter(query.get('k')||'Alle');$('chips').scrollLeft=Math.max(0,$('chips').querySelector('.selected').offsetLeft-60);
- $('sort').onchange=()=>{limit=32;render()};$('more').onclick=()=>{limit+=48;render()};$('search').oninput=()=>{limit=32;let params=new URLSearchParams(location.search);params.delete('q');history.replaceState(null,'',location.pathname+(params.size?'?'+params:''));render()};$('category').onchange=()=>{limit=32;render()};$('cartBtn').onclick=async()=>{if(!chosen().length)return basket();let b=$('cartBtn');b.disabled=true;try{let fresh=await api('rest/v1/eck_catalog?select=id,cents&order=id&limit=1000',null,'GET',false);let prices=new Map(fresh.map(p=>[p.id,p.cents]));if(chosen().some(p=>prices.get(p.id)!==p.cents)){show('Sortiment geändert','<p>Ein Artikel ist ausverkauft oder hat einen neuen Preis. Bitte prüfe deinen Warenkorb erneut.</p><button id="reloadShop" class="gold">Shop aktualisieren</button>');$('reloadShop').onclick=()=>location.reload();return}basket()}catch{show('Keine Verbindung','Bitte öffne den Warenkorb noch einmal.')}finally{b.disabled=false}};
+ $('sort').onchange=()=>{limit=32;render()};$('more').onclick=()=>{limit+=48;render()};$('search').oninput=()=>{limit=32;let params=new URLSearchParams(location.search);params.delete('q');history.replaceState(null,'',location.pathname+(params.size?'?'+params:''));render()};$('category').onchange=()=>{limit=32;render()};$('cartBtn').onclick=async advance=>{if(!chosen().length)return basket();let b=$('cartBtn');b.disabled=true;try{let fresh=await api('rest/v1/eck_catalog?select=id,cents&order=id&limit=1000',null,'GET',false);let prices=new Map(fresh.map(p=>[p.id,p.cents]));if(chosen().some(p=>prices.get(p.id)!==p.cents)){show('Sortiment geändert','<p>Ein Artikel ist ausverkauft oder hat einen neuen Preis. Bitte prüfe deinen Warenkorb erneut.</p><button id="reloadShop" class="gold">Shop aktualisieren</button>');$('reloadShop').onclick=()=>location.reload();return}if(advance===true){if(session)checkout();else login(false,checkout)}else basket()}catch{show('Keine Verbindung','Bitte öffne den Warenkorb noch einmal.')}finally{b.disabled=false}};
  $('cartBtn').disabled=false;
  if(openCartOnLoad){
   history.replaceState(null,'',location.pathname+location.search);
@@ -245,7 +246,7 @@ let checkingLogin=false;
 async function addProduct(id){
  const product=products.find(p=>String(p.id)===id);
  if(!product||checkingLogin)return;
- const fromBasket=!!$('next');
+ const fromBasket=modal.open&&!!$('next');
  if(session&&(!verifiedSession||session!==verifiedSession||session.expires_at<Date.now()/1000+60)){
   checkingLogin=true;
   const previous=session;
@@ -260,9 +261,34 @@ async function addProduct(id){
  changeQuantity(id,'1');
 }
 function changeQuantity(id,step){
- let v=Math.min(50,(cart[id]||0)+Number(step));if(v>0)cart[id]=v;else delete cart[id];localStorage.eckBasket=JSON.stringify(cart);ticket=null;sessionStorage.removeItem('ticket');render();if(modal.open){let pos=modal.scrollTop;basket();modal.scrollTop=pos}let root=modal.open?modal:$('list');restoreFocus(root.querySelector('[data-id="'+id+'"][data-step="'+step+'"]')||root.querySelector('[data-id="'+id+'"]'))
+ if(Number(step)===-1&&cart[id]===1)removed={id,n:1};if(Number(step)>0&&removed?.id===id)removed=null;let v=Math.min(50,(cart[id]||0)+Number(step));if(v>0)cart[id]=v;else delete cart[id];localStorage.eckBasket=JSON.stringify(cart);ticket=null;sessionStorage.removeItem('ticket');render();if(modal.open){let pos=$('cartScroll')?.scrollTop||0;basket();if($('cartScroll'))$('cartScroll').scrollTop=pos}let root=modal.open?modal:$('list');restoreFocus(root.querySelector('[data-id="'+id+'"][data-step="'+step+'"]')||root.querySelector('[data-id="'+id+'"]'))
 }
-function basket(){let a=chosen();show('Warenkorb',a.length?(a.some(p=>p.restricted)?'<p class="notice">Dieser Warenkorb enthält Artikel ab 18. Nur Abholung mit Ausweis möglich.</p>':'')+a.map(p=>'<div class="line">'+thumb(p)+'<b>'+esc(p.title)+'</b><div class="row">'+qty(p)+'<span class="push"></span>'+eur(cart[p.id]*p.cents)+'</div></div>').join('')+'<div class="summary"><div class="row"><strong>Warenwert</strong><strong>'+eur(sum())+'</strong></div><small>Inkl. MwSt. und '+eur(a.reduce((s,p)=>s+p.deposit*cart[p.id],0))+' Pfand</small><p>Abholung kostenlos · Lieferung bis 10 km ab 2,99 €.</p></div><button id="next" class="gold">'+(session?'Weiter zur Anfrage':'Anmelden und weiter')+'</button>':'<div class="summary">Dein Warenkorb ist leer. Mit dem Plus fügst du Produkte hinzu.</div><button id="browse" class="gold">Produkte ansehen</button>');if(!a.length)$('browse').onclick=()=>modal.close();if(a.length)$('next').onclick=()=>session?checkout():login(false,checkout)}
+let wantDelivery=false,removed=null;
+const bagArt='<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10h20l2 18H4zM11 13V8a5 5 0 0 1 10 0v5M12 19q4 5 8 0"/></svg>';
+function cartContents(side){
+ const items=chosen(),count=items.reduce((n,p)=>n+cart[p.id],0),deposit=items.reduce((n,p)=>n+p.deposit*cart[p.id],0);
+ const adult=items.some(p=>p.restricted);if(adult)wantDelivery=false;
+ const undo=removed?'<div class="undo16" role="status">Artikel entfernt<button data-undo>Rückgängig</button></div>':'';
+ const title=side?'<div class="sideTitle">'+bagArt+' Warenkorb <span>'+count+'</span></div>':'';
+ if(!items.length)return title+undo+'<div class="empty16"><i>'+bagArt+'</i><strong>Dein Warenkorb ist leer</strong><p>Tippe beim Produkt auf +, um es hinzuzufügen.</p>'+(side?'':'<button id="browse" class="gold">Zum Shop</button>')+'</div>';
+ const modes=adult?'<p class="only16">Nur Abholung · Ausweis für Artikel ab 18 mitbringen.</p>':'<div class="modes16"><button data-method="pickup" aria-pressed="'+!wantDelivery+'">Abholung<small>Kostenlos</small></button><button data-method="delivery" aria-pressed="'+wantDelivery+'">Lieferung<small>ab 2,99 €</small></button></div>';
+ const rows=items.map(p=>`<div class="cartLine">${thumb(p)||'<i>'+bagArt+'</i>'}<div class="cartItem"><b>${esc(p.title)}</b><small>${eur(p.cents)} pro Stück</small></div><button class="drop16" data-drop="${p.id}" aria-label="${esc(p.title)} entfernen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></button>${qty(p)}<strong>${eur(p.cents*cart[p.id])}</strong></div>`).join('');
+ return title+modes+undo+'<div class="cartScroll" '+(side?'':'id="cartScroll"')+'>'+rows+'</div><div class="cartSum"><div>Artikel ('+count+')<b>'+eur(sum()-deposit)+'</b></div>'+(deposit?'<div>Pfand<b>'+eur(deposit)+'</b></div>':'')+'<div>'+(wantDelivery?'Liefergebühr<b>nach Adresseingabe</b>':'Abholung<b>Kostenlos</b>')+'</div><div class="sum16">'+(wantDelivery?'Zwischensumme':'Gesamt')+'<strong>'+eur(sum())+'</strong></div><small>Inkl. MwSt.'+(wantDelivery?' · zzgl. Liefergebühr':'')+'</small><button class="advance16" '+(side?'data-advance':'id="next"')+'>'+(session?(wantDelivery?'Zur Lieferadresse':'Zur Abholung'):'Anmelden und weiter')+' <span>→</span></button></div>'
+}
+function basket(){
+ show('Warenkorb',cartContents(false));
+ if($('browse'))$('browse').onclick=()=>modal.close();
+ if($('next'))$('next').onclick=()=>session?checkout():login(false,checkout)
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.hasAttribute('data-advance'))return $('cartBtn').onclick(true)
+ if(b.dataset.method){wantDelivery=b.dataset.method==='delivery';render();if(modal.open)basket();return}
+ if(b.dataset.drop){
+ const id=b.dataset.drop;removed={id,n:cart[id]};changeQuantity(id,-cart[id]);return
+ }
+ if(b.hasAttribute('data-undo')&&removed){const {id,n}=removed;removed=null;if(!session)return login(false,()=>{changeQuantity(id,n);basket()});changeQuantity(id,n)}
+})
 const distance=m=>m<1000?m+' m':(m/1000).toLocaleString('de-DE',{maximumFractionDigits:3})+' km';
 const rates='<div class="rates"><b>Lieferung bis 10 km</b><div>Bis 3 km <b>2,99 €</b></div><div>Über 3 bis 6 km <b>5,00 €</b></div><div>Über 6 bis 10 km <b>6,50 €</b></div></div>';
 let streets;
@@ -281,7 +307,7 @@ function checkout(){
  <div id="result" role="status"></div>${rates}
  <small>Geschätzte Fahrstrecke ab Caldenhofer Weg 207. Keine Live-Verkehrsdaten. <a href="/liefergebiet.html" target="_blank" rel="noopener">© OpenStreetMap-Mitwirkende · Berechnung</a></small></fieldset>
  ${adult?'<label><span><input style="width:auto" type="checkbox" required> Ich bin mindestens 18 Jahre alt und zeige bei der Abholung meinen Ausweis.</span></label>':''}
- <details class="summary"><summary>Artikel anzeigen</summary>${chosen().map(p=>'<p>'+cart[p.id]+' × '+esc(p.title)+' · '+eur(p.cents*cart[p.id])+'</p>').join('')}</details>
+ <details class="summary"><summary>Artikel &amp; Preise</summary>${chosen().map(p=>'<p>'+cart[p.id]+' × '+esc(p.title)+' · '+eur(p.cents*cart[p.id])+'</p>').join('')}</details>
  <div class="costs" id="payment" aria-live="polite"></div>
  <small>Unverbindliche Anfrage. Wir bestätigen die Bestellung telefonisch und vereinbaren die Zahlungsart. Kontakt und Warenkorb werden bei Supabase gespeichert. Stornierung nur telefonisch unter <a href="tel:+4917661020308">0176 61020308</a>.</small>
  <button id="submitOrder" class="gold">Unverbindlich anfragen</button><button type="button" id="back">Zum Warenkorb</button></form>`);
@@ -330,12 +356,17 @@ function checkout(){
  if(Object.values(addr()).every(Boolean))check()
  }
  };
- $('back').onclick=basket;summary();
+ $('back').onclick=basket;
+ $('mode').selectedIndex=wantDelivery&&!adult?1:0;
+ const setMode=$('mode').onchange;
+ $('mode').onchange=()=>{wantDelivery=delivering();setMode();render()};
+ $('mode').onchange();
  let touched=false;form.addEventListener('input',()=>touched=true);
  getMember().then(u=>{
  if(!form.isConnected||touched)return;
  const data=u.user_metadata?.happy_eck||{};
  for(const [id] of profileFields){let field=form.elements.namedItem(id);if(field&&data[id]&&(field.value===''||id==='town'))field.value=data[id]}
+ if(delivering()&&$('zip').value&&$('house').value)$('delivery').dispatchEvent(new Event('input'))
  }).catch(()=>{});
  form.onsubmit=async e=>{
  e.preventDefault();if(busy)return;
@@ -346,7 +377,7 @@ function checkout(){
  form.querySelectorAll('input,button,select').forEach(el=>el.disabled=true);$('close').disabled=true;modal.oncancel=e=>e.preventDefault();
  try{
  const id=await api('rest/v1/rpc/eck_submit',{ticket,...payload});
- cart={};ticket=null;localStorage.removeItem('eckBasket');sessionStorage.removeItem('ticket');render();show('Anfrage eingegangen','<p>Deine Nummer ist <b>#'+esc(id.slice(0,8))+'</b>. Wir rufen dich an. Den Status und die Uhrzeit findest du in deinem Konto.</p><button class="gold" id="track">Meine Bestellungen</button>'+cancelPhone);$('track').onclick=account
+ cart={};removed=null;wantDelivery=false;ticket=null;localStorage.removeItem('eckBasket');sessionStorage.removeItem('ticket');render();show('Anfrage eingegangen','<p>Deine Nummer ist <b>#'+esc(id.slice(0,8))+'</b>. Wir rufen dich an. Den Status und die Uhrzeit findest du in deinem Konto.</p><button class="gold" id="track">Meine Bestellungen</button>'+cancelPhone);$('track').onclick=account
  }catch(err){
  form.querySelectorAll('input,button,select').forEach(el=>el.disabled=false);busy=false;reset();$('error').textContent=err.message;$('error').scrollIntoView()
  }finally{$('close').disabled=false;modal.oncancel=null}
