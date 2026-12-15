@@ -1,11 +1,12 @@
 "use strict";
+let pairSession=null
 const URL="https://jhoueubxgwerbwxyfhml.supabase.co";
 const KEY="sb_publishable_5NWg7hn7iNYqYx_Kvg9dQw_pNxquHJv";
 const el=id=>document.getElementById(id);
 const labels={startseite:"Startseite",kontakt:"Kontakt",jobs:"Jobs & Bewerbung",gls:"GLS Paketshop",guthaben:"Guthaben & Gutscheine",oeffnungszeiten:"Öffnungszeiten",kontakt_erfolg:"Kontaktbestätigung",bewerbung_erfolg:"Bewerbungsbestätigung",navigation:"Navigation",lieferando:"Lieferando",google_maps:"Google Maps",apple_karten:"Apple Karten",instagram:"Instagram",tiktok:"TikTok",whatsapp:"WhatsApp",anrufen:"Anrufen",kontaktformular:"Kontaktformular",bewerbung:"Bewerbung senden",paket_versenden:"GLS Paket versenden",sendung_verfolgen:"Sendung verfolgen",andere_aktion:"Weitere Aktionen"};
 let token="",rows=[],minuteRows=[],days=30,utcToday=new Date().toISOString().slice(0,10);
 const num=new Intl.NumberFormat("de-DE");
-function showLogin(msg=""){token="";rows=[];minuteRows=[];el("login-view").hidden=false;el("dashboard-view").hidden=true;el("reset-view").hidden=true;for(const id of ["daily-chart","time-chart","top-clicks","top-pages"]){el(id).replaceChildren();}for(const id of ["views-total","clicks-total","today-total","time-views","time-clicks","time-buckets"]){el(id).textContent="–";}el("login-error").textContent=msg;el("login-error").hidden=!msg;document.dispatchEvent(new Event("happy-eck:logout"));}
+function showLogin(msg=""){pairSession=null;el("setup20").reset();token="";rows=[];minuteRows=[];el("login-view").hidden=false;el("dashboard-view").hidden=true;el("reset-view").hidden=true;for(const id of ["daily-chart","time-chart","top-clicks","top-pages"]){el(id).replaceChildren();}for(const id of ["views-total","clicks-total","today-total","time-views","time-clicks","time-buckets"]){el(id).textContent="–";}el("login-error").textContent=msg;el("login-error").hidden=!msg;document.dispatchEvent(new Event("happy-eck:logout"));}
 function showDashboard(){el("login-view").hidden=true;el("dashboard-view").hidden=false;el("admin-password").value="";renderTime();}
 function setBusy(b){el("login-submit").disabled=b;el("login-label").textContent=b?"Anmeldung läuft …":"Sicher anmelden";}
 function errorMessage(e){return e?.message||"Bitte versuche es erneut.";}
@@ -15,7 +16,8 @@ async function login(event){
  const res=await fetch(URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:{"Content-Type":"application/json",apikey:KEY},body:JSON.stringify({email:el("admin-email").value.trim(),password:el("admin-password").value})});
  const data=await res.json();if(!res.ok||!data.access_token)throw new Error("E-Mail oder Passwort ist nicht richtig.");
  token=data.access_token;
- await fetchStats();showDashboard();
+ await fetchStats();pairSession=data;showDashboard();
+ if(location.hash==='#geraet'){el('pin20').open=true;el('pin20').scrollIntoView();el('new20').focus()}
  }catch(e){showLogin(e.message==="Nicht berechtigt"?"Dieses Konto hat keine Admin-Berechtigung.":errorMessage(e));}
  finally{setBusy(false);}
 }
@@ -97,7 +99,7 @@ async function handleRecoveryLink(){
  const code=query.get("code");
  const error=hash.get("error_description")||query.get("error_description")||hash.get("error")||query.get("error");
  // Remove sensitive tokens immediately, including browser history.
- if(location.hash||query.has("code")||query.has("error"))history.replaceState(null,"",location.pathname);
+ if((location.hash&&location.hash!=='#geraet')||query.has("code")||query.has("error"))history.replaceState(null,"",location.pathname);
  if(error){showLogin("Der Link ist abgelaufen oder ungültig. Fordere bitte einen neuen Link an.");return;}
  if(type==="recovery"&&access){openReset(access);return;}
  // PKCE recovery links may return an authorization code rather than a hash.
@@ -207,3 +209,49 @@ window.setInterval(async()=>{
  if(!token||el("dashboard-view").hidden||document.hidden)return;
  try{await fetchStats()}catch(e){el("dashboard-status").textContent="Aktualisierung fehlgeschlagen: "+errorMessage(e);}
 },60000);
+
+
+;(()=>{
+let database
+const bytes=n=>crypto.getRandomValues(new Uint8Array(n))
+async function device(value){
+ if(!database)database=await new Promise((ok,no)=>{
+  const r=indexedDB.open('happy-team-device',1)
+  r.onupgradeneeded=()=>r.result.createObjectStore('vault')
+  r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)
+ })
+ return new Promise((ok,no)=>{
+  const t=database.transaction('vault',value===undefined?'readonly':'readwrite'),o=t.objectStore('vault')
+  const r=value===undefined?o.get('desk'):value===null?o.delete('desk'):o.put(value,'desk')
+  t.oncomplete=()=>ok(r.result);t.onabort=()=>no(t.error)
+ })
+}
+function exclusive(fn){return navigator.locks.request('happy-team-pin',fn)}
+async function derivePin(pin,v){
+ const sig=await crypto.subtle.sign('HMAC',v.deviceKey,new TextEncoder().encode(pin))
+ const k=await crypto.subtle.importKey('raw',sig,'PBKDF2',false,['deriveKey'])
+ return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:v.salt},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+}
+async function seal(v,k,token){
+ const iv=bytes(12),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(token))
+ await device({...v,iv,cipher,tries:0})
+}
+
+el('setup20').onsubmit=async e=>{
+ e.preventDefault()
+ const form=e.currentTarget,button=form.querySelector('button'),note=el('note20'),p=el('new20').value,s=pairSession
+ if(button.disabled)return
+ if(!s?.refresh_token||!s.user?.id||!token){note.textContent='Bitte erneut im Adminbereich anmelden.';return}
+ if(!/^[0-9]{4}$/.test(p)||p!==el('repeat20').value){note.textContent='Bitte zweimal dieselbe vierstellige PIN eingeben.';return}
+ button.disabled=true;note.textContent='Freigabe wird geprüft …'
+ try{
+  const r=await fetch(URL+'/rest/v1/admin_users?select=user_id&user_id=eq.'+encodeURIComponent(s.user.id)+'&limit=1',{headers:{apikey:KEY,Authorization:'Bearer '+token},cache:'no-store'})
+  if(!r.ok||!(await r.json()).some(row=>row.user_id===s.user.id)){note.textContent='Teamzugriff fehlt. Bitte Anmeldung prüfen.';return}
+  const v={deviceKey:await crypto.subtle.generateKey({name:'HMAC',hash:'SHA-256'},false,['sign']),salt:bytes(16),id:crypto.randomUUID()}
+  const k=await derivePin(p,v)
+  await exclusive(async()=>{if(pairSession!==s||token!==s.access_token)throw Error();await seal(v,k,s.refresh_token)})
+  form.reset();showLogin();location.replace('/live-orders.html')
+ }catch{note.textContent='Freigabe fehlgeschlagen. Bitte Verbindung und Gerätespeicher prüfen.'}
+ finally{button.disabled=false}
+}
+})()

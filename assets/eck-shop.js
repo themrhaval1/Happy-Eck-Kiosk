@@ -89,6 +89,7 @@ async function customerShop18(){
 }
 
 function login(join=false,after=null,email=''){
+ if(staff)return pinForm();
  const tabs=staff?'':`<div class="authTabs" role="group" aria-label="Kundenzugang"><button type="button" aria-pressed="${!join}" id="signIn">Anmelden</button><button type="button" aria-pressed="${join}" id="signUp">Registrieren</button></div>`;
  show(staff?'Team-Anmeldung':'Mein Konto',`
  <div class="welcome"><img src="/assets/logo.jpg" alt="" width="50"><span><b>Happy Eck Kiosk</b><small>${staff?'Bestellzentrale':join?'Dein persönliches Kundenkonto':'Dein Kundenkonto'}</small></span></div>
@@ -599,24 +600,17 @@ async function renewDesk(s){
  })
  save(s)
 }
-function pinForm(setup){
- app.innerHTML='<section class="gate pin19"><img src="/assets/logo.jpg" width="64" alt="Happy Eck"><h1>'+(setup?'PIN einrichten':'Bestellzentrale')+'</h1><p>'+(setup?'Wähle vier Ziffern für dieses Teamgerät.':'Gib deine vierstellige PIN ein.')+'</p><form id="pinForm"><label>PIN<input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label>'+(setup?'<label>PIN wiederholen<input id="pinAgain" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label>':'')+'<p id="pinError" role="alert"></p><button class="gold">'+(setup?'PIN speichern':'Entsperren')+'</button></form><button id="fallback19">'+(setup?'Ohne PIN fortfahren':'Mit Teamkonto anmelden')+'</button></section>'
- const form=$('pinForm'),note=$('pinError'),go=form.querySelector('button'),back=$('fallback19')
- back.onclick=()=>setup?startDesk19():login()
+function pinForm(message=''){
+ app.innerHTML='<section class="gate pin19"><img src="/assets/logo.jpg" width="64" alt="Happy Eck"><h1>Bestellzentrale</h1><form id="pinForm"><label>Vierstellige PIN<input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label><p id="pinError" role="alert"></p><button class="gold">Entsperren</button></form><a id="fallback19" href="/admin/#geraet">Gerät freigeben oder PIN ändern</a></section>'
+ const form=$('pinForm'),note=$('pinError'),go=form.querySelector('button')
+ note.textContent=message
  $('pin').focus()
  form.onsubmit=async e=>{
   e.preventDefault();if(go.disabled)return
   const p=$('pin').value
   if(!/^[0-9]{4}$/.test(p))return
-  if(setup&&p!==$('pinAgain').value){note.textContent='Die PINs stimmen nicht überein.';return}
-  go.disabled=back.disabled=true;note.textContent='';form.reset()
+  go.disabled=true;note.textContent='';form.reset()
   try{
-   if(setup){
-    const v={deviceKey:await crypto.subtle.generateKey({name:'HMAC',hash:'SHA-256'},false,['sign']),salt:bytes(16),id:crypto.randomUUID()}
-    const k=await derivePin(p,v)
-    await exclusive(()=>seal(v,k,session.refresh_token))
-    vaultId=v.id;vaultKey=k;startDesk19();return
-   }
    const result=await exclusive(async()=>{
     const v=await device()
     if(!v||v.tries>=5)return 'reset'
@@ -636,9 +630,9 @@ function pinForm(setup){
     vaultId=v.id;vaultKey=k;save(s);return 'ok'
    })
    if(result==='ok')return board()
-   if(result==='reset'){await board();$('status').textContent='Bitte melde dich erneut mit dem Teamkonto an.'}
-  }catch{note.textContent=setup?'PIN konnte nicht gespeichert werden.':'Entsperren fehlgeschlagen. Prüfe die Verbindung oder nutze dein Teamkonto.'}
-  finally{go.disabled=back.disabled=false;if(form.isConnected)$('pin').focus()}
+   if(result==='reset')return pinForm('Gerät noch nicht freigegeben oder PIN gesperrt. Bitte im Adminbereich einrichten.')
+  }catch{note.textContent='Entsperren fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.'}
+  finally{go.disabled=false;if(form.isConnected)$('pin').focus()}
  }
 }
 window.addEventListener('pageshow',e=>{if(staff&&e.persisted)location.reload()})
@@ -709,17 +703,20 @@ async function poll(){
 }
 let timer,historyMode=false,busy=false,previous='',audio;
 async function board(){
- clearInterval(timer);app.className='wrap staff';app.innerHTML='<section class="gate"><img src="/assets/logo.jpg" alt="" width="68"><h1>Bestellzentrale</h1><p id="status">Bestellungen und Verfügbarkeit verwalten.</p><button class="gold" id="enter">Team-Anmeldung</button></section>';
- $('enter').onclick=session?logoutDesk:()=>login();
+ clearInterval(timer);app.className='wrap staff'
  if(!session){
-  $('status').textContent='Melde dich einmal mit deinem Teamkonto an, um eine PIN einzurichten.'
-  try{if(navigator.locks&&(await device())&&!session&&!modal.open)pinForm(false)}catch{}
+  pinForm()
+  try{
+   if(!navigator.locks||!crypto.subtle)throw Error()
+   if(!await device()&&$('pinError'))$('pinError').textContent='Dieses Gerät einmal im Adminbereich freigeben.'
+  }catch{if($('pinError'))$('pinError').textContent='Bitte nutze einen aktuellen Browser mit aktiviertem Gerätespeicher.'}
   return
  }
- $('enter').textContent='Konto wechseln';$('status').textContent='Zugang wird geprüft …';
- try{let roles=await api('rest/v1/admin_users?select=user_id&user_id=eq.'+encodeURIComponent(session.uid)+'&limit=1');if(!roles.some(row=>row.user_id===session.uid)){$('status').textContent='Nur für das Kiosk-Team. Bitte verwende dein Admin-Konto.';return}}catch{$('status').textContent='Zugriff konnte nicht geprüft werden. Bitte erneut anmelden.';return}
+ try{
+  const roles=await api('rest/v1/admin_users?select=user_id&user_id=eq.'+encodeURIComponent(session.uid)+'&limit=1')
+  if(!roles.some(row=>row.user_id===session.uid)){save(null);return pinForm('Keine Teamfreigabe. Bitte Gerät erneut freigeben.')}
+ }catch{save(null);return pinForm('Verbindung fehlgeschlagen. Bitte erneut versuchen.')}
  teamChecked=true
- if(!vaultKey&&navigator.locks&&crypto.subtle&&session.refresh_token)return pinForm(true)
  startDesk19()
 }
 function startDesk19(){
