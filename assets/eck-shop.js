@@ -8,7 +8,12 @@ async function api(path,data,method=data?'POST':'GET',priv=true){
  refreshing??=api('auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token},'POST',false).then(save).catch(e=>{save(null);throw Error('Bitte erneut anmelden.')}).finally(()=>refreshing=null);await refreshing}
  let r=await fetch(base+path,{method,headers:{apikey:key,...(priv&&session?{Authorization:'Bearer '+session.access_token}:{}),'Content-Type':'application/json',...(method==='PATCH'?{Prefer:'return=representation'}:{})},body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(16000)});
  let t=await r.text(),x=t?JSON.parse(t):null;
- if(!r.ok)throw Error(({quote:'Bitte prüfe die Lieferadresse und berechne die Gebühr erneut.',slow:'Bitte warte 30 Sekunden.',catalog:'Ein Artikel ist nicht mehr verfügbar oder der Preis hat sich geändert. Bitte öffne den Warenkorb erneut.',invalid:'Prüfe Name, Telefonnummer, Adresse und Warenkorb (max. 100 Positionen).',confirm:'Bitte bestätige zuerst deine E-Mail.'})[x?.message]|| (r.status===429?'Zu viele Versuche. Bitte später erneut versuchen.':path.startsWith('auth')?'Prüfe E-Mail, Passwort und E-Mail-Bestätigung.':'Verbindung fehlgeschlagen. Bitte neu anmelden und erneut versuchen.'));return x}
+ if(!r.ok&&path.startsWith('auth/')){
+ const code=x?.error_code||x?.code;
+ const messages={invalid_credentials:'E-Mail-Adresse oder Passwort ist falsch. Nutze bei Bedarf „Passwort vergessen?“.',email_not_confirmed:'Bitte bestätige zuerst deine E-Mail-Adresse.',weak_password:'Bitte wähle ein stärkeres Passwort mit mindestens 10 Zeichen.',user_already_exists:'Anmeldung oder Passwort zurücksetzen versuchen.',email_address_invalid:'Bitte prüfe deine E-Mail-Adresse.',email_address_not_authorized:'Der E-Mail-Versand ist für diese Adresse derzeit nicht verfügbar.',signup_disabled:'Die Registrierung ist momentan nicht verfügbar.'};
+ throw Object.assign(Error(r.status===429?'Zu viele Versuche. Bitte warte etwas und versuche es erneut.':messages[code]||(path.includes('signup')?'Registrierung fehlgeschlagen. Prüfe deine Angaben oder nutze die Anmeldung.':'Anmeldung fehlgeschlagen. Bitte versuche es erneut.')),{code})
+ }
+ if(!r.ok)throw Error(({quote:'Bitte prüfe die Lieferadresse und berechne die Gebühr erneut.',slow:'Bitte warte 30 Sekunden.',catalog:'Ein Artikel ist nicht mehr verfügbar oder der Preis hat sich geändert. Bitte öffne den Warenkorb erneut.',invalid:'Prüfe Name, Telefonnummer, Adresse und Warenkorb (max. 100 Positionen).',confirm:'Bitte bestätige zuerst deine E-Mail.'})[x?.message]|| (r.status===429?'Zu viele Versuche. Bitte später erneut versuchen.':'Verbindung fehlgeschlagen. Bitte neu anmelden und erneut versuchen.'));return x}
 function show(title,html){modal.classList.toggle('authDialog',html.includes('id="auth"'));modal.classList.toggle('memberDialog',title==='Mein Konto'&&!html.includes('id="auth"'));modal.classList.toggle('receiptDialog',title==='Beleg');$('heading').textContent=title;$('body').innerHTML=html;$('error').textContent='';if(!modal.open)modal.showModal();modal.scrollTop=0}
 $('close').onclick=()=>modal.close();
 function handle(fn){return async e=>{e.preventDefault();let b=e.submitter||e.currentTarget;b.disabled=true;try{await fn(e)}catch(err){$('error').textContent=err.message;$('error').scrollIntoView()}finally{b.disabled=false}}}
@@ -22,21 +27,48 @@ function login(join=false,after=null,email=''){
  <form id="auth"><label>E-Mail<input type="email" name="email" required autocomplete="username"></label>
  <label>Passwort<input type="password" name="password" required autocomplete="${join?'new':'current'}-password" ${join?'minlength="10" placeholder="Mindestens 10 Zeichen"':''}></label>
  <button class="gold">${join?'Registrieren':'Anmelden'}</button></form>
+ ${join?'':'<button type="button" class="authHelp" id="forgot">Passwort vergessen?</button>'}
  <small>Für Konto und Bestellungen verarbeiten wir deine Daten mit Supabase. <a href="/#datenschutz" target="_blank">Datenschutzhinweise</a></small></div>`);
  const form=$('auth');
  form.elements.email.value=email;
+ if(!join)$('forgot').onclick=()=>requestLink(form.elements.email.value,after,false);
  if(!staff)(join?$('signIn'):$('signUp')).onclick=()=>login(!join,after,form.elements.email.value);
  form.onsubmit=handle(async e=>{
   const data=Object.fromEntries(new FormData(form));
   let s;
   try{s=await api('auth/v1/'+(join?'signup?redirect_to=https%3A%2F%2Fhappyeck.de%2Fsortiment.html':'token?grant_type=password'),data,'POST',false)}
-  catch(err){if(modal.open&&form===$('auth')){$('authNotice').textContent=err.message;$('authNotice').scrollIntoView({block:'nearest'})}return}
+  catch(err){if(modal.open&&form===$('auth')){$('authNotice').textContent=err.message;
+ if(err.code==='email_not_confirmed')offerResend(data.email,after);$('authNotice').scrollIntoView({block:'nearest'})}return}
   if(!modal.open||form!==$('auth'))return;
-  if(!s.access_token){login(false,after,data.email);$('authNotice').textContent='Bestätige deine E-Mail und melde dich danach hier an.';return}
+  if(!s.access_token){login(false,after,data.email);$('authNotice').textContent='Bei einer neuen Registrierung erhältst du eine Bestätigungsmail. Hast du schon ein Konto? Melde dich an oder setze dein Passwort zurück.';offerResend(data.email,after);return}
   save(s);verifiedSession=session;modal.close();if(staff)board();else if(after)after();else account()
  })
 }
+function offerResend(email,after){
+ const b=document.createElement('button');b.type='button';b.className='authHelp';b.textContent='Bestätigung erneut anfordern';b.onclick=()=>requestLink(email,after,true);$('authNotice').append(b)
+}
+function requestLink(email='',after=null,resend=false){
+ show(resend?'E-Mail bestätigen':'Passwort vergessen?',`
+ <div class="welcome"><img src="/assets/logo.jpg" alt="" width="50"><b>Happy Eck Kiosk</b></div>
+ <div class="authFields"><p>${resend?'Fordere eine neue Bestätigung für deine Registrierung an.':'Gib deine E-Mail-Adresse ein, um einen Link für ein neues Passwort anzufordern.'}</p>
+ <form id="auth"><label>E-Mail<input type="email" name="email" required autocomplete="email"></label>
+ <button class="gold">${resend?'Bestätigung anfordern':'Link anfordern'}</button></form>
+ <div role="status" id="authNotice"></div><button id="backLogin" type="button" class="authHelp">Zur Anmeldung</button></div>`);
+ const form=$('auth'),note=$('authNotice');
+ form.elements.email.value=email;
+ $('backLogin').onclick=()=>login(false,after,form.elements.email.value);
+ form.onsubmit=handle(async()=>{
+  const address=form.elements.email.value.trim();
+  note.textContent='Anfrage läuft …';
+  try{
+   await api('auth/v1/'+(resend?'resend':'recover')+'?redirect_to='+encodeURIComponent(location.origin+'/sortiment.html'),resend?{email:address,type:'signup'}:{email:address},'POST',false);
+   note.textContent=resend?'Wenn die Bestätigung noch aussteht, erhältst du eine E-Mail. Prüfe auch den Spamordner.':'Wenn ein Konto zu dieser Adresse besteht, erhältst du einen Link. Prüfe auch den Spamordner.';
+   form.hidden=true
+  }catch(e){note.textContent=e.message.includes('Zu viele')?e.message:'Die E-Mail konnte nicht angefordert werden. Bitte versuche es später erneut.'}
+ })
+}
 let verifiedSession=null;
+if(location.hash==='#passwort'){history.replaceState(null,'',location.pathname);requestLink()}
 let member=null,personalOrders=[],accountTab='orders';
 const cancelPhone='<a class="callShop" href="tel:+4917661020308">Stornierung nur telefonisch · 0176 61020308</a>';
 const profileFields=[['client_name','Vor- und Nachname','name',80],['telephone','Telefon','tel',30],['street','Straße','address-line1',70],['house','Hausnummer','address-line2',12],['zip','PLZ','postal-code',5],['town','Ort','address-level2',40],['bell','Klingel oder Etage','off',70]];
