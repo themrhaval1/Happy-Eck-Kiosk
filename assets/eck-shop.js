@@ -185,7 +185,8 @@ function symbol(p){
 document.addEventListener('click',e=>{
  const id=e.target.closest?.('[data-zoom]')?.dataset.zoom;if(!id)return;
  const p=products.find(x=>x.id===Number(id));if(!p||!photo(p))return;
- show(p.title,'<img class="bigShot" alt="'+esc(p.title)+'" src="'+photo(p)+'"><p class="muted">'+esc(p.unit)+'</p><strong>'+(p.ask?'Preis auf Anfrage':eur(p.cents))+'</strong>');
+ show(p.title,'<img class="bigShot" alt="'+esc(p.title)+'" src="'+photo(p)+'"><p class="muted">'+esc(p.unit)+'</p><strong>'+(p.ask?'Preis auf Anfrage':eur(p.cents))+'</strong>'+(p.restricted?'<p>Ab 18 · Nur Abholung mit Ausweis</p>':'')+(p.ask?'':'<button id="productAdd" class="gold">In den Warenkorb</button>'));
+ if($('productAdd'))$('productAdd').onclick=()=>{modal.close();addProduct(id)};
 });
 function restoreFocus(el){if(el)el.focus({preventScroll:true})}
 function resetShop(){history.replaceState(null,'',location.pathname);$('search').value='';$('sort').value='default';filter('Alle');$('search').focus()}
@@ -202,6 +203,8 @@ function render(){let q=$('search').value.trim().split(/\s+/).map(norm),a=produc
  $('more').hidden=a.length<=limit;const count=chosen().reduce((n,p)=>n+cart[p.id],0);
  $('bagCount').textContent=count;
  $('cartBtn').setAttribute('aria-label','Warenkorb, '+count+' Artikel, '+eur(sum()));
+ const dock=$('cartDock');
+ if(dock){dock.hidden=!count;dock.textContent='Warenkorb ('+count+') · '+eur(sum())}
  $('cartBtn').title=count+' Artikel · '+eur(sum())
 }
 function filter(g){
@@ -218,7 +221,7 @@ function filter(g){
 }
 async function shop(){
  const openCartOnLoad=location.hash==='#warenkorb';
- app.innerHTML='<section class="hero"><h1>Sortiment</h1><p>Abholung oder Lieferung · Preis und Uhrzeit bestätigen wir telefonisch.</p></section><div class="filters"><div class="row"><input type="search" id="search" aria-label="Produkte suchen" placeholder="Produkt oder Marke suchen"><select aria-label="Kategorie" id="category"></select><select id="sort" aria-label="Sortierung"><option value="default">Empfohlen</option><option value="abc">Name A–Z</option><option value="low">Preis aufsteigend</option><option value="high">Preis absteigend</option></select></div><div class="chips" id="chips"></div></div><div class="row"><b class="push" id="count" aria-live="polite">Sortiment wird geladen …</b><small>Preise inkl. MwSt. und ggf. Pfand</small></div><div class="grid" id="list"></div><button hidden id="more">Weitere Artikel anzeigen</button>';
+ app.innerHTML='<section class="hero"><div><h1>Sortiment</h1><p>Preis und Uhrzeit bestätigen wir telefonisch.</p></div><a href="/liefergebiet.html">Lieferkosten prüfen →</a></section><div class="filters"><div class="row"><input type="search" id="search" aria-label="Produkte suchen" placeholder="Produkt oder Marke suchen"><select aria-label="Kategorie" id="category"></select><select id="sort" aria-label="Sortierung"><option value="default">Empfohlen</option><option value="abc">Name A–Z</option><option value="low">Preis aufsteigend</option><option value="high">Preis absteigend</option></select></div><div class="chips" id="chips"></div></div><div class="row"><b class="push" id="count" aria-live="polite">Sortiment wird geladen …</b><small>Preise inkl. MwSt. und ggf. Pfand</small></div><div class="grid" id="list"></div><button hidden id="more">Weitere Artikel anzeigen</button><button id="cartDock" hidden></button>'; $("cartDock").onclick=basket;
  try{products=await api('rest/v1/eck_catalog?select=*&order=id&limit=1000',null,'GET',false);let missing=Object.keys(cart).filter(k=>!products.some(p=>String(p.id)===k));if(missing.length){missing.forEach(k=>delete cart[k]);localStorage.eckBasket=JSON.stringify(cart);sessionStorage.removeItem('ticket');ticket=null;$('list').insertAdjacentHTML('beforebegin','<p class="notice">Nicht mehr verfügbare Produkte wurden aus deinem Warenkorb entfernt.</p>')}
  for(let p of products){if(!Object.values(groups).flat().includes(p.category))groups[/vape|flerbar|elfbar|vuse|pods?|e-zigarette/i.test(p.category)?'Vapes & Pods':/energy|red ?bull|monster/i.test(p.category)?'Energy':/bier|wein|spirit|alkohol|mixed drinks|whisk|vodka|wodka|rum|gin\b|sekt|likör|cocktail|longdrink|mixgetränke/i.test(p.category)?'Bier & Spirituosen':/chips|salzig|nüsse|snack/i.test(p.category)?'Snacks':/süß|schoko|bonbon/i.test(p.category)?'Süßes':/saft|säfte|wasser|softdrink|getränke|eistee/i.test(p.category)?'Getränke':'Weitere'].push(p.category);
  p.title=pretty(p.title);p.ask=p.title.includes('Preis auf Anfrage');p.search=norm(p.title+p.category+p.details+(p.id===82?' PET Flasche Coca Cola Light 500 ml':''));let m=p.details.match(/^([\d,]+)\s*(ml|l|g|kg)$/i),u='';
@@ -420,9 +423,9 @@ function setupDesk(){
  p.active=active;drawStock();$('stockMsg').textContent=pretty(p.title)+(active?' ist wieder verfügbar.':' ist jetzt ausverkauft.')
  }catch{$('stockMsg').textContent='Änderung nicht bestätigt. Bitte aktualisieren.'}finally{busy=false;b.disabled=false}
  };
- $('findOrder').oninput=paint; $('tabs').onclick=e=>{let tab=e.target.closest('button');let v=tab?.dataset.view;if(!v||busy)return;view=v;version++;historyMode=v==='archive';previous='';
+ $('sortOrders').onchange=paint;$('findOrder').oninput=paint; $('tabs').onclick=e=>{let tab=e.target.closest('button');let v=tab?.dataset.view;if(!v||busy)return;view=v;version++;historyMode=v==='archive';previous='';
  for(let b of $('tabs').children)b.setAttribute('aria-pressed',String(b===tab));
- $('findOrder').hidden=v==='stock';$('findOrder').value='';$('overview').hidden=v!=='open';current=[];$('orders').hidden=v==='stock';$('orders').innerHTML='';$('stockArea').hidden=v!=='stock';if(v==='stock')loadStock();poll()};
+ $('deskSort').hidden=v!=='open';$('findOrder').hidden=v==='stock';$('findOrder').value='';$('overview').hidden=v!=='open';current=[];$('orders').hidden=v==='stock';$('orders').innerHTML='';$('stockArea').hidden=v!=='stock';if(v==='stock')loadStock();poll()};
  $('reload').onclick=()=>{if(view==='stock')loadStock();poll()};
  $('orders').onclick=e=>{let b=e.target.closest('button');if(!b)return;let o=current.find(x=>x.id===(b.dataset.next||b.dataset.edit));if(o)editOrder(o,!!b.dataset.next)}
 }
@@ -481,14 +484,16 @@ function updateSummary(rows,fresh){
 }
 function paint(){
  const query=$('findOrder').value.trim().toLowerCase().replace(/^#/,''); if(view==='open')$('incoming').hidden=!unanswered.size||(!query&&['all','new'].includes(filterBy)); const rows=current.filter(o=>!query||[o.id.slice(0,8),o.contact,o.destination].some(s=>s?.toLowerCase().includes(query))).filter(o=>historyMode||filterBy==='all'||(filterBy==='new'?o.state==='Neu':filterBy==='pickup'?pickup(o):!pickup(o)));
- $('orders').innerHTML=rows.map(o=>card(o,true)).join('')||`<div class="blank"><svg width="54" height="54" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M5 26l7-15h24l7 15v12H5zM5 26h12l3 5h8l3-5h12M18 18h12"/></svg><h2>${query?'Keine Treffer':historyMode?'Archiv ist leer':filterBy==='all'?'Keine offenen Bestellungen':'Keine passenden Bestellungen'}</h2><p>${query?'Prüfe den Suchbegriff oder ändere den Filter.':historyMode?'Abgeschlossene und abgelehnte Anfragen erscheinen hier.':'Neue Bestellungen erscheinen automatisch.'}</p></div>`
+ if(!historyMode&&$('sortOrders').value==='eta')rows.sort((a,b)=>(a.eta?Date.parse(a.eta):Infinity)-(b.eta?Date.parse(b.eta):Infinity));
+ if(!historyMode&&$('sortOrders').value==='old')rows.sort((a,b)=>Date.parse(a.placed)-Date.parse(b.placed));
+ $('orders').innerHTML=rows.map(o=>card(o,true).replace('<article ', '<article data-due="'+(historyMode||!o.eta||o.state==='Abholbereit'?0:Date.parse(o.eta))+'" ')).join('')||`<div class="blank"><svg width="54" height="54" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M5 26l7-15h24l7 15v12H5zM5 26h12l3 5h8l3-5h12M18 18h12"/></svg><h2>${query?'Keine Treffer':historyMode?'Archiv ist leer':filterBy==='all'?'Keine offenen Bestellungen':'Keine passenden Bestellungen'}</h2><p>${query?'Prüfe den Suchbegriff oder ändere den Filter.':historyMode?'Abgeschlossene und abgelehnte Anfragen erscheinen hier.':'Neue Bestellungen erscheinen automatisch.'}</p></div>`
 }
 function layout(){
  app.innerHTML=`<div class="deskHead"><h1>Bestellzentrale</h1><span id="status" role="status">Verbinde …</span><button aria-label="Aktualisieren" id="reload"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 5v6h-6M20 11a8 8 0 1 0-2 7"/></svg></button></div>
  <div id="tabs"><button data-view="open" aria-pressed="true">Bestellungen <span id="openCount"></span></button><button data-view="stock">Produkte</button><button data-view="archive">Archiv</button></div>
  <button hidden id="incoming" class="gold"></button>
  <div id="overview">${[['all','Offen'],['new','Neu'],['delivery','Lieferung'],['pickup','Abholung']].map(([key,title])=>`<button data-filter="${key}" aria-pressed="${key==='all'}"><span>${title}</span><b id="num-${key}">–</b></button>`).join('')}</div>
- <input type="search" id="findOrder" autocomplete="off" placeholder="Bestellnummer, Name oder Adresse" aria-label="Bestellungen durchsuchen"><section hidden id="stockArea" class="panel"></section><div class="grid" id="orders"></div>`;
+ <div id="deskSort"><label>Reihenfolge <select id="sortOrders"><option value="standard">Neue zuerst</option><option value="eta">Nächster Termin</option><option value="old">Älteste zuerst</option></select></label></div><input type="search" id="findOrder" autocomplete="off" placeholder="Bestellnummer, Name oder Adresse" aria-label="Bestellungen durchsuchen"><section hidden id="stockArea" class="panel"></section><div class="grid" id="orders"></div>`;
  $('overview').onclick=e=>{let b=e.target.closest('button');if(!b)return;filterBy=b.dataset.filter;$('incoming').hidden=!unanswered.size||['all','new'].includes(filterBy);for(let el of $('overview').children)el.setAttribute('aria-pressed',String(el===b));paint()};
  $('incoming').onclick=()=>{$('tabs').firstElementChild.click();$('overview').children[1].click()};
  ready=true
@@ -515,7 +520,7 @@ async function board(){
  $('enter').textContent='Konto wechseln';$('status').textContent='Zugang wird geprüft …';
  try{let roles=await api('rest/v1/admin_users?select=user_id&limit=1');if(!roles.length){$('status').textContent='Nur für das Kiosk-Team. Bitte verwende dein Admin-Konto.';return}}catch{$('status').textContent='Zugriff konnte nicht geprüft werden. Bitte erneut anmelden.';return}
  layout();
- setupDesk();poll();timer=setInterval(poll,7000)}
+ setupDesk();const tab=location.hash==='#produkte'?'stock':location.hash==='#archiv'?'archive':'open';if(tab==='open')poll();else document.querySelector('[data-view="'+tab+'"]').click();timer=setInterval(poll,7000)}
 let fetching=false;
 if(staff){initStaff();board()}else {
  shop();

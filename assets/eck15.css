@@ -1,0 +1,116 @@
+:root{--ink:#151e30;--paper:#fbfaf6;--line:#e4e3dc;--sun:#ffca30;--blue:#2348c8}
+body.front,body.market{background:var(--paper)}
+body:not(.office)>.wrap,body:not(.office)>header>.wrap{width:min(1200px,92%)}
+.top .word,.desk .brand{letter-spacing:-.05em}
+.front nav.top,.market nav.top{gap:clamp(12px,1.7vw,24px)}
+.front .top .bag,.market .top #cartBtn.bag{border-radius:14px}
+.top .menu summary{background:#f5f4ef}
+.front.entrance .shelf{background:#ffcf3b;color:var(--ink);border-radius:28px;grid-template-columns:49% 51%;margin:24px auto 0}
+.entrance .shelf .intro{padding:clamp(26px,4vw,55px)}
+.front.entrance .shelf h1,.front.entrance .shelf h1 em{color:inherit;line-height:.98;font-size:clamp(3.2rem,6.1vw,5.4rem);font-weight:900;letter-spacing:-.072em}
+.front.entrance .shelf h1 em{position:relative;display:inline-block}
+.front.entrance .shelf h1 em:after{content:"";position:absolute;bottom:-13px;left:2%;width:96%;height:13px;border-top:5px solid white;border-radius:50%;transform:rotate(-2deg)}
+.front.entrance .intro p{margin:26px 0 0;color:#292b31;max-width:38ch;line-height:1.45;font-size:1.06rem}
+.entrance #kiosk-live{margin-left:0;background:#fff9e6;font-size:.83rem;color:var(--ink);padding:7px 13px;border-radius:30px}
+.entrance #kiosk-live:before{background:#d86318}
+.entrance #kiosk-live[data-status=open]:before{background:#158258}
+.entrance .shelf .pair .primary{background:var(--ink);color:white}
+.entrance .shelf .pair a:not(.primary){background:#ffffff70;color:var(--ink);border-color:#ffffff75}
+.entrance .shelf .pair a:hover{background:#2348c8;color:white}
+.entrance .storePhoto{margin:14px 14px 14px 0;border-radius:20px;overflow:hidden}
+.entrance .storePhoto img{object-position:center}
+.entrance .storePhoto a{background:white;color:var(--ink)}
+.perks{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0 40px;border-block:1px solid var(--line);padding:20px 0}
+.perks a{padding:0 10%;display:flex;align-items:center;text-decoration:none;gap:14px;font-weight:750}
+.perks a+a{border-left:1px solid var(--line)}
+.perks svg{color:var(--blue);flex:none;width:29px;height:29px}
+.perks small,#feeForm small{font-size:.9rem;display:block;font-weight:450}
+.front .departments{gap:16px}
+.front .departments a span{border-radius:22px}
+.front .departments a{font-size:1.04rem}
+.front .services a,.front .parcelLinks a,.market #list article,.credit .grid .card,.front .hours-card,.front .service .dpd-card{box-shadow:0 3px 1px #17223806;transition:box-shadow .16s}
+.front .services a:hover,.front .parcelLinks a:hover,.market #list article:hover,.credit .grid .card:hover{box-shadow:0 9px 24px #17223812}
+.front #feeForm{display:grid;grid-template-columns:1.45fr .52fr 1fr .44fr auto;align-items:end;gap:12px;background:#172238;color:white;border-radius:22px;padding:26px;margin:36px 0}
+#feeForm>div{align-self:center}
+#feeForm strong{font-size:1.42rem;letter-spacing:-.04em}
+#feeForm small{color:#dbe4ff}
+#feeForm label{font-size:.85rem;font-weight:650;min-width:0}
+#feeForm input,#feeForm button{display:block;width:100%;height:48px;min-width:0;border:none;border-radius:12px;background:white;color:#182035;padding:0 12px;font-size:1rem;margin-top:6px}
+#feeForm button{background:#ffcf3b;font-weight:750;padding-inline:24px}
+#feeForm output,.geoNote{grid-column:1/-1}
+#feeForm output{border-top:1px solid #ffffff38;padding-top:14px;font-weight:650}
+#feeForm output:empty{display:none}
+#feeForm .geoNote{font-size:.76rem}
+.crumb{margin:0 0 20px;font-size:.85rem;color:#596377;font-weight:550}
+.crumb a{text-decoration:none}.crumb span{padding:0 8px}
+body.front .service h1{font-weight:850;font-size:clamp(2rem,4vw,3.55rem)}
+.carrier,.ops15{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.carrier a,.ops15 a{padding:12px 20px;border-radius:14px;text-decoration:none;font-weight:700;background:white;border:1px solid var(--line)}
+.carrier a[aria-current],.ops15 a:first-child{background:var(--sun);color:#152039;border-color:transparent}
+.parcelHero.gls{background:linear-gradient(120deg,#102456,#203c9e)}
+.parcelHero.dpd{background:linear-gradient(120deg,#64102e,#ab1642)}
+.front .parcelHero{padding:clamp(20px,4vw,48px)}
+#calendar15{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+#calendar15 div{display:grid;text-align:center;padding:18px 0;gap:5px;background:white;border:1px solid var(--line);border-radius:16px;font-variant-numeric:tabular-nums}
+#calendar15 div[aria-current]{background:#ffcf3b;border-color:#ffc329}
+#calendar15 b{margin-bottom:6px}
+.credit .lead,.front .service.mapping header,.market .hero{border-radius:22px;background:#172238;color:white;padding:clamp(22px,3vw,40px)}
+.credit .lead>span,.mapping .eyebrow{color:#ffcf3b}
+.front .credit .lead p{margin:0;color:white}
+.giftInfo{display:flex;flex-wrap:wrap;gap:12px 20px;font-weight:600;padding:18px 0;border-bottom:1px solid var(--line)}
+.giftInfo b{color:#2451ba}
+.front .formPage .hc-form-card,.front .formPage .jb-form-card{border-top:6px solid var(--sun);margin-top:24px}
+.front .service.ways .choices a,.mapping .choices a{min-height:84px;border-radius:18px}
+.front .service.ways .choices a:first-child{background:#ffcf3b}
+.front .topic .dpd-back{color:#2348c8;font-weight:650;text-decoration:none}
+.market .hero{display:flex;align-items:center;justify-content:space-between;gap:14px;background:#ffcf3b;color:#152039;padding:24px 32px}
+.market .hero h1{margin:0;color:inherit}
+.market .hero a{font-weight:700;text-decoration:none;border-radius:14px;background:#ffffffa8;padding:12px 16px}
+.market #list article{border-color:var(--line)}
+.market #list article.picked{border-color:#f8bc1d;box-shadow:inset 0 0 0 1px #f8bc1d}
+.market #list .qty button{border-radius:13px}
+#cartDock{display:none}
+#productAdd{margin-top:20px}
+.market #modal.authDialog .authTabs [aria-pressed=true]{background:#ffcf3b;color:var(--ink)}
+#modal.authDialog #auth button{background:#172238;color:white;border:0}
+#modal .identity{background:#132648}
+#modal .insideOrder .costs,.market .summary{background:#fff6d8}
+.office .admin-period,.office .login-card,.desk .gate{border-top:5px solid #ffca30}
+.office .ops15 a{flex:auto;text-align:center}
+.desk #deskSort{display:flex;justify-content:flex-end;margin-bottom:12px}
+#sortOrders{width:auto;margin:0 0 0 10px;padding:9px 12px}
+.desk #orders article[data-state="Neu"]{border:2px solid #fabe24}
+.due15{padding:7px 10px;border-radius:9px;color:#213e80;background:#eff4ff;font-size:.93rem;font-weight:700;margin:12px 0}
+[data-alert="soon"] .due15{background:#fff0bd;color:#744000}
+[data-alert="late"] .due15{background:#ffebea;color:#a62624}
+@media(max-width:1110px){.top .wide{display:none}.front #feeForm{grid-template-columns:1fr 2fr 1fr auto}#feeForm>div{grid-column:1/-1}.perks a{padding:0 6%}}
+@media(max-width:780px){
+.front.entrance .shelf{margin-top:14px;border-radius:22px;display:flex}
+.entrance .shelf .intro{padding:22px 20px 18px}
+.front.entrance .shelf h1,.front.entrance .shelf h1 em{font-size:clamp(1.7rem,8vw,3rem)}
+.front.entrance .shelf h1{margin:14px 0 0}
+.front.entrance .shelf h1 em:after{border-width:3px;bottom:-15px}
+.front.entrance .intro p{font-size:.98rem;margin-top:16px;max-width:100%}
+.entrance .storePhoto{width:calc(100% - 20px);margin:0 10px 10px;height:clamp(154px,43vw,245px);border-radius:14px}
+.entrance .storePhoto a{font-size:.78rem;padding:6px 10px;bottom:9px;left:9px}
+.entrance .shelf .pair a{padding:12px 7px;font-size:.9rem}
+.perks{margin:12px 0 24px;padding:14px 0;gap:0}
+.perks a{display:flex;flex-direction:column;justify-content:start;padding:0 4px;gap:6px;text-align:center;font-size:.81rem}
+.perks small{font-size:.75rem;line-height:1.4;margin-top:3px}
+.perks svg{width:23px;height:23px}
+.front .departments{gap:10px}
+.front #feeForm{grid-template-columns:1fr 1fr;padding:18px;gap:12px}
+#feeForm label:nth-of-type(2){grid-column:1/-1;grid-row:3}
+#feeForm button{grid-column:1/-1}
+#calendar15{gap:3px}
+#calendar15 div{font-size:clamp(.65rem,2.95vw,.9rem);border-radius:9px;padding:12px 0}
+.carrier a{font-size:.9rem;padding:11px 14px}
+.giftInfo{font-size:.87rem;gap:4px 10px}
+.market .hero{display:block;padding:18px 20px}
+.market .hero p{margin:5px 0}
+.market .hero a{display:inline-block;background:transparent;padding:4px 0;font-size:.9rem}
+.market #cartDock:not([hidden]){display:block;position:fixed;bottom:max(15px,env(safe-area-inset-bottom));width:92%;left:4%;z-index:5;height:52px;background:#152039;color:white;font-weight:700;border-radius:17px;box-shadow:0 4px 24px #14213630}
+.market footer.end{padding-bottom:90px}
+.front nav.top,.market nav.top{gap:7px}
+}
+@media(max-width:380px){.perks a{font-size:.72rem}.front.entrance .shelf h1,.front.entrance .shelf h1 em{font-size:7.7vw}.front nav.top,.market nav.top{gap:3px}.perks small{font-size:.68rem}}
