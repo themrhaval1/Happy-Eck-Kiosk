@@ -18,14 +18,14 @@
   <script src="./happy-eck-easy.js?v=2" defer></script>
   
   
-<link rel="stylesheet" href="/assets/team.css?v=13"><link rel="stylesheet" href="/assets/eck15.css"><script defer src="/assets/eck15.js"></script></head>
+<link rel="stylesheet" href="/assets/team.css?v=13"><link rel="stylesheet" href="/assets/eck15.css"><script defer src="/assets/eck15.js"></script><link rel="stylesheet" href="/assets/happy17.css"><script defer src="/assets/happy17.js"></script></head>
 <body class="office">
   <a class="he-admin-skip" href="#main">Zum Inhalt springen</a>
   <div class="page-shell">
     <header class="topbar">
       <a class="brand" href="../index.html" aria-label="Happy Eck Startseite">
         <img src="../assets/logo.jpg" width="43" height="43" alt="">
-        <span>HAPPY ECK <small>DEIN ÜBERBLICK</small></span>
+        <span>HAPPY ECK <small>VERWALTUNG</small></span>
       </a>
       <span class="private-tag"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Privat</span>
     </header>
@@ -33,8 +33,8 @@
       <section id="login-view" class="login-view" aria-labelledby="login-title">
         <div class="login-intro">
           <span class="eyebrow"><span class="eyebrow-line"></span> VERWALTUNG</span>
-          <h1 id="login-title">Website-Statistik</h1>
-          <p>Besuche, Klicks und Seitenaufrufe im Überblick.</p>
+          <h1 id="login-title">Statistik</h1>
+          <p>Seitenaufrufe, Klicks und Tagesverlauf auf happyeck.de.</p>
           <div class="privacy-bullet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg><span>Geschützt – nur für freigeschaltete Admins.</span></div>
         </div>
         <section class="login-card" aria-label="Admin Anmeldung">
@@ -65,7 +65,7 @@
       </section>
       <section id="dashboard-view" class="dashboard-view" aria-labelledby="dashboard-title" hidden>
         <div class="dashboard-heading">
-          <div class="dashboard-heading-main"><span class="eyebrow dashboard-eyebrow">HAPPY ECK / VERWALTUNG</span><h1 id="dashboard-title">Besuche & Klicks</h1><p>Seitenaufrufe und Klicks im ausgewählten Zeitraum.</p><span id="admin-freshness" class="admin-freshness" role="status">Statistik wird nach der Anmeldung geladen</span></div>
+          <div class="dashboard-heading-main"><span class="eyebrow dashboard-eyebrow">WEBSITE</span><h1 id="dashboard-title">Besuche & Klicks</h1><p>Seitenaufrufe und Klicks im ausgewählten Zeitraum.</p><span id="admin-freshness" class="admin-freshness" role="status">Statistik wird nach der Anmeldung geladen</span></div>
           <button class="logout-btn" type="button" id="logout">Abmelden <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M12 3h5a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-5"/></svg></button>
         </div>
         
@@ -82,7 +82,7 @@
             <button id="refresh" class="refresh-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L3 9M3 3v6h6M4 13a8 8 0 0 0 14 5l3-3M21 21v-6h-6"/></svg> Neu laden</button>
           </div>
           <div class="admin-period-buttons" role="group" aria-label="Zeitraum auswählen">
-            <button type="button" data-happy-period="30d" aria-pressed="true">30 Tage</button>
+            <button type="button" data-happy-period="7d" aria-pressed="false">7 Tage</button><button type="button" data-happy-period="30d" aria-pressed="true">30 Tage</button>
             <button type="button" data-happy-period="today" aria-pressed="false">Heute</button>
             <button type="button" data-happy-period="60m" aria-pressed="false">1 Stunde</button>
             <button type="button" data-happy-period="15m" aria-pressed="false">15 Minuten</button>
