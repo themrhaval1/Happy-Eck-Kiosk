@@ -1,11 +1,11 @@
 'use strict';
 if(location.hash.includes('access_token='))history.replaceState(null,'',location.pathname);
 const key='sb_publishable_5NWg7hn7iNYqYx_Kvg9dQw_pNxquHJv',base='https://jhoueubxgwerbwxyfhml.supabase.co/',staff=location.pathname.includes('live-orders'),$=id=>document.getElementById(id),app=$('app'),modal=$('modal'),esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),eur=v=>(v/100).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
-let session=JSON.parse(sessionStorage.eckSession||'null'),products=[],cart=JSON.parse(localStorage.eckBasket||'{}'),limit=32,group='Alle',ticket=sessionStorage.ticket,refreshing;
-function save(s){if(session&&session.uid!==s?.user?.id)orderDraft=null;session=s?{access_token:s.access_token,refresh_token:s.refresh_token,expires_at:s.expires_at||Date.now()/1000+s.expires_in,uid:s.user.id}:null;sessionStorage.eckSession=JSON.stringify(session);$('account').textContent=session?'Mein Konto':'Anmelden'}
+let session=staff?null:JSON.parse(sessionStorage.eckSession||'null'),products=[],cart=JSON.parse(localStorage.eckBasket||'{}'),limit=32,group='Alle',ticket=sessionStorage.ticket,refreshing;
+function save(s){if(session&&session.uid!==s?.user?.id)orderDraft=null;session=s?{access_token:s.access_token,refresh_token:s.refresh_token,expires_at:s.expires_at||Date.now()/1000+s.expires_in,uid:s.user.id}:null;if(!staff)sessionStorage.eckSession=JSON.stringify(session);$('account').textContent=session?'Mein Konto':'Anmelden'}
 async function api(path,data,method=data?'POST':'GET',priv=true){
  if(priv&&session&&session.expires_at<Date.now()/1000+60){
- refreshing??=api('auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token},'POST',false).then(save).catch(e=>{save(null);throw Error('Bitte erneut anmelden.')}).finally(()=>refreshing=null);await refreshing}
+ refreshing??=api('auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token},'POST',false).then(staff?renewDesk:save).catch(e=>{save(null);throw Error('Bitte erneut anmelden.')}).finally(()=>refreshing=null);await refreshing}
  let r=await fetch(base+path,{method,headers:{apikey:key,...(priv&&session?{Authorization:'Bearer '+session.access_token}:{}),'Content-Type':'application/json',...(method==='PATCH'?{Prefer:'return=representation'}:{})},body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(16000)});
  let t=await r.text(),x=t?JSON.parse(t):null;
  if(!r.ok&&path.startsWith('auth/')){
@@ -567,6 +567,83 @@ function wake(){
  }catch{}
 }
 function audioInfo(){if($('soundInfo'))$('soundInfo').textContent=audio?.state==='running'?'Bestellton ist bereit.':'Für die Tonwiedergabe einmal auf die Seite tippen.'}
+let vaultKey=null,vaultId='',database,teamChecked=false
+const bytes=n=>crypto.getRandomValues(new Uint8Array(n))
+async function device(value){
+ if(!database)database=await new Promise((ok,no)=>{
+  const r=indexedDB.open('happy-team-device',1)
+  r.onupgradeneeded=()=>r.result.createObjectStore('vault')
+  r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)
+ })
+ return new Promise((ok,no)=>{
+  const t=database.transaction('vault',value===undefined?'readonly':'readwrite'),o=t.objectStore('vault')
+  const r=value===undefined?o.get('desk'):value===null?o.delete('desk'):o.put(value,'desk')
+  t.oncomplete=()=>ok(r.result);t.onabort=()=>no(t.error)
+ })
+}
+function exclusive(fn){return navigator.locks.request('happy-team-pin',fn)}
+async function derivePin(pin,v){
+ const sig=await crypto.subtle.sign('HMAC',v.deviceKey,new TextEncoder().encode(pin))
+ const k=await crypto.subtle.importKey('raw',sig,'PBKDF2',false,['deriveKey'])
+ return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:v.salt},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+}
+async function seal(v,k,token){
+ const iv=bytes(12),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(token))
+ await device({...v,iv,cipher,tries:0})
+}
+async function renewDesk(s){
+ if(vaultKey)await exclusive(async()=>{
+  const v=await device()
+  if(v?.id!==vaultId)throw Error()
+  await seal(v,vaultKey,s.refresh_token)
+ })
+ save(s)
+}
+function pinForm(setup){
+ app.innerHTML='<section class="gate pin19"><img src="/assets/logo.jpg" width="64" alt="Happy Eck"><h1>'+(setup?'PIN einrichten':'Bestellzentrale')+'</h1><p>'+(setup?'Wähle vier Ziffern für dieses Teamgerät.':'Gib deine vierstellige PIN ein.')+'</p><form id="pinForm"><label>PIN<input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label>'+(setup?'<label>PIN wiederholen<input id="pinAgain" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label>':'')+'<p id="pinError" role="alert"></p><button class="gold">'+(setup?'PIN speichern':'Entsperren')+'</button></form><button id="fallback19">'+(setup?'Ohne PIN fortfahren':'Mit Teamkonto anmelden')+'</button></section>'
+ const form=$('pinForm'),note=$('pinError'),go=form.querySelector('button'),back=$('fallback19')
+ back.onclick=()=>setup?startDesk19():login()
+ $('pin').focus()
+ form.onsubmit=async e=>{
+  e.preventDefault();if(go.disabled)return
+  const p=$('pin').value
+  if(!/^[0-9]{4}$/.test(p))return
+  if(setup&&p!==$('pinAgain').value){note.textContent='Die PINs stimmen nicht überein.';return}
+  go.disabled=back.disabled=true;note.textContent='';form.reset()
+  try{
+   if(setup){
+    const v={deviceKey:await crypto.subtle.generateKey({name:'HMAC',hash:'SHA-256'},false,['sign']),salt:bytes(16),id:crypto.randomUUID()}
+    const k=await derivePin(p,v)
+    await exclusive(()=>seal(v,k,session.refresh_token))
+    vaultId=v.id;vaultKey=k;startDesk19();return
+   }
+   const result=await exclusive(async()=>{
+    const v=await device()
+    if(!v||v.tries>=5)return 'reset'
+    await device({...v,tries:v.tries+1})
+    const k=await derivePin(p,v)
+    let token
+    try{token=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:v.iv},k,v.cipher))}
+    catch{
+     if(v.tries>=4){await device(null);return 'reset'}
+     note.textContent='Falsche PIN. Verbleibende Versuche: '+(4-v.tries);return
+    }
+    await device({...v,tries:0})
+    let s
+    try{s=await api('auth/v1/token?grant_type=refresh_token',{refresh_token:token},'POST',false)}
+    catch(err){if(['refresh_token_not_found','refresh_token_already_used','session_not_found','session_expired'].includes(err.code)){await device(null);return 'reset'}throw err}
+    await seal(v,k,s.refresh_token)
+    vaultId=v.id;vaultKey=k;save(s);return 'ok'
+   })
+   if(result==='ok')return board()
+   if(result==='reset'){await board();$('status').textContent='Bitte melde dich erneut mit dem Teamkonto an.'}
+  }catch{note.textContent=setup?'PIN konnte nicht gespeichert werden.':'Entsperren fehlgeschlagen. Prüfe die Verbindung oder nutze dein Teamkonto.'}
+  finally{go.disabled=back.disabled=false;if(form.isConnected)$('pin').focus()}
+ }
+}
+window.addEventListener('pageshow',e=>{if(staff&&e.persisted)location.reload()})
+window.addEventListener('pagehide',()=>{if(staff)document.body.hidden=true})
+
 function settings(){
  modal.classList.add('drawer');modal.addEventListener('close',()=>modal.classList.remove('drawer'),{once:true});
  show('Einstellungen',`<h3>Neue Bestellungen</h3><p class="muted">Der Ton wiederholt sich, solange Bestellungen auf Annahme warten.</p>
@@ -574,16 +651,17 @@ function settings(){
  <label>Erinnerung<select id="repeat">${[7,14,21].map(n=>`<option value="${n}" ${repeat===n?'selected':''}>Alle ${n} Sekunden</option>`).join('')}</select></label>
  <button id="sample">Ton anhören</button><p id="soundInfo" role="status"></p><hr>
  <h3>Darstellung</h3><label>Bestellkarten<select id="density"><option value="normal">Standard</option><option value="compact">Kompakt</option></select></label>
- <small>Änderungen werden auf diesem Gerät gespeichert.</small><hr><a href="/admin/">Zum Admin-Bereich</a><a href="/sortiment.html">Shop ansehen</a>${session?'<button id="logoutDesk">Abmelden</button>':''}`);
+ <small>Änderungen werden auf diesem Gerät gespeichert.</small><hr><a href="/admin/">Zum Admin-Bereich</a><a href="/sortiment.html">Shop ansehen</a>${teamChecked?(vaultKey?'<button id="lock19">Sperren</button>':'')+'<button id="logoutDesk">Abmelden und PIN entfernen</button>':''}`);
  $('vol').oninput=e=>{localStorage.eckVolume=level=+e.target.value;$('volLabel').textContent=level+' %'};
  $('repeat').onchange=e=>{localStorage.eckRepeat=repeat=+e.target.value};
  $('density').value=document.body.classList.contains('compact')?'compact':'normal';
  $('density').onchange=e=>{localStorage.eckDensity=e.target.value;document.body.classList.toggle('compact',e.target.value==='compact')};
  $('sample').onclick=()=>{wake();if(audio)audio.resume().then(()=>{chime();audioInfo()}).catch(audioInfo)};
  audioInfo();
+ if($('lock19'))$('lock19').onclick=()=>location.reload();
  if($('logoutDesk'))$('logoutDesk').onclick=logoutDesk
 }
-function logoutDesk(){unanswered.clear();clearInterval(timer);api('auth/v1/logout?scope=local',{}).catch(()=>{});save(null);location.reload()}
+async function logoutDesk(){if(vaultKey)await exclusive(async()=>{if((await device())?.id===vaultId)await device(null)});unanswered.clear();clearInterval(timer);api('auth/v1/logout?scope=local',{}).catch(()=>{});save(null);location.reload()}
 function initStaff(){
  document.body.classList.toggle('compact',localStorage.eckDensity==='compact');
  $('menuDesk').onclick=settings;
@@ -633,9 +711,18 @@ let timer,historyMode=false,busy=false,previous='',audio;
 async function board(){
  clearInterval(timer);app.className='wrap staff';app.innerHTML='<section class="gate"><img src="/assets/logo.jpg" alt="" width="68"><h1>Bestellzentrale</h1><p id="status">Bestellungen und Verfügbarkeit verwalten.</p><button class="gold" id="enter">Team-Anmeldung</button></section>';
  $('enter').onclick=session?logoutDesk:()=>login();
- if(!session)return;
+ if(!session){
+  $('status').textContent='Melde dich einmal mit deinem Teamkonto an, um eine PIN einzurichten.'
+  try{if(navigator.locks&&(await device())&&!session&&!modal.open)pinForm(false)}catch{}
+  return
+ }
  $('enter').textContent='Konto wechseln';$('status').textContent='Zugang wird geprüft …';
- try{let roles=await api('rest/v1/admin_users?select=user_id&limit=1');if(!roles.length){$('status').textContent='Nur für das Kiosk-Team. Bitte verwende dein Admin-Konto.';return}}catch{$('status').textContent='Zugriff konnte nicht geprüft werden. Bitte erneut anmelden.';return}
+ try{let roles=await api('rest/v1/admin_users?select=user_id&user_id=eq.'+encodeURIComponent(session.uid)+'&limit=1');if(!roles.some(row=>row.user_id===session.uid)){$('status').textContent='Nur für das Kiosk-Team. Bitte verwende dein Admin-Konto.';return}}catch{$('status').textContent='Zugriff konnte nicht geprüft werden. Bitte erneut anmelden.';return}
+ teamChecked=true
+ if(!vaultKey&&navigator.locks&&crypto.subtle&&session.refresh_token)return pinForm(true)
+ startDesk19()
+}
+function startDesk19(){
  layout();
  setupDesk();const tab=location.hash==='#produkte'?'stock':location.hash==='#archiv'?'archive':'open';if(tab==='open')poll();else document.querySelector('[data-view="'+tab+'"]').click();timer=setInterval(poll,7000)}
 let fetching=false;
