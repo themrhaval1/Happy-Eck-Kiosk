@@ -488,7 +488,7 @@ function card(o,team){
  ${o.items.some(x=>x.adult)?'<b class="notice">18+ · Ausweis bei Abholung erforderlich</b>':''}
  <div>${o.items.map(x=>`<div class="item"><span>${x.qty} × ${esc(pretty(x.name))}</span><b>${eur(x.qty*x.price)}</b></div>`).join('')}</div>
  ${totals(o)}
- ${team?`<div class="actions">${!done(o)&&next?`<button class="gold" data-next="${o.id}">${({Angenommen:'Annehmen & Zeit wählen','In Vorbereitung':'Vorbereitung starten',Abholbereit:'Abholbereit melden',Unterwegs:'Lieferung starten',Erledigt:pick?'Abholung abschließen':'Als geliefert markieren'})[next]}</button>`:''}<button data-edit="${o.id}">Status und Zeit ändern</button></div>`:''}</article>`
+ ${team?`<div class="actions">${!done(o)&&next?`<button class="gold" data-next="${o.id}">${({Angenommen:'Bestellung annehmen','In Vorbereitung':'Vorbereitung starten',Abholbereit:'Abholbereit melden',Unterwegs:'Lieferung starten',Erledigt:pick?'Abholung abschließen':'Als geliefert markieren'})[next]}</button>`:''}<button data-edit="${o.id}">Status und Zeit ändern</button></div>`:''}</article>`
 }
 let current=[],view='open',stock=[],stockLimit=40,customerTimer,version=0;
 function editOrder(o,advance){
@@ -508,7 +508,7 @@ function editOrder(o,advance){
  if(!$('times').hidden&&state!=='Neu'&&(!eta||Date.parse(eta)<=Date.now()))throw Error('Bitte eine zukünftige Uhrzeit wählen.');
  let r=await desk({action:'order',id:o.id,old:o.state,prior:o.eta,state,eta:$('times').hidden?null:eta});
  if(!r.length)throw Error('Die Bestellung wurde bereits geändert. Bitte schließen und neu öffnen.');
- modal.close();version++;previous='';poll()
+ modal.close();version++;previous='';close22();poll()
  })
 }
 
@@ -541,11 +541,12 @@ function setupDesk(){
  p.active=active;drawStock();$('stockMsg').textContent=pretty(p.title)+(active?' ist wieder verfügbar.':' ist jetzt ausverkauft.')
  }catch{$('stockMsg').textContent='Änderung nicht bestätigt. Bitte aktualisieren.'}finally{busy=false;b.disabled=false}
  };
- $('state17').onchange=paint;$('sortOrders').onchange=paint;$('findOrder').oninput=paint; $('tabs').onclick=e=>{let tab=e.target.closest('button');let v=tab?.dataset.view;if(!v||busy)return;filterBy='all';for(const el of $('overview').children)el.setAttribute('aria-pressed',String(el.dataset.filter==='all'));$('sortOrders').value='standard';view=v;version++;historyMode=v==='archive';previous='';
+ $('state17').onchange=paint;$('sortOrders').onchange=paint;$('findOrder').oninput=paint; $('tabs').onclick=e=>{let tab=e.target.closest('button');let v=tab?.dataset.view;if(!v||busy)return;filterBy='all';for(const el of $('overview').children)el.setAttribute('aria-pressed',String(el.dataset.filter==='all'));$('sortOrders').value='standard';selected22='';close22();view=v;version++;historyMode=v==='archive';previous='';
  for(let b of $('tabs').children)b.setAttribute('aria-pressed',String(b===tab));
  $('state17').value='';$('deskSort').hidden=v!=='open';$('findOrder').hidden=v==='stock';$('findOrder').value='';$('overview').hidden=v!=='open';current=[];$('orders').hidden=v==='stock';$('orders').innerHTML='';$('stockArea').hidden=v!=='stock';if(v==='stock')loadStock();poll()};
  $('reload').onclick=()=>{if(view==='stock')loadStock();poll()};
- $('orders').onclick=e=>{let b=e.target.closest('button');if(!b)return;let o=current.find(x=>x.id===(b.dataset.next||b.dataset.edit));if(o)editOrder(o,!!b.dataset.next)}
+ $('orders').onclick=e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.id22){selected22=b.dataset.id22;open22=true;paint();$('detail22').scrollTop=0;return}
+ let o=current.find(x=>x.id===(b.dataset.next||b.dataset.edit));if(o){if(b.dataset.next&&o.state==='Neu')accept22(o);else editOrder(o,!!b.dataset.next)}}
 }
 
 let unanswered=new Set(),lastTone=0,filterBy='all',ready=false;
@@ -605,7 +606,7 @@ function glyph21(name){
  return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d[name]+'"/></svg>'
 }
 function order21(o){
- const pick=pickup(o),steps=route(o),pos=steps.indexOf(o.state),next=steps[pos+1],id=esc(o.id),title=({Angenommen:'Annehmen & Zeit wählen','In Vorbereitung':'Vorbereitung starten',Abholbereit:'Abholbereit melden',Unterwegs:'Lieferung starten',Erledigt:pick?'Abholung abschließen':'Als geliefert markieren'})[next]
+ const pick=pickup(o),steps=route(o),pos=steps.indexOf(o.state),next=steps[pos+1],id=esc(o.id),title=({Angenommen:'Bestellung annehmen','In Vorbereitung':'Vorbereitung starten',Abholbereit:'Abholbereit melden',Unterwegs:'Lieferung starten',Erledigt:pick?'Abholung abschließen':'Als geliefert markieren'})[next]
  const place=o.destination.replace(/^Lieferung · /,'')
  const phone=String(o.phone||'').replace(/[^+0-9]/g,'')
  return `<article data-state="${esc(o.state)}">
@@ -672,8 +673,9 @@ function settings(){
  <label>Lautstärke <output id="volLabel">${level} %</output><input type="range" min="20" max="100" step="5" id="vol" value="${level}"></label>
  <label>Erinnerung<select id="repeat">${[7,14,21].map(n=>`<option value="${n}" ${repeat===n?'selected':''}>Alle ${n} Sekunden</option>`).join('')}</select></label>
  <button id="sample">Ton anhören</button><p id="soundInfo" role="status"></p><hr>
- <h3>Darstellung</h3><label>Bestellkarten<select id="density"><option value="normal">Standard</option><option value="compact">Kompakt</option></select></label>
+ ${teamChecked?'<h3>Standardzeiten</h3>'+['prep22','drive22'].map((key,i)=>'<label>'+(i?'Fahrzeit':'Vorbereitung')+'<select data-default22="'+key+'">'+Array.from({length:18},(_,j)=>(j+1)*5).map(m=>'<option value="'+m+'" '+(m===(Number(localStorage[key])||(i?15:10))?'selected':'')+'>'+m+' Min.</option>').join('')+'</select></label>').join('')+'<hr>':''}<h3>Darstellung</h3><label>Bestellkarten<select id="density"><option value="normal">Standard</option><option value="compact">Kompakt</option></select></label>
  <small>Änderungen werden auf diesem Gerät gespeichert.</small><hr><a href="/admin/">Zum Admin-Bereich</a><a href="/sortiment.html">Shop ansehen</a>${teamChecked?(vaultKey?'<button id="lock19">Sperren</button>':'')+'<button id="logoutDesk">Abmelden und PIN entfernen</button>':''}`);
+ for(const sel of document.querySelectorAll('[data-default22]'))sel.onchange=()=>localStorage[sel.dataset.default22]=sel.value
  $('vol').oninput=e=>{localStorage.eckVolume=level=+e.target.value;$('volLabel').textContent=level+' %'};
  $('repeat').onchange=e=>{localStorage.eckRepeat=repeat=+e.target.value};
  $('density').value=document.body.classList.contains('compact')?'compact':'normal';
@@ -697,14 +699,76 @@ function updateSummary(rows,fresh){
  if(!audio||audio.state==='closed')wake();else ring();$('status').classList.remove('offline');$('status').textContent='Live · '+new Date().toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin'});
  $('openCount').textContent=rows.length;
  for(let [key,value] of Object.entries({all:rows.length,new:fresh.length,delivery:rows.filter(o=>!pickup(o)).length,pickup:rows.filter(pickup).length}))$('num-'+key).textContent=value;
- $('incoming').hidden=!fresh.length||(view==='open'&&!$('findOrder').value.trim()&&!$('state17').value&&['all','new'].includes(filterBy));$('incoming').textContent=fresh.length===1?'1 neue Bestellung ansehen':fresh.length+' neue Bestellungen ansehen';
+ $('incoming').hidden=!fresh.length||(!open22&&view==='open'&&!$('findOrder').value.trim()&&!$('state17').value&&['all','new'].includes(filterBy));$('incoming').textContent=fresh.length===1?'1 neue Bestellung ansehen':fresh.length+' neue Bestellungen ansehen';
+}
+let selected22='',open22=false
+const phases22=[['Neu','bell',['Neu']],['In Vorbereitung','box',['Angenommen','In Vorbereitung']],['Abholbereit','bag',['Abholbereit']],['Unterwegs','truck',['Unterwegs']]]
+function counter22(o){
+ if(done(o))return '<b>'+esc(caption(o))+'</b>'
+ if(o.state==='Abholbereit')return glyph21('check')+'Bereit'
+ if(!o.eta)return glyph21('clock')+'Sofort'
+ return '<span class="ring22" data-start="'+Date.parse(o.placed)+'" data-end="'+Date.parse(o.eta)+'"></span><small>'+timeDE(o.eta)+'</small>'
+}
+function tick22(){
+ document.querySelectorAll('.ring22').forEach(n=>{
+ const diff=Number(n.dataset.end)-Date.now(),m=Math.ceil(Math.abs(diff)/60000)
+ n.classList.toggle('late',diff<0)
+ n.style.setProperty('--arc',Math.max(0,Math.min(360,diff*360/Math.max(1,n.dataset.end-n.dataset.start)))+'deg')
+ n.innerHTML='<b>'+(diff<0?'+':'')+m+'</b><small>'+(diff<0?'über':'Min.')+'</small>'
+ })
+}
+function tile22(o){
+ const mode=pickup(o),sum=o.total+(mode?0:o.delivery_fee||0)
+ return `<button class="tile22" data-id22="${esc(o.id)}" aria-pressed="${selected22===o.id}"><span class="summary22"><b>${esc(o.contact)}</b><span>${glyph21(mode?'bag':'truck')}${mode?'Abholung':'Lieferung'} · ${eur(sum)}</span><small>#${esc(o.id.slice(0,8))} · ${timeDE(o.placed,historyMode)} Uhr</small></span><span class="timer22">${counter22(o)}</span></button>`
+}
+function list22(rows){
+ const old=$('queue22')?.scrollTop||0,detail=$('detail22')?.scrollTop||0
+ if(!rows.some(o=>o.id===selected22)){selected22=rows[0].id;open22=false}
+ const o=rows.find(o=>o.id===selected22)
+ const groups=historyMode?[[ 'Archiv','clock',rows ]]:phases22.map(([name,icon,states])=>[name,icon,rows.filter(x=>states.includes(x.state))])
+ const n=o.items.reduce((a,x)=>a+Number(x.qty),0)
+ const body=order21(o).replace('<strong>',o.eta&&!done(o)&&o.state!=='Abholbereit'?counter22(o).split('</span>')[0]+'</span><strong>':'<strong>').replace('<div class="items">','<h3>Artikel ('+n+')</h3><div class="items">')
+ $('orders').innerHTML='<div id="queue22">'+groups.map(([name,icon,items])=>'<section><h2>'+glyph21(icon)+name+' <span>('+items.length+')</span></h2>'+items.map(tile22).join('')+'</section>').join('')+'</div><div id="detail22"><div class="bar22"><button id="back22">‹ Zurück</button><b>Bestelldetails</b><button id="print22">Drucken</button></div>'+body+'</div>'
+ $('orders').classList.toggle('expanded22',open22)
+ $('queue22').scrollTop=old
+ $('detail22').scrollTop=detail
+ $('print22').onclick=()=>window.print()
+ $('back22').onclick=close22
+ tick22()
+}
+function close22(){
+ open22=false;$('orders').classList.remove('expanded22')
+ $('queue22')?.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})
+}
+function duration22(id,label,initial){
+ return '<div class="adjust22"><b>'+label+'</b><button type="button" aria-label="'+label+' kürzer" data-step22="-5">−</button><output id="'+id+'">'+initial+'</output><button aria-label="'+label+' länger" type="button" data-step22="5">+</button></div>'
+}
+function accept22(o){
+ const pick=pickup(o)
+ show('Bestellung annehmen','<form id="update"><b>'+esc(o.contact)+' · #'+esc(o.id.slice(0,8))+'</b>'+duration22('prep22','Vorbereitung',Number(localStorage.prep22)||10)+(pick?'':duration22('drive22','Fahrzeit',Number(localStorage.drive22)||15))+'<p class="summary" id="eta22" aria-live="polite"></p><button class="gold">Bestellung annehmen</button></form>')
+ const total=()=>Number($('prep22').value)+Number($('drive22')?.value||0)
+ const estimate=()=>new Date(Date.now()+total()*60000).toISOString()
+ const sync=()=>{$('eta22').textContent=(pick?'Abholung':'Lieferung')+' in '+total()+' Min. · ca. '+timeDE(estimate(),true)+' Uhr'}
+ sync()
+ $('update').onclick=e=>{
+ const b=e.target.closest('[data-step22]');if(!b)return
+ const v=b.parentElement.querySelector('output');v.value=Math.min(90,Math.max(5,Number(v.value)+Number(b.dataset.step22)));sync()
+ }
+ $('update').onsubmit=handle(async()=>{
+ const r=await desk({action:'order',id:o.id,old:o.state,prior:o.eta,state:'Angenommen',eta:estimate()})
+ if(!r.length)throw Error('Bestellung wurde bereits geändert. Bitte erneut öffnen.')
+ modal.close();version++;previous='';close22();poll()
+ })
 }
 function paint(){
+ if(view==='stock')return
  $('options21').textContent=$('state17').value||$('sortOrders').value!=='standard'?'Filter •':'Filter'
- const query=$('findOrder').value.trim().toLowerCase().replace(/^#/,''); if(view==='open')$('incoming').hidden=!unanswered.size||(!query&&!$('state17').value&&['all','new'].includes(filterBy)); const rows=current.filter(o=>!$('state17').value||o.state===$('state17').value).filter(o=>!query||[o.id.slice(0,8),o.contact,o.destination].some(s=>s?.toLowerCase().includes(query))).filter(o=>historyMode||filterBy==='all'||(filterBy==='new'?o.state==='Neu':filterBy==='pickup'?pickup(o):!pickup(o)));
+ const query=$('findOrder').value.trim().toLowerCase().replace(/^#/,''); if(view==='open')$('incoming').hidden=!unanswered.size||(!open22&&!query&&!$('state17').value&&['all','new'].includes(filterBy)); const rows=current.filter(o=>!$('state17').value||o.state===$('state17').value).filter(o=>!query||[o.id.slice(0,8),o.contact,o.destination].some(s=>s?.toLowerCase().includes(query))).filter(o=>historyMode||filterBy==='all'||(filterBy==='new'?o.state==='Neu':filterBy==='pickup'?pickup(o):!pickup(o)));
  if(!historyMode&&$('sortOrders').value==='eta')rows.sort((a,b)=>(a.eta?Date.parse(a.eta):Infinity)-(b.eta?Date.parse(b.eta):Infinity));
  if(!historyMode&&$('sortOrders').value==='old')rows.sort((a,b)=>Date.parse(a.placed)-Date.parse(b.placed));
- $('orders').innerHTML=rows.map(o=>order21(o).replace('<article ', '<article data-due="'+(historyMode||!o.eta||o.state==='Abholbereit'?0:Date.parse(o.eta))+'" ')).join('')||`<div class="blank"><svg width="54" height="54" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M5 26l7-15h24l7 15v12H5zM5 26h12l3 5h8l3-5h12M18 18h12"/></svg><h2>${(query||$('state17').value)?'Keine Treffer':historyMode?'Archiv ist leer':filterBy==='all'?'Keine offenen Bestellungen':'Keine passenden Bestellungen'}</h2><p>${(query||$('state17').value)?'Prüfe den Suchbegriff oder ändere den Filter.':historyMode?'Abgeschlossene und abgelehnte Anfragen erscheinen hier.':'Neue Bestellungen erscheinen automatisch.'}</p></div>`
+ if(rows.length)return list22(rows)
+ close22()
+ $('orders').innerHTML=`<div class="blank"><svg width="54" height="54" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M5 26l7-15h24l7 15v12H5zM5 26h12l3 5h8l3-5h12M18 18h12"/></svg><h2>${(query||$('state17').value)?'Keine Treffer':historyMode?'Archiv ist leer':filterBy==='all'?'Keine offenen Bestellungen':'Keine passenden Bestellungen'}</h2><p>${(query||$('state17').value)?'Prüfe den Suchbegriff oder ändere den Filter.':historyMode?'Abgeschlossene und abgelehnte Anfragen erscheinen hier.':'Neue Bestellungen erscheinen automatisch.'}</p></div>`
 }
 function layout(){
  $('lock21').hidden=false;$('lock21').innerHTML=glyph21('lock')+'<span>Sperren</span>';$('lock21').onclick=()=>location.reload()
@@ -712,11 +776,11 @@ function layout(){
  app.innerHTML=`<div class="deskHead"><h1>Live Orders</h1><span id="status" role="status">Verbinde …</span><button aria-label="Aktualisieren" id="reload"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 5v6h-6M20 11a8 8 0 1 0-2 7"/></svg></button></div>
  <div id="tabs"><button data-view="open" aria-pressed="true">${glyph21('list')}Bestellungen <span id="openCount"></span></button><button data-view="stock">${glyph21('box')}Produkte</button><button data-view="archive">${glyph21('clock')}Archiv</button></div>
  <button hidden id="incoming" class="gold"></button>
- <div id="overview">${[['all','Offen'],['new','Neu'],['delivery','Lieferung'],['pickup','Abholung']].map(([key,title])=>`<button data-filter="${key}" aria-pressed="${key==='all'}"><span>${glyph21(({all:'list',new:'bell',delivery:'truck',pickup:'bag'})[key])}${title}</span><b id="num-${key}">–</b></button>`).join('')}</div>
+ <div id="overview">${[['all','Alle'],['new','Neu'],['delivery','Lieferung'],['pickup','Abholung']].map(([key,title])=>`<button data-filter="${key}" aria-pressed="${key==='all'}"><span>${glyph21(({all:'list',new:'bell',delivery:'truck',pickup:'bag'})[key])}${title}</span><b id="num-${key}">–</b></button>`).join('')}</div>
  <div id="tools21"><button id="options21" aria-expanded="false" aria-controls="deskSort">Filter</button><div id="deskSort"><label>Status <select id="state17"><option value="">Alle</option><option>Neu</option><option>Angenommen</option><option>In Vorbereitung</option><option>Abholbereit</option><option>Unterwegs</option></select></label><label>Reihenfolge <select id="sortOrders"><option value="standard">Neu zuerst</option><option value="eta">Nächster Termin</option><option value="old">Älteste zuerst</option></select></label></div><input type="search" id="findOrder" autocomplete="off" placeholder="Nr., Name oder Adresse" aria-label="Bestellungen durchsuchen"></div><section hidden id="stockArea" class="panel"></section><div class="grid" id="orders"></div>`;
  $('options21').onclick=()=>{const btn=$('options21');btn.setAttribute('aria-expanded',String(btn.getAttribute('aria-expanded')!=='true'))}
- $('overview').onclick=e=>{let b=e.target.closest('button');if(!b)return;$('state17').value='';filterBy=b.dataset.filter;$('incoming').hidden=!unanswered.size||['all','new'].includes(filterBy);for(let el of $('overview').children)el.setAttribute('aria-pressed',String(el===b));paint()};
- $('incoming').onclick=()=>{$('tabs').firstElementChild.click();$('overview').children[1].click()};
+ $('overview').onclick=e=>{close22();let b=e.target.closest('button');if(!b)return;$('state17').value='';filterBy=b.dataset.filter;$('incoming').hidden=!unanswered.size||['all','new'].includes(filterBy);for(let el of $('overview').children)el.setAttribute('aria-pressed',String(el===b));paint()};
+ $('incoming').onclick=()=>{close22();$('tabs').firstElementChild.click();$('overview').children[1].click()};
  ready=true
 }
 
@@ -752,6 +816,9 @@ async function board(){
  startDesk19()
 }
 function startDesk19(){
+ document.body.classList.add('inside22')
+ setInterval(tick22,15000)
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.open&&open22)close22()})
  layout();
  setupDesk();const tab=location.hash==='#produkte'?'stock':location.hash==='#archiv'?'archive':'open';if(tab==='open')poll();else document.querySelector('[data-view="'+tab+'"]').click();timer=setInterval(poll,7000)}
 let fetching=false;
