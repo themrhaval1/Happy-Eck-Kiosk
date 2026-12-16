@@ -187,3 +187,59 @@ body.front.entrance .shelf .pair a{padding:12px 7px;min-height:47px;font-size:15
 .inside22 #stockArea .stockAction .gold{background:#ffead8}
 .inside22 #detail22 .actions button[data-edit]{font-weight:550}
 @media(max-width:430px){.inside22 #stockArea .stockAction{max-width:102px}}
+
+/* Navigation and shop */
+.site17 .top #nav-links a[hidden]{display:none!important}
+.site17 #nav-links .nav23:not(:has(a:not([hidden]))){display:none}
+.site17 #nav-links .nav23:first-of-type{border:0}
+.site17 #nav-links .nav23 a{border-radius:10px}
+#services{scroll-margin-top:94px}
+body.front.entrance .intro #startOrder{display:inline-flex;align-items:center;color:#fff4d0;font-size:14px;min-height:42px;text-decoration:underline;text-underline-offset:4px;margin-top:5px;font-weight:550}
+body.front.entrance .shelf .intro{padding-bottom:clamp(16px,2.4vw,36px)}
+.market #app>.filters #chips{overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;position:relative;overscroll-behavior-x:contain}
+.market #app>.filters #chips button{scroll-snap-align:start;order:0;min-height:44px}
+.market #app .browse17{gap:9px}
+.market #app #allGroups{min-height:44px}
+.market #app #list article .fav{width:40px;height:40px}
+.market #app #filterClear{min-height:38px}
+.market #app .stock16>.row{align-items:center}
+.market #app #list article .noPhoto{background:#f2f5f9;color:#52637b;font-size:13px;border-radius:12px}
+@media(max-width:700px){
+ body.front.entrance .shelf .intro{padding:18px 17px 9px;min-height:321px}
+ body.front.entrance .shelf .intro p{margin-bottom:13px}
+ body.front.entrance .intro #startOrder{font-size:13px;margin:2px auto 0}
+ .market #app #allGroups{padding:0 10px}
+ .market #app #chips button{padding-inline:13px}
+ .market #app .stock16>.row small{font-size:11px}
+}
+/* Team workspace only */
+.inside22 #queue22 .tile22[data-phase="Neu"]{background:#fff8ee;border-color:#ffc78d}
+.inside22 #queue22 .tile22[data-phase="Angenommen"]:after{background:#5773ae}
+.inside22 #queue22 .tile22[data-phase="In Vorbereitung"]:after{background:#9060c8}
+.inside22 #queue22 .tile22:is([data-phase="Unterwegs"],[data-phase="Abholbereit"]):after{background:#148365}
+.inside22 #queue22 .tile22:has(.late):after{background:#be2038}
+.inside22 #queue22 .tile22:has(.late){border-color:#e67989}
+.inside22 #queue22 h2{padding:7px 12px;background:#eff2f5}
+.inside22 #queue22 section:has([data-phase="Neu"]) h2{background:#ffead6;color:#923509}
+.inside22 #overview.hasNew24 [data-filter=new] b{color:white;background:#b43c00;border-radius:14px;padding:2px 6px}
+.inside22 #orders .blank #reset24{background:#172337;color:white;margin-top:14px;padding:10px 18px}
+.inside22 #queue22 .summary22 span{flex-wrap:wrap}
+.inside22 #overview button{min-height:42px}
+.inside22 #tabs button{min-height:44px}
+.inside22 #detail22 .actions button{min-height:48px}
+@media(min-width:901px){
+ .inside22 #queue22 .tile22[aria-pressed=true]{box-shadow:inset 0 0 0 2px #202d40;border-color:transparent}
+ .inside22 #app:has(#overview:not([hidden])):not(.noOrders23) #tools21{margin-block:10px}
+}
+@media(max-width:480px){
+ .inside22 #queue22 .tile22{grid-template-columns:1fr 68px;padding-left:12px}
+ .inside22 #queue22 .summary22 span{font-size:13px;gap:4px}
+ .inside22 #queue22 section{margin-bottom:10px}
+}
+.market #app #allGroups[hidden]{display:none}
+.market #app .empty button{margin:5px}
+.market #app #list>.empty{grid-column:1/-1}
+@media(min-width:901px){
+ .market #app .browse17 #chips{flex-wrap:nowrap}
+ .market #app>.filters #chips [data-group=Favoriten]:not(.selected){display:inline-flex}
+}

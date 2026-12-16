@@ -1,6 +1,6 @@
 (()=>{
  const $=q=>document.querySelector(q)
- if($('.site17')){
+ if($('.site17')&&!$('.office')){
   const menu=$('#nav-links')
   if(menu){
    const parts=[['Bestellen',['/sortiment.html','/bestellen.html','/liefergebiet.html','/sortiment.html#konto']],['Im Kiosk',['/oeffnungszeiten.html','/anfahrt/','/gls.html','/dpd.html','/guthaben.html']],['Kontakt',['/kontakt.html','/jobs.html','tel:+4917661020308']]]
@@ -14,6 +14,15 @@
     }
     menu.append(group)
    }
+  }
+  if(menu){
+   const links=[...menu.querySelectorAll('a')]
+   const syncMenu=()=>{
+    const visible=[...document.querySelectorAll('.top .wide,.top .word,.quick18 a,.top .userHome')].filter(a=>a.offsetWidth)
+    for(const a of links)a.hidden=visible.some(b=>a.href===b.href)||(a.hash==='#konto'&&!!$('#account')?.offsetWidth)
+   }
+   syncMenu();menu.closest('details').querySelector('summary').addEventListener('click',syncMenu)
+   window.addEventListener('resize',syncMenu)
   }
   const quick=$('.quick18')
   if(quick)quick.children[1].setAttribute('aria-label','Zum Onlineshop')
@@ -51,26 +60,17 @@
   const id=location.hash==='#konto'?'account':location.hash==='#warenkorb'?'cartBtn':''
   if(id&&el(id)&&!el(id).disabled){history.replaceState(null,'',location.pathname+location.search);el(id).click()}
  })
- let chips
- function fit(){
-  if(!chips?.clientWidth)return
-  const rest=[...chips.children].filter(b=>!b.classList.contains('selected'))
-  rest.forEach(b=>b.hidden=false)
-  let room=chips.clientWidth-(chips.querySelector('.selected')?.offsetWidth||0)
-  for(const b of rest){
-   if(!b.offsetWidth)continue
-   const gap=parseFloat(getComputedStyle(chips).columnGap)||0
-   if(b.offsetWidth+gap>room)b.hidden=true
-   else room-=b.offsetWidth+gap
-  }
-  chips.scrollLeft=0
+
+ const scrollActive=()=>{
+  const chip=el('chips')?.querySelector('.selected')
+  if(!chip)return
+  const row=el('chips')
+  const needed=[...row.children].filter(b=>b.offsetWidth).reduce((w,b)=>w+b.offsetWidth+parseFloat(getComputedStyle(row).columnGap),0)
+  el('allGroups').hidden=innerWidth>900&&needed+10<row.parentElement.clientWidth
+  row.scrollLeft=Math.max(0,chip.offsetLeft-8)
  }
- const observer=new MutationObserver(()=>{
-  if(!el('chips'))return
-  observer.disconnect();chips=el('chips')
-  new ResizeObserver(fit).observe(chips)
-  new MutationObserver(fit).observe(chips,{childList:true})
-  fit()
- })
- observer.observe(el('app'),{childList:true})
+ window.addEventListener('resize',scrollActive)
+ new MutationObserver(records=>{
+  if(records.some(r=>r.target.id==='chips'))scrollActive()
+ }).observe(el('app'),{childList:true,subtree:true})
 })()
