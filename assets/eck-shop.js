@@ -263,7 +263,7 @@ document.addEventListener('click',e=>{
  if($('productAdd'))$('productAdd').onclick=()=>{modal.close();addProduct(id)};
 });
 function restoreFocus(el){if(el)el.focus({preventScroll:true})}
-function resetShop(){history.replaceState(null,'',location.pathname);$('search').value='';$('sort').value='default';filter('Alle');$('search').focus()}
+function resetShop(){$('filters23').hidden=true;$('options23').setAttribute('aria-expanded','false');history.replaceState(null,'',location.pathname);$('search').value='';$('sort').value='default';filter('Alle');$('search').focus()}
 function size17(s){
  const m=s.match(/(\d+(?:[,.]\d+)?)\s*(ml|l|kg|g)\b/i)
  if(!m)return ''
@@ -279,8 +279,9 @@ function render(){const term=$('search').value.trim(),size=size17(term);let q=te
  }
  if(order==='abc')a.sort((x,y)=>x.title.localeCompare(y.title,'de'));
  if(order==='low'||order==='high')a.sort((x,y)=>Number(x.ask)-Number(y.ask)||(order==='low'?1:-1)*(x.cents-y.cents));
+ $('options23').textContent=$('category').value||order!=='default'?'Filter •':'Filter'
  $('filterClear').hidden=!($('search').value||group!=='Alle'||$('category').value||order!=='default');
- $('count').textContent=(group==='Alle'?'':group+' · ')+a.length+' Artikel';$('list').innerHTML=a.slice(0,limit).map(p=>'<article class="'+(cart[p.id]?'picked':'')+'">'+symbol(p)+'<small>'+esc(p.category)+(p.restricted?' · 18+':'')+'</small><h3>'+esc(p.title)+'</h3><small>'+esc(p.unit)+'</small><div class="row">'+(p.ask?'<a class="btn" href="tel:+4917661020308">Preis erfragen</a>':'<strong class="push">'+eur(p.cents)+'</strong>'+qty(p))+'</div></article>').join('')||'<div class="empty"><h3>'+(group==='Favoriten'&&!saved.size?'Noch keine Favoriten':'Keine passenden Artikel')+'</h3><p>'+(group==='Favoriten'?'Mit dem Herz speicherst du Artikel auf diesem Gerät.':'Versuche einen anderen Suchbegriff oder setze die Filter zurück.')+'</p><button id="resetShop">Alle Produkte ansehen</button></div>';
+ $('count').textContent=(group==='Alle'?'':group+' · ')+a.length+' Artikel';$('list').innerHTML=a.slice(0,limit).map(p=>'<article class="'+(cart[p.id]?'picked':'')+'">'+symbol(p)+(p.restricted?'<small class="adult23">18+ · Nur Abholung</small>':'')+'<h3>'+esc(p.title)+'</h3><small>'+esc(p.unit)+'</small><div class="row">'+(p.ask?'<a class="btn" href="tel:+4917661020308">Preis erfragen</a>':'<strong class="push">'+eur(p.cents)+'</strong>'+qty(p))+'</div></article>').join('')||'<div class="empty"><h3>'+(group==='Favoriten'&&!saved.size?'Noch keine Favoriten':'Keine passenden Artikel')+'</h3><p>'+(group==='Favoriten'?'Mit dem Herz speicherst du Artikel auf diesem Gerät.':'Versuche einen anderen Suchbegriff oder setze die Filter zurück.')+'</p><button id="resetShop">Alle Produkte ansehen</button></div>';
  $('more').hidden=a.length<=limit;const count=chosen().reduce((n,p)=>n+cart[p.id],0);
  $('bagCount').textContent=count;
  $('cartBtn').setAttribute('aria-label','Warenkorb, '+count+' Artikel, '+eur(sum()));
@@ -295,7 +296,7 @@ function filter(g){
  $('chips').innerHTML=['Alle','Favoriten',...active].map(k=>'<button aria-pressed="'+(k===group)+'" data-group="'+k+'" class="'+(k===group?'selected':'')+'">'+k+'</button>').join('');
  const options=active.includes(group)?groups[group]:active.flatMap(k=>groups[k]);
  $('category').innerHTML='<option value="">'+(active.includes(group)?'Alle Sorten':'Alle Sorten')+'</option>'+options.map(c=>'<option>'+esc(c)+'</option>').join('');
- $('category').hidden=options.length<2;
+ $('category').hidden=options.length<2;$('category').parentElement.hidden=options.length<2;
  const params=new URLSearchParams(location.search);
  if(group==='Alle')params.delete('k');else params.set('k',group);
  history.replaceState(null,'',location.pathname+(params.size?'?'+params:''));
@@ -303,7 +304,15 @@ function filter(g){
 }
 async function shop(){
  const openCartOnLoad=location.hash==='#warenkorb';
- app.innerHTML='<section class="hero"><h1>Shop</h1><a href="/liefergebiet.html">Lieferung bis 10 km →</a></section><div class="filters"><div class="row"><input type="search" id="search" aria-label="Produkte suchen" placeholder="Produkt oder Marke suchen"><select aria-label="Kategorie" id="category"></select><select id="sort" aria-label="Sortierung"><option value="default">Empfohlen</option><option value="abc">Name A–Z</option><option value="low">Preis aufsteigend</option><option value="high">Preis absteigend</option></select></div><div class="browse17"><div class="chips" id="chips"></div><button id="allGroups" aria-expanded="false">Alle Kategorien</button></div></div><div class="shopBody"><div class="stock16"><div class="row"><b class="push" id="count" aria-live="polite">Sortiment wird geladen …</b><button hidden id="filterClear">Zurücksetzen</button><small>Inkl. MwSt. und ggf. Pfand</small></div><div class="grid" id="list"></div><button hidden id="more">Weitere Artikel anzeigen</button></div><aside id="sideBasket" aria-label="Warenkorbübersicht"></aside></div><button id="cartDock" hidden></button>'; $('filterClear').onclick=resetShop; $("cartDock").onclick=()=>$("cartBtn").click();
+ app.innerHTML='<section class="hero"><h1>Shop</h1><a href="/liefergebiet.html">Lieferung bis 10 km →</a></section><div class="filters"><div class="row"><input type="search" id="search" aria-label="Produkte suchen" placeholder="Produkt oder Marke suchen"><button id="options23" type="button" aria-expanded="false" aria-controls="filters23">Filter</button></div><div id="filters23" hidden><label>Unterkategorie<select aria-label="Kategorie" id="category"></select></label><label>Sortieren nach<select id="sort" aria-label="Sortierung"><option value="default">Empfohlen</option><option value="abc">Name A–Z</option><option value="low">Preis aufsteigend</option><option value="high">Preis absteigend</option></select></label></div><div class="browse17"><div class="chips" id="chips"></div><button id="allGroups" aria-haspopup="dialog">Kategorien</button></div></div><div class="shopBody"><div class="stock16"><div class="row"><b class="push" id="count" aria-live="polite">Sortiment wird geladen …</b><button hidden id="filterClear">Zurücksetzen</button><small>Inkl. MwSt. und ggf. Pfand</small></div><div class="grid" id="list"></div><button hidden id="more">Weitere Artikel anzeigen</button></div><aside id="sideBasket" aria-label="Warenkorbübersicht"></aside></div><button id="cartDock" hidden></button>'; $('filterClear').onclick=resetShop;
+ $('options23').onclick=()=>{const f=$('filters23');f.hidden=!f.hidden;$('options23').setAttribute('aria-expanded',!f.hidden)}
+ $('allGroups').onclick=e=>{
+  e.stopPropagation()
+  const choices=[...$('chips').children]
+  show('Kategorien','<div id="choose23">'+choices.map((b,i)=>'<button data-choose="'+i+'" aria-pressed="'+(b.dataset.group===group)+'">'+esc(b.dataset.group)+'<span>'+(b.dataset.group===group?'✓':'→')+'</span></button>').join('')+'</div>')
+  $('choose23').onclick=ev=>{let b=ev.target.closest('button');if(!b)return;modal.close();choices[Number(b.dataset.choose)].click()}
+ };
+  $("cartDock").onclick=()=>$("cartBtn").click();
  try{products=await api('rest/v1/eck_catalog?select=*&order=id&limit=1000',null,'GET',false);let missing=Object.keys(cart).filter(k=>!products.some(p=>String(p.id)===k));if(missing.length){missing.forEach(k=>delete cart[k]);localStorage.eckBasket=JSON.stringify(cart);sessionStorage.removeItem('ticket');ticket=null;$('list').insertAdjacentHTML('beforebegin','<p class="notice">Nicht mehr verfügbare Produkte wurden aus deinem Warenkorb entfernt.</p>')}
  for(let p of products){if(!Object.values(groups).flat().includes(p.category))groups[/vape|flerbar|elfbar|vuse|pods?|e-zigarette/i.test(p.category)?'Vapes & Pods':/energy|red ?bull|monster/i.test(p.category)?'Energy':/bier|wein|spirit|alkohol|mixed drinks|whisk|vodka|wodka|rum|gin\b|sekt|likör|cocktail|longdrink|mixgetränke/i.test(p.category)?'Bier & Spirituosen':/chips|salzig|nüsse|snack/i.test(p.category)?'Snacks':/süß|schoko|bonbon/i.test(p.category)?'Süßes':/saft|säfte|wasser|softdrink|getränke|eistee/i.test(p.category)?'Getränke':'Weitere'].push(p.category);
  p.title=pretty(p.title);p.ask=p.title.includes('Preis auf Anfrage');p.search=norm(p.title+p.category+p.details+(p.id===82?' PET Flasche Coca Cola Light 500 ml':''));let volume=(p.details||p.title).match(/(\d+(?:[,.]\d+)?)\s*(ml|l|g|kg)\b/i);
@@ -321,7 +330,7 @@ async function shop(){
  }catch{$('count').innerHTML='Sortiment konnte nicht geladen werden. <a href="/bestellen.html">Andere Bestellwege</a>'}}
 document.addEventListener('click',e=>{let {group:g,id,step}=e.target.dataset;if(e.target.id==='resetShop')return resetShop();
  if(e.target.dataset.save){let k=Number(e.target.dataset.save);if(saved.has(k))saved.delete(k);else saved.add(k);localStorage.eckSaved=JSON.stringify([...saved]);render();restoreFocus(document.querySelector('[data-save="'+k+'"]'));return}
- if(g){$('chips').classList.remove('wide17');$('allGroups').setAttribute('aria-expanded','false');$('allGroups').textContent='Alle Kategorien';$('search').value='';history.replaceState(null,'',location.pathname);filter(g);let btn=$('chips').querySelector('.selected');btn.scrollIntoView({inline:'nearest',block:'nearest'});restoreFocus(btn);window.scrollTo(0,document.querySelector('.hero').getBoundingClientRect().bottom+scrollY-document.querySelector('header').offsetHeight)}if(!step)return;
+ if(g){$('chips').classList.remove('wide17');$('allGroups').setAttribute('aria-expanded','false');$('allGroups').textContent='Kategorien';$('search').value='';history.replaceState(null,'',location.pathname);filter(g);let btn=$('chips').querySelector('.selected');restoreFocus(btn);window.scrollTo(0,0)}if(!step)return;
  if(Number(step)>0)return addProduct(id);
  changeQuantity(id,step);
 });
@@ -353,7 +362,7 @@ function cartContents(side){
  const adult=items.some(p=>p.restricted);if(adult)wantDelivery=false;
  const undo=removed?'<div class="undo16" role="status">Artikel entfernt<button data-undo>Rückgängig</button></div>':'';
  const title=side?'<div class="sideTitle">'+bagArt+' Warenkorb <span>'+count+'</span></div>':'';
- if(!items.length)return title+undo+'<div class="empty16"><i>'+bagArt+'</i><strong>Dein Warenkorb ist leer</strong><p>Tippe beim Produkt auf +, um es hinzuzufügen.</p>'+(side?'':'<button id="browse" class="gold">Zum Shop</button>')+'</div>';
+ if(!items.length)return title+undo+'<div class="empty16"><i>'+bagArt+'</i><strong>Dein Warenkorb ist leer</strong><p>Wähle deine Artikel im Shop aus.</p>'+(side?'':'<button id="browse" class="gold">Zum Shop</button>')+'</div>';
  const modes=adult?'<p class="only16">Nur Abholung · Ausweis für Artikel ab 18 mitbringen.</p>':'<div class="modes16"><button data-method="pickup" aria-pressed="'+!wantDelivery+'">Abholung<small>Kostenlos</small></button><button data-method="delivery" aria-pressed="'+wantDelivery+'">Lieferung<small>ab 2,99 €</small></button></div>';
  const rows=items.map(p=>`<div class="cartLine">${thumb(p)||'<i>'+bagArt+'</i>'}<div class="cartItem"><b>${esc(p.title)}</b><small>${eur(p.cents)} pro Stück</small></div><button class="drop16" data-drop="${p.id}" aria-label="${esc(p.title)} entfernen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></button>${qty(p)}<strong>${eur(p.cents*cart[p.id])}</strong></div>`).join('');
  return title+modes+undo+'<div class="cartScroll" '+(side?'':'id="cartScroll"')+'>'+rows+'</div><div class="cartSum"><div>Artikel ('+count+')<b>'+eur(sum()-deposit)+'</b></div>'+(deposit?'<div>Pfand<b>'+eur(deposit)+'</b></div>':'')+'<div>'+(wantDelivery?'Liefergebühr<b>nach Adresseingabe</b>':'Abholung<b>Kostenlos</b>')+'</div><div class="sum16">'+(wantDelivery?'Zwischensumme':'Gesamt')+'<strong>'+eur(sum())+'</strong></div><small>Inkl. MwSt.'+(wantDelivery?' · zzgl. Liefergebühr':'')+'</small><button class="advance16" '+(side?'data-advance':'id="next"')+'>'+(session?(wantDelivery?'Zur Lieferadresse':'Zur Abholung'):'Anmelden und weiter')+' <span>→</span></button></div>'
@@ -525,8 +534,8 @@ async function loadStock(){
 function drawStock(){
  let terms=$('findStock').value.split(/\s+/).map(norm),mode=$('availability').value;
  let list=stock.filter(p=>(!$('stockCategory').value||p.category===$('stockCategory').value)&&(!mode||(mode==='missing'?!photo(p):String(p.active)===mode))&&terms.every(t=>norm(p.title+p.category+p.details).includes(t))).sort((a,b)=>a.title.localeCompare(b.title,'de'));
- $('stockMsg').textContent=list.length+' Treffer · '+stock.filter(x=>!x.active).length+' ausverkauft im Sortiment';
- $('stockList').innerHTML=list.slice(0,stockLimit).map(p=>`<div class="stockrow"><div>${thumb(p)}<b>${esc(pretty(p.title))}</b><br><small>${esc(p.category)} · ${p.title.includes('Preis auf Anfrage')?'Preis auf Anfrage':eur(p.cents)}</small></div><div class="stockAction"><span class="${p.active?'':'off'}">${p.active?'Verfügbar':'Ausverkauft'}</span><button class="${p.active?'':'gold'}" data-stock="${p.id}">${p.active?'Als ausverkauft markieren':'Wieder aktivieren'}</button></div></div>`).join('')||'<p>Keine passenden Produkte.</p>';
+ $('stockMsg').textContent=list.length+' Produkte · '+stock.filter(x=>!x.active).length+' ausverkauft im Sortiment';
+ $('stockList').innerHTML=list.slice(0,stockLimit).map(p=>`<div class="stockrow"><div>${thumb(p)}<b>${esc(pretty(p.title))}</b><br><small>${esc(p.category)} · ${p.title.includes('Preis auf Anfrage')?'Preis auf Anfrage':eur(p.cents)}</small></div><div class="stockAction"><span class="${p.active?'':'off'}">${p.active?'Verfügbar':'Ausverkauft'}</span><button class="${p.active?'':'gold'}" data-stock="${p.id}">${p.active?'Deaktivieren':'Aktivieren'}</button></div></div>`).join('')||'<p>Keine passenden Produkte.</p>';
  $('moreStock').hidden=list.length<=stockLimit
 }
 function setupDesk(){
@@ -541,7 +550,7 @@ function setupDesk(){
  p.active=active;drawStock();$('stockMsg').textContent=pretty(p.title)+(active?' ist wieder verfügbar.':' ist jetzt ausverkauft.')
  }catch{$('stockMsg').textContent='Änderung nicht bestätigt. Bitte aktualisieren.'}finally{busy=false;b.disabled=false}
  };
- $('state17').onchange=paint;$('sortOrders').onchange=paint;$('findOrder').oninput=paint; $('tabs').onclick=e=>{let tab=e.target.closest('button');let v=tab?.dataset.view;if(!v||busy)return;filterBy='all';for(const el of $('overview').children)el.setAttribute('aria-pressed',String(el.dataset.filter==='all'));$('sortOrders').value='standard';selected22='';close22();view=v;version++;historyMode=v==='archive';previous='';
+ $('state17').onchange=paint;$('sortOrders').onchange=paint;$('findOrder').oninput=paint; $('tabs').onclick=e=>{let tab=e.target.closest('button');let v=tab?.dataset.view;if(!v||busy)return;filterBy='all';for(const el of $('overview').children)el.setAttribute('aria-pressed',String(el.dataset.filter==='all'));$('sortOrders').value='standard';app.classList.remove('noOrders23');selected22='';close22();view=v;version++;historyMode=v==='archive';previous='';
  for(let b of $('tabs').children)b.setAttribute('aria-pressed',String(b===tab));
  $('state17').value='';$('deskSort').hidden=v!=='open';$('findOrder').hidden=v==='stock';$('findOrder').value='';$('overview').hidden=v!=='open';current=[];$('orders').hidden=v==='stock';$('orders').innerHTML='';$('stockArea').hidden=v!=='stock';if(v==='stock')loadStock();poll()};
  $('reload').onclick=()=>{if(view==='stock')loadStock();poll()};
@@ -728,7 +737,7 @@ function list22(rows){
  const groups=historyMode?[[ 'Archiv','clock',rows ]]:phases22.map(([name,icon,states])=>[name,icon,rows.filter(x=>states.includes(x.state))])
  const n=o.items.reduce((a,x)=>a+Number(x.qty),0)
  const body=order21(o).replace('<strong>',o.eta&&!done(o)&&o.state!=='Abholbereit'?counter22(o).split('</span>')[0]+'</span><strong>':'<strong>').replace('<div class="items">','<h3>Artikel ('+n+')</h3><div class="items">')
- $('orders').innerHTML='<div id="queue22">'+groups.map(([name,icon,items])=>'<section><h2>'+glyph21(icon)+name+' <span>('+items.length+')</span></h2>'+items.map(tile22).join('')+'</section>').join('')+'</div><div id="detail22"><div class="bar22"><button id="back22">‹ Zurück</button><b>Bestelldetails</b><button id="print22">Drucken</button></div>'+body+'</div>'
+ $('orders').innerHTML='<div id="queue22">'+groups.filter(g=>g[2].length).map(([name,icon,items])=>'<section><h2>'+glyph21(icon)+name+' <span>('+items.length+')</span></h2>'+items.map(tile22).join('')+'</section>').join('')+'</div><div id="detail22"><div class="bar22"><button id="back22">‹ Zurück</button><b>Bestelldetails</b><button id="print22">Drucken</button></div>'+body+'</div>'
  $('orders').classList.toggle('expanded22',open22)
  $('queue22').scrollTop=old
  $('detail22').scrollTop=detail
@@ -762,6 +771,7 @@ function accept22(o){
 }
 function paint(){
  if(view==='stock')return
+ app.classList.toggle('noOrders23',!current.length&&!historyMode&&!$('findOrder').value&&!$('state17').value&&filterBy==='all')
  $('options21').textContent=$('state17').value||$('sortOrders').value!=='standard'?'Filter •':'Filter'
  const query=$('findOrder').value.trim().toLowerCase().replace(/^#/,''); if(view==='open')$('incoming').hidden=!unanswered.size||(!open22&&!query&&!$('state17').value&&['all','new'].includes(filterBy)); const rows=current.filter(o=>!$('state17').value||o.state===$('state17').value).filter(o=>!query||[o.id.slice(0,8),o.contact,o.destination].some(s=>s?.toLowerCase().includes(query))).filter(o=>historyMode||filterBy==='all'||(filterBy==='new'?o.state==='Neu':filterBy==='pickup'?pickup(o):!pickup(o)));
  if(!historyMode&&$('sortOrders').value==='eta')rows.sort((a,b)=>(a.eta?Date.parse(a.eta):Infinity)-(b.eta?Date.parse(b.eta):Infinity));

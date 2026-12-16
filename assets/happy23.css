@@ -1,0 +1,189 @@
+.site17{--navy23:#112039;--sun23:#ffce42;--line23:#e1e6ed;background:#f7f8fa;color:var(--navy23)}
+.site17 .top .bag,.site17 .top .menu summary,.site17 .top #account,.site17 .top .userHome{border-radius:14px;min-height:44px}
+.site17 .top .word{font-weight:800;letter-spacing:-.7px}
+.site17 #nav-links{padding:10px 15px;overflow:auto;max-height:calc(100dvh - 92px);border:1px solid #e1e6ed;box-shadow:0 12px 40px #0e23441f;background:white;border-radius:20px}
+.nav23{display:grid;grid-template-columns:1fr;padding:9px 0;border-top:1px solid #e1e6ed}
+.site17 #nav-links .nav23 a{display:flex;align-items:center;padding:8px;min-height:40px;font-weight:550;font-size:15px;line-height:1.28;margin:0;border:0}
+.site17 #nav-links .nav23 a:hover{background:#fff5d5}
+.nav23 strong{font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:#52637b;padding:4px 8px}
+body.front.entrance .shelf{margin-top:20px;border-radius:24px}
+body.front.entrance .shelf .intro{padding:clamp(28px,3.8vw,56px)}
+body.front.entrance .shelf h1{font-size:clamp(36px,4.6vw,66px);line-height:1.06;margin:18px 0 8px;letter-spacing:-.055em}
+body.front.entrance .shelf .intro p{margin:0 0 23px;color:#edf1fa}
+.find23{display:flex;align-items:center;gap:7px;background:white;padding:5px;border-radius:16px;width:100%;margin:0 0 14px;box-shadow:0 6px 16px #0e1e3621}
+.find23:focus-within{outline:3px solid #ffcf46;outline-offset:2px}
+.front .find23 input{font-size:16px;flex:1;min-width:0;padding:0 10px;border:none;outline:0;background:white;box-shadow:none;color:#162338}
+.front .find23 button{background:#eef1f6;color:#102039;width:46px;height:44px;border:0;border-radius:12px;display:grid;place-items:center;cursor:pointer}
+body.front.entrance .shelf .pair{display:grid;grid-template-columns:1.3fr 1fr;width:100%;gap:12px}
+.categories23{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:18px 0}
+.categories23 a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:12px 4px 14px;background:white;color:#162338;border:1px solid var(--line23);border-radius:18px;font-size:15px;font-weight:700;text-decoration:none}
+.categories23 a:hover,.front .parcelLinks a:hover{border-color:#e4ae2c;box-shadow:0 6px 18px #1921390a}
+.categories23 img{width:100%;height:78px;object-fit:contain}
+.categories23 a.see23{background:#ffefb9;border-color:#ffe594}
+.see23 span{height:78px;display:grid;place-items:center;font-size:34px}
+body.front.entrance #services .services{gap:12px}
+body.front.entrance #services .services a{box-shadow:none;border-radius:16px}
+.market #app>.hero{margin:0 0 13px}
+.market #app>.hero h1{font-size:clamp(30px,3vw,42px)}
+.market #app>.filters{padding:0 0 8px}
+.market #app>.filters .row{display:flex;gap:10px;flex-wrap:nowrap}
+.market #app #search{width:auto;min-width:0;flex:1;height:52px;border-radius:15px}
+.market #options23,.market #allGroups{background:#132239;color:white;border:0;min-height:46px;border-radius:14px;white-space:nowrap;display:flex;gap:7px;align-items:center;justify-content:center;padding:0 17px;font-size:15px}
+.market #options23{background:white;color:#132239;border:1px solid #d5dce5;min-height:50px}
+.market #options23:before{content:'';width:16px;height:12px;background:linear-gradient(currentColor,currentColor) center top/100% 2px,linear-gradient(currentColor,currentColor) center center/70% 2px,linear-gradient(currentColor,currentColor) center bottom/35% 2px;background-repeat:no-repeat}
+.market #options23[aria-expanded=true]{background:#ffefbf;border-color:#ffd55d}
+#filters23:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+#filters23 label{min-width:0;font-size:14px;font-weight:650}
+#filters23 select{margin-top:6px;max-width:100%;width:100%}
+.market .browse17{display:flex;align-items:center;gap:10px;margin-top:12px}
+.market #chips{display:flex;overflow:auto;min-width:0;scrollbar-width:none;gap:7px}
+.market #chips button{font-size:14px;border:1px solid var(--line23);padding:10px 16px;flex:none}
+.market #chips .selected{background:#ffcf42;color:#12213a;border-color:#ffcf42;font-weight:700}
+.market #allGroups:after{content:'⌄';line-height:1;transform:translateY(-2px)}
+.market #app .shopBody:has(#sideBasket .empty16):not(:has(.undo16)){display:block}
+.market #sideBasket:has(.empty16):not(:has(.undo16)){display:none}
+.market #choose23{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.market #choose23 button{display:flex;justify-content:space-between;align-items:center;text-align:left;background:#f4f6fa;padding:14px;min-height:54px;font-size:16px}
+.market #choose23 button[aria-pressed=true]{background:#ffcf42}
+.market #modal:has(#choose23){width:min(640px,96vw);height:auto;max-height:90dvh;border-radius:22px;margin:auto}
+.market #list article{border-color:#e4e8ef;border-radius:18px;position:relative;overflow:hidden}
+.market #list article.picked{border-color:#e6b12a;box-shadow:inset 0 0 0 1px #ffcf42}
+.market #list article .packshot{margin:0 0 9px;width:100%;background:#f6f7fa;border-radius:13px;overflow:hidden}
+.market #list .packshot img{mix-blend-mode:multiply;padding:6px;object-fit:contain;width:100%;height:100%}
+.market #list article h3{margin:3px 0 5px}
+.market #list .adult23{color:#884210;font-weight:650}
+.market #list .fav{background:white;box-shadow:0 1px 5px #17294614}
+.market #list .fav[aria-pressed=true]{color:#cc3249;background:#fff0f2}
+.market #list .qty button.gold{background:#ffcf42}
+.market #list article .row{gap:6px}
+.market .cartLine{border-color:#e2e8ef}
+.market .cartLine img{border-radius:10px;background:#f8f9fa}
+.market .cartSum .sum16{font-size:19px}
+.market .modes16 button[aria-pressed=true]{box-shadow:0 2px 6px #13203212}
+.market #modal .authTabs{border-radius:16px}
+.market #modal .authFields .gold,.market #next{min-height:52px;font-weight:750}
+.market .authFields #auth{gap:12px}
+#up23{display:grid;place-items:center;position:fixed;right:4%;bottom:calc(88px + env(safe-area-inset-bottom));background:#162338;color:white;width:44px;height:44px;border-radius:50%;border:0;box-shadow:0 4px 14px #18233028;padding:0;cursor:pointer;z-index:30}
+#up23[hidden],.site17:has(.menu[open],dialog[open]) #up23,.site17 .clear17[hidden]{display:none}
+.front.site17 .service .lead,.front.site17 .service .parcelHero,.front.site17 .service .dpd-topic-header{padding:clamp(18px,3vw,35px);border-radius:21px}
+.front.site17 .service .lead>span,.front.site17 .parcelHero .kicker{display:none}
+.front.site17 .service .lead h1,.front.site17 .parcelHero h1{margin-top:0;font-size:clamp(28px,4vw,47px)}
+.front.site17 .service .lead p{margin:9px 0 0}
+.front.site17 .service .parcelTime{padding:14px;margin-top:10px}
+.front.site17 .parcelLinks,.front.site17 .parcelTools{gap:12px}
+.front.site17 .parcelLinks a,.front.site17 .choices a,.front.site17 .dpd-card,.front.site17 .hours-card,.front.site17 .credit .card,.front.site17 .service form{box-shadow:none;border-radius:17px;border-color:#e1e6ed}
+.front.site17 .service .dpd-topic-nav{gap:8px}
+.front.site17 .service .dpd-topic-nav a{min-height:44px}
+.front.site17 .credit .tools{gap:9px}
+.front.site17 .credit .filters button{min-height:44px}
+.front.site17 .service :is(input:not([type=checkbox]),textarea,select){border-color:#ccd5e2;border-radius:12px}
+.front.site17 .service :is(input,textarea,select):focus{outline:3px solid #ffcb3d88;outline-offset:1px}
+.front.site17 .contact-quick a:first-of-type{background:#ffcf42;color:#152239}
+.front.site17 .hours-card .timeHead17{gap:6px;flex-wrap:wrap}
+.front.site17 .service .choices small{line-height:1.4}
+.office .login-card,.office .stat-card,.office .chart-card,.office #pin20{border-radius:18px;box-shadow:0 4px 20px #121f3108}
+.office .ops15>a{min-height:48px;display:flex;align-items:center;justify-content:center}
+.office .login-intro .privacy-bullet{display:none}
+.inside22 #queue22 section:has(.tile22) h2{position:sticky;top:0;z-index:2}
+.inside22 .tile22[aria-pressed=true] .summary22 b{color:#a63a00}
+@media(min-width:1121px){
+.market .shopBody:has(.empty16):not(:has(.undo16)) .stock16 #list{grid-template-columns:repeat(5,minmax(0,1fr))}
+.market #up23{bottom:22px;right:18px}
+}
+@media(max-width:850px){
+.categories23{grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}
+.categories23 img,.see23 span{height:59px}
+.categories23 a{padding:8px 3px 10px;font-size:14px;gap:4px;border-radius:15px}
+}
+@media(max-width:720px){
+.site17 .top .userHome,body.market .top #account{display:none}
+.site17 .top .menu{margin-left:auto}
+.site17 .top .word{font-size:18px}
+.site17 .quick18 a[aria-current]{background:#fff0ba}
+body.front.entrance .shelf{margin-top:12px;min-height:0;border-radius:20px}
+body.front.entrance .shelf .intro{padding:19px;min-height:345px}
+body.front.entrance .shelf h1{font-size:clamp(29px,8.5vw,41px);margin:13px 0 5px}
+body.front.entrance .shelf .intro p{font-size:14px;margin:0 0 16px}
+body.front.entrance .shelf .pair a{padding:12px 7px;min-height:47px;font-size:15px}
+.front .find23{margin-bottom:10px;padding:3px;border-radius:13px}
+.front .find23 input{padding:0 8px}
+.market #app>.filters .row{gap:7px}
+.market #app #search{font-size:16px;height:48px;padding-right:4px}
+.market #options23,.market #allGroups{min-height:44px;font-size:13px;padding:0 11px}
+.market #chips button{padding:9px 12px;font-size:13px}
+.market #app .browse17{gap:6px;margin-top:8px}
+.market #list article{padding:9px;border-radius:15px}
+.market #list .packshot img{padding:3px}
+.market #list article h3{font-size:15px;line-height:1.25}
+.market #list article small{font-size:12px}
+.market #list .picked .qty{width:100%}
+.market #list .picked>.row{flex-wrap:wrap}
+.market #choose23 button{font-size:14px;padding:11px 8px}
+.market #modal:has(#choose23) #body{padding:12px 0}
+.market #list .fav{right:11px;top:11px}
+.market #cartDock{min-height:54px;border-radius:17px}
+.site17 .service .lead p,.site17 .service .parcelHero p{font-size:15px}
+.front.site17 .credit .filters{display:flex;flex-wrap:wrap;gap:6px}
+.front.site17 .credit .filters button{padding:8px 11px;font-size:13px}
+.front.site17 .service .choices a{min-height:72px;padding:14px}
+}
+.market #app{padding-top:18px}
+.market #app:has(#sideBasket .empty16):not(:has(.undo16)){display:block}
+.market #app #sideBasket{margin-top:0}
+.market #app .filters .row input{font-size:16px}
+.market #app .filters #chips{position:relative}
+.market #list h3{text-wrap:pretty}
+.market .hero a{white-space:nowrap}
+@media(min-width:1121px){
+.market #app:has(#sideBasket .empty16) .browse17{justify-content:space-between}
+.market #app #list article .packshot{height:clamp(142px,11vw,190px)}
+}
+@media(max-width:720px){
+.market #app{padding-top:9px}
+.market #app #chips [data-group=Favoriten]:not(.selected){display:none}
+.market #app #search{padding-left:37px;background-position:11px center}
+.market #app #list .packshot{height:114px}
+.market #app #list .qty button{min-width:40px}
+.site17 .top #nav-links{max-height:calc(100dvh - 90px)}
+}
+.site17 .top #nav-links .nav23 a:first-of-type:not([aria-current]){background:white;color:#18263f;margin:0}
+.site17 .top #nav-links .nav23 a:first-of-type:not([aria-current]):after{color:#748198}
+.site17 .top #nav-links .nav23 a:hover{background:#fff5d5!important;color:#142339!important}
+.site17 .top .menu[open] summary{background:#162338;color:white}
+.market #app>.filters #chips{overflow:hidden;flex:1}
+.market #app #chips button[hidden]{display:none}
+.market #app #chips .selected{order:-1}
+.market #app #chips button{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.market .stock16 #list .qty button{min-width:40px}
+@media(max-width:720px){
+.market #app>.hero{margin:5px 0 12px}
+.market:has(#cartDock:not([hidden])) .top #account{display:inline-flex;font-size:13px;padding:8px 10px}
+.market:has(#cartDock:not([hidden])) .top .menu{margin-left:0}
+.market:has(#cartDock:not([hidden])) .top #account{margin-left:auto}
+.market #modal.cart16 .cartLine{padding:14px 0}
+.market #modal #cartScroll{padding-bottom:18px}
+}
+@media(min-height:571px){
+.market dialog#modal.cart16{height:fit-content;max-height:calc(100dvh - 38px);margin:auto 18px auto auto;border-radius:22px;width:min(470px,96%)}
+.market dialog#modal.cart16 #body{flex:0 1 auto}
+.market dialog#modal.cart16 #cartScroll{max-height:calc(100dvh - 432px);min-height:75px}
+.market dialog#modal.cart16 .cartSum{margin-top:0}
+}
+@media(min-height:571px) and (max-width:720px){
+.market dialog#modal.cart16{margin:auto 0 0;width:100%;border-radius:24px 24px 0 0;max-height:96dvh}
+.market dialog#modal.cart16 .cartSum{padding-bottom:calc(15px + env(safe-area-inset-bottom))}
+}
+@media(max-width:720px){
+.site17 .top #nav-links .nav23 a{min-height:44px}
+.market #app>.filters #chips [data-group=Favoriten]:not(.selected){display:none}
+}
+.inside22 #app.noOrders23 :is(#overview,#tools21){display:none}
+.inside22 #app.noOrders23 .blank{box-shadow:none;background:#f7f8f9;border:0}
+.inside22 #queue22 h2 span{font-size:13px;font-weight:600;color:#566270}
+.inside22 #stockArea .stockrow{padding:14px;border:1px solid #e4e6eb;box-shadow:none;border-radius:14px}
+.inside22 #stockArea .stockAction button{min-height:44px}
+.inside22 #stockArea .stockAction{width:auto;max-width:130px}
+.inside22 #stockArea .stockAction button:not(.gold){background:#f6f7fa}
+.inside22 #stockArea .stockAction .gold{background:#ffead8}
+.inside22 #detail22 .actions button[data-edit]{font-weight:550}
+@media(max-width:430px){.inside22 #stockArea .stockAction{max-width:102px}}
