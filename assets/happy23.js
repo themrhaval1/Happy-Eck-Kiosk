@@ -3,7 +3,7 @@
  if($('.site17')&&!$('.office')){
   const menu=$('#nav-links')
   if(menu){
-   const parts=[['Bestellen',['/sortiment.html','/bestellen.html','/liefergebiet.html','/sortiment.html#konto']],['Im Kiosk',['/oeffnungszeiten.html','/anfahrt/','/gls.html','/dpd.html','/guthaben.html']],['Kontakt',['/kontakt.html','/jobs.html','tel:+4917661020308']]]
+   const parts=[['Bestellen',['/bestellen.html','/liefergebiet.html']],['Im Kiosk',['/oeffnungszeiten.html','/anfahrt/','/gls.html','/dpd.html','/guthaben.html']],['Kontakt',['/kontakt.html','/jobs.html','tel:+4917661020308']]]
    for(const [name,links] of parts){
     const group=document.createElement('div')
     group.className='nav23'
@@ -25,7 +25,7 @@
    window.addEventListener('resize',syncMenu)
   }
   const quick=$('.quick18')
-  if(quick)quick.children[1].setAttribute('aria-label','Zum Onlineshop')
+  if(quick)quick.children[1].setAttribute('aria-label','Bestellen')
   for(const a of document.querySelectorAll('.top .bag'))a.addEventListener('focus',()=>a.setAttribute('aria-label','Warenkorb, '+($('#bagCount')?.textContent||0)+' Artikel'))
   const gift=$('.credit #search')
   if(gift){
