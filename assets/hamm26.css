@@ -1,0 +1,106 @@
+body.site17.front{background:#fffbf3;color:#251e1a;--orange26:#ff6b22;--ink26:#251e1a}
+body.site17.front header{background:#fffbf3;border:0;box-shadow:none}
+.site17.front .top .word,.site17.front .top .wide{color:#251e1a}
+.site17.front .top .word{font-size:22px;letter-spacing:-1px}
+.site17.front .top .wide:hover,.site17.front .top .wide[aria-current]{color:#a53604;background:#ffe8d6}
+.site17.front .top .phone26{display:inline-flex;align-items:center;gap:7px;background:#251e1a;color:white;font-size:15px;font-weight:650;padding:0 18px;height:44px;border-radius:30px;text-decoration:none}
+.site17.front .top .menu summary{background:#f4ecdf;border-radius:50%;color:#251e1a}
+.site17.front .quick18 a[aria-current]{background:#ffdfc8;color:#602507}
+body.site17.front .home26{display:block;padding-top:20px;padding-bottom:48px;color:var(--ink26)}
+.home26 .hello26{display:grid;grid-template-columns:48% 52%;align-items:center;margin:0;background:#ffe9cf;border-radius:34px}
+.home26 .copy26{padding:clamp(30px,4vw,60px) 0 clamp(30px,4vw,60px) 9%;z-index:1}
+.home26 .copy26 h1{font-size:clamp(60px,7vw,98px);letter-spacing:-.078em;font-weight:900;line-height:.93;margin:28px 0 20px;color:#251e1a}
+.home26 .copy26 h1 span{display:inline-block;color:#d9460a}
+.home26 h1 svg{display:inline-block;width:.54em;vertical-align:top;margin:.04em 0 0 .11em}
+.home26 .copy26 p{margin:0 0 30px;font-weight:500;line-height:1.45;font-size:clamp(16px,1.45vw,19px);color:#4b3324}
+.home26 .copy26 .today26{display:inline-flex;gap:10px;align-items:center;font-size:14px;font-weight:700;color:#251e1a;text-decoration:none}
+.home26 .today26:before{content:"";width:10px;height:10px;border-radius:50%;background:#c64e18;box-shadow:0 0 0 5px #ffcfad;margin-left:5px}
+.home26 .today26[data-status=open]:before{background:#13824f;box-shadow:0 0 0 5px #17865022}
+.home26 .shot26{position:relative;align-self:stretch}
+.shot26 img{position:absolute;width:100%;height:100%;object-fit:cover;object-position:center 73%;border-radius:34px}
+.seal26{position:absolute;bottom:8%;left:-9%;width:clamp(96px,9vw,130px);aspect-ratio:1;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#ffda4a;font-size:clamp(13px,1.2vw,17px);font-weight:700;line-height:1.1;transform:rotate(-12deg)}
+.seal26 b{font-size:1.55em;letter-spacing:-.07em;font-weight:900}
+.home26 .actions26{display:flex;gap:12px}
+.home26 .actions26 a{display:flex;align-items:center;justify-content:center;gap:10px;padding:0 24px;min-height:54px;font-size:17px;font-weight:700;border-radius:40px;text-decoration:none;color:#251e1a;border:1.5px solid #251e1a}
+.home26 .actions26 #startOrder{color:white;background:#251e1a}
+.home26 .actions26 a:hover,.front .top .phone26:hover{transform:translateY(-2px);box-shadow:0 4px 0 #f16a22}
+.home26 #services,.home26 #galerie,.home26 .times26{margin:44px 0;padding:0;scroll-margin-top:100px}
+.home26 #services h2,.home26 .times26 h2,.home26 #galerie h2{color:#251e1a;font-size:clamp(25px,2.4vw,34px);letter-spacing:-.05em;line-height:1.2;margin:0 0 20px;font-weight:800}
+.links26{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.links26 a{display:flex;align-items:center;gap:15px;border-radius:22px;padding:23px;background:#dfeaff;color:#251e1a;text-decoration:none;font-size:19px;font-weight:750;line-height:1.3;letter-spacing:-.035em}
+.links26 a:nth-child(2){background:#ffe0dc}
+.links26 a:last-child{background:#ffedb9}
+.links26 a:hover{transform:translateY(-3px)}
+.links26 i{display:grid;place-items:center;background:white;border-radius:50%;width:50px;height:50px;color:#23479c;flex-shrink:0}
+.links26 a:nth-child(2) i{color:#ca143a}
+.links26 a:last-child i{color:#8f4908}
+.links26 small{display:block;margin-top:4px;font-size:15px;font-weight:450;letter-spacing:0}
+.links26 a>svg{margin-left:auto;flex-shrink:0}
+.home26 .times26{display:grid;grid-template-columns:1fr 1fr;gap:8%;padding:32px 4%;background:#f6efe3;border-radius:24px}
+.times26 a,.times26 p{display:block;line-height:1.6;margin:4px 0;color:inherit;font-size:17px}
+.times26 p{display:flex;justify-content:space-between}
+.home26 #galerie .eck-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.home26 #galerie .eck-photos a{width:auto;min-width:0;border-radius:20px}
+.home26 #galerie .eck-photos img{width:100%;height:clamp(140px,20vw,270px);object-fit:cover;object-position:50% 70%}
+.front.site17 footer.legal,.front.site17 footer.end{background:#261f1b}
+.front.site17 .service h1{color:#251e1a;letter-spacing:-.05em}
+.front.site17 .service .choices a{border-color:#e8dfd3}
+@media(max-width:1050px){
+.links26 a{padding:16px;gap:10px;font-size:17px}
+.links26 i{width:40px;height:40px}
+.links26 small{font-size:13px}
+.home26 .actions26 a{padding:0 16px}
+.site17.front .top .wide{display:none!important}
+.site17.front .top .phone26{margin-left:auto}
+.site17.front .top .menu{margin-left:0}
+}
+@media(max-width:800px){
+.home26 .hello26{display:flex;flex-direction:column;border-radius:24px}
+.home26 .copy26{padding:26px 18px 22px;width:100%;text-align:center}
+.home26 .copy26 h1{font-size:clamp(32px,9.7vw,62px);margin:16px 0 10px;letter-spacing:-.065em}
+.home26 h1 br{display:none}
+.home26 h1 span{margin-left:.2em}
+.home26 .copy26 p{font-size:15px;margin-bottom:18px}
+.home26 .actions26{justify-content:center;gap:10px}
+.home26 .actions26 a{min-height:48px;font-size:16px;gap:7px;flex:1;max-width:205px;padding:0 10px}
+.home26 .actions26 #startOrder{flex:1.28}
+.home26 .shot26{height:clamp(190px,56vw,320px)}
+.shot26 img{border-radius:22px;object-position:50% 72%}
+.seal26{left:auto;right:10px;bottom:10px;width:78px;font-size:11px;transform:rotate(10deg)}
+body.site17.front .home26{padding-top:8px;padding-bottom:26px}
+.home26 #services,.home26 #galerie,.home26 .times26{margin:28px 0}
+.home26 #services h2,.home26 .times26 h2,.home26 #galerie h2{margin-bottom:14px}
+.links26,.home26 .times26{grid-template-columns:1fr;gap:10px}
+.links26 a{padding:13px 16px;border-radius:18px;gap:14px}
+.links26 small{margin-top:2px;font-size:14px}
+.home26 .times26{padding:21px;gap:22px}
+.times26 p,.times26 a{font-size:15px}
+.site17.front .top .phone26{padding:0 12px;font-size:14px;height:40px}
+.site17.front .top .word{font-size:18px}
+.home26 #galerie .eck-photos{gap:7px}
+.home26 #galerie .eck-photos a{border-radius:12px}
+.home26 #galerie .eck-photos span{display:none}
+}
+@media(max-width:365px){.site17.front .top .phone26{font-size:0;gap:0}.home26 .copy26{padding-inline:10px}.home26 .copy26 p{font-size:13px}}
+
+body.site17.front.entrance .home26 #kiosk-live.today26{background:#fffaf2!important;color:#30241c!important;border:0!important;padding:9px 16px!important;border-radius:32px}
+body.site17.front.entrance #kiosk-live .hours-live-label{color:inherit!important}
+body.site17.front.entrance .home26 #kiosk-live.today26[data-status=open]:before{background:#158051!important}
+.home26 .copy26 h1{letter-spacing:-.065em}
+@media(min-width:801px) and (max-width:930px){.home26 .copy26{padding-left:6%}.home26 .actions26 a{font-size:15px;padding:0 12px}.seal26{left:-5%}}
+
+.home26 #galerie .eck-photos a:nth-child(n){grid-column:auto;grid-row:auto;height:clamp(125px,21vw,265px);aspect-ratio:auto}
+.home26 #galerie .eck-photos a img{height:100%;display:block}
+.home26 #faq summary{cursor:pointer;padding:14px 0;font-weight:650}
+.home26 #faq>summary{font-size:22px;letter-spacing:-.04em}
+.home26 #faq details{border-top:1px solid #e8dfd3}
+.home26 #faq details p{margin:0 0 16px;line-height:1.55}
+.site17.front #nav-links a[href^="tel:"]{display:none!important}
+.site17.front #nav-links .nav23:last-child strong{font-size:0}
+.site17.front #nav-links .nav23:last-child strong:after{content:"Team";font-size:12px}
+.site17.front .choices a:first-child{background:white}
+.site17.front .choices a:hover{background:#ffead3}
+
+body.site17.front .ways .choices a:first-child,body.site17.front #orderChoice .choices a:first-child{background:#fff!important;border:1px solid #e8dfd3}
+body.site17.front .ways .choices a:hover,body.site17.front #orderChoice .choices a:hover{background:#ffead3!important}
+body.site17.front .top .wide[aria-current]{background:transparent;border-color:#de500e}

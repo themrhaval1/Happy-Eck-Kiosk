@@ -35,6 +35,12 @@ export function startOpeningHours(){
       const now=new Date();
       const status=getBerlinOpeningStatus(now);
       updateLiveStatus(kiosk,status.kiosk);
+      if(status.kiosk && kiosk?.classList.contains('today26')){
+        const parts=berlinClock.formatToParts(now);
+        const day=days[parts.find(p=>p.type==="weekday").value];
+        const hour=Number(parts.find(p=>p.type==="hour").value);
+        kiosk.querySelector('.hours-live-label').textContent="Geöffnet bis "+(hour===0||day===5||day===6?"01":"00")+":00 Uhr";
+      }
       updateLiveStatus(gls,status.gls);
       if(now>=dpdLaunch)updateLiveStatus(dpd,status.gls);
     }catch{
