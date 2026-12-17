@@ -1,0 +1,127 @@
+body.site17.front>header.mast27{position:sticky;top:0;z-index:46;border-bottom:1px solid #eee5d9;background:#fffbf3}
+.mast27 .head27,.items27,.head27 a{display:flex;align-items:center}
+.mast27 .head27{gap:20px;min-height:80px;padding-block:0;justify-content:space-between}
+.head27 a{color:#291f1b;text-decoration:none;font-size:15px;min-height:44px;font-weight:650;letter-spacing:-.02em;white-space:nowrap;justify-content:center}
+.head27 .brand27{gap:9px;font-size:22px;letter-spacing:-1px;font-weight:850;margin-right:auto}
+.brand27 img{width:46px;height:46px;border-radius:50%}
+.items27{gap:clamp(14px,1.55vw,26px)}
+.head27 .call27{background:#281f19;color:white;border-radius:30px;padding:0 18px;gap:6px}
+.items27 a:hover,.head27 .zone27:hover,.head27 a[aria-current]{color:#ad3500;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px}
+.head27 .call27:hover{background:#ac3e0a}
+body.site17.front{--ink27:#281f19;--border27:#e7ded2;--paper27:#fffefa}
+body.site17.front .home26 .hello26{background:#ffe9ce;grid-template-columns:50% 50%}
+.home26 .hello26 .copy26{padding:clamp(32px,3.8vw,54px) 5% clamp(32px,3.8vw,54px) 8%}
+.home26 .hello26 .copy26 h1{margin:24px 0 15px;font-size:clamp(62px,6.6vw,93px);line-height:.95}
+.home26 .hello26 .copy26 p{margin:0 0 8px;font-size:clamp(16px,1.4vw,20px)}
+.home26 .hello26 .actions26 a{border:0;padding:0;min-height:40px;font-size:16px;gap:7px;max-width:none;flex:none;box-shadow:none;transform:none}
+.home26 .hello26 .actions26 svg{width:19px;height:19px}
+.actions26 span{color:#963604;margin-left:4px;text-decoration:underline;text-underline-offset:3px}
+.direct27{margin-top:24px}
+.direct27 strong{font-size:14px;letter-spacing:.055em;text-transform:uppercase}
+.direct27 div{display:flex;gap:9px;margin-top:12px}
+.direct27 a{background:#fff;display:flex;align-items:center;justify-content:center;padding:0 14px;gap:8px;min-height:54px;border-radius:15px;color:#261f19;font-size:15px;font-weight:700;text-decoration:none;box-shadow:0 2px 4px #692f0912}
+.direct27 a:hover,.front .service .choices a:hover{transform:translateY(-2px);box-shadow:0 3px 0 #f37232}
+.direct27 img{width:29px;height:29px;object-fit:contain}
+.direct27 a:nth-child(n+2) img{width:81px;height:32px}
+.direct27 a:nth-child(3) img{width:104px}
+.direct27 a:nth-child(n+2) span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.hello26 .seal26{left:auto;right:5%;bottom:6%;transform:rotate(10deg)}
+.home26 #faq h2{font-size:clamp(23px,2.4vw,32px);letter-spacing:-.05em;margin-bottom:16px}
+.home26 #faq details summary{list-style:none;display:flex;justify-content:space-between;gap:18px;align-items:center;font-size:17px}
+#faq details summary::-webkit-details-marker{display:none}
+#faq details summary:after{content:"+";font-size:24px;color:#a33d0e}
+#faq details[open] summary:after{content:"−"}
+.home26 #faq p{max-width:75ch}
+body.front.site17 main.service{min-height:calc(100svh - 275px);padding-top:clamp(22px,3vw,48px)}
+body.front.site17 main.service :is(h1,h2,h3){color:#281f19;letter-spacing:-.045em;line-height:1.13}
+body.front.site17 main.service h1{font-size:clamp(31px,4vw,52px);font-weight:800;text-wrap:balance;overflow-wrap:anywhere}
+body.front.site17 main.service :is(.hours-card,.hc-form-card,.jb-form-card,.dpd-card,.parcelLinks a,.choices a,.card,#feeForm,.parcelTools,.contact-quick a){border:1px solid var(--border27);background:var(--paper27);box-shadow:none;color:var(--ink27);border-radius:18px}
+body.front.site17 main.service :is(.cta,.dpd-button[aria-current],.filters .active,button[type=submit],.btn){background:#2b211b;color:white;border-color:#2b211b;border-radius:30px}
+body.front.site17 main.service :is(input:not([type=checkbox]),textarea,select){border-color:#d6cbbd;background:white;border-radius:12px}
+body.front.site17 main.service :is(input,textarea,select):focus{outline:2px solid #c24b11;outline-offset:2px}
+body.front.site17 main.service .parcelHero{border-radius:24px;background:#ffe4dd;color:#291f1a}
+body.front.site17 main.service .parcelHero.gls{background:#dfeaff}
+body.front.site17 main.service .parcelHero :is(p,.kicker,.pdf17){color:#372a22}
+body.front.site17 main.service .parcelTime{background:#fffefa;color:#281f19;border-radius:18px}
+body.front.site17 main.service .parcelTime a{color:#923900}
+body.front.site17 main.service .choices a{min-height:82px;padding:18px}
+body.front.site17 main.service .choices a:hover{background:#ffefd9!important}
+.front.site17 main.ways .choices a:first-child{background:#fffefa!important}
+.front.site17 main.service .hint27{margin:6px 0 24px;color:#5a4839}
+body.front.site17 main.service .hours-card:first-of-type{background:#ffedd6}
+body.front.site17 main.service .dpd-topic-header{background:#ffebd4;border-radius:22px;padding:24px;color:#291f1a}
+body.front.site17 main.service .dpd-topic-header :is(span,p){color:#523a2a}
+body.front.site17 .quick18{background:#fffdf8;border-color:#e7ded2}
+body.front.site17 .quick18 a{color:#463b33}
+body.front.site17 .quick18 a[aria-current]{background:#ffe6cc;color:#863207}
+html{scroll-padding-top:95px}
+@media(max-width:1150px){
+.mast27 .head27,.items27{gap:12px}
+.head27 a{font-size:14px}
+.head27 .brand27{font-size:19px}
+.head27 .call27{padding:0 12px}
+.direct27 a{padding:0 9px}
+}
+@media(max-width:990px){
+.mast27 .head27{flex-wrap:wrap;gap:0 16px;padding-top:8px}
+.items27{order:5;width:100%;justify-content:space-between;gap:0}
+.head27 .brand27 img{width:37px;height:37px}
+.head27 .call27{min-height:38px}
+html{scroll-padding-top:106px}
+.direct27 a{font-size:14px}
+.direct27 a:nth-child(n+2) img{width:64px}
+.direct27 a:nth-child(3) img{width:90px}
+}
+@media(max-width:800px){
+.home26 .hello26 .copy26{padding:20px 12px}
+.home26 .hello26 .copy26 h1{font-size:clamp(29px,9.5vw,58px);margin:14px 0 10px}
+.home26 .hello26 .copy26 p{font-size:clamp(13px,3.65vw,17px);margin:0}
+.home26 .hello26 .actions26 a{font-size:14px}
+.direct27{margin-top:5px}
+.direct27 strong{font-size:11px}
+.direct27 div{justify-content:center;margin-top:8px;gap:6px}
+.direct27 a{min-height:45px;padding:0 9px;border-radius:12px;font-size:13px;gap:4px}
+.direct27 img{width:23px;height:23px}
+.direct27 a:nth-child(2) img{width:54px}
+.direct27 a:nth-child(3) img{width:82px}
+.home26 .shot26{height:clamp(178px,50vw,290px)}
+}
+@media(max-width:720px){
+.head27 .desk27{display:none}
+.mast27 .head27{gap:0 12px;padding-top:5px}
+.head27 .brand27{gap:6px;font-size:18px}
+.head27 a{font-size:14px}
+.head27 .zone27{font-size:13px}
+.head27 .call27{font-size:13px;gap:4px;padding:0 11px}
+body.front.site17 main.service{min-height:0}
+body.front.site17 main.service .dpd-topic-header{padding:18px}
+}
+@media(max-width:375px){
+.head27 .call27{font-size:0;gap:0}
+.head27 a{font-size:13px}
+.direct27 a{padding:0 6px;font-size:12px}
+.direct27 a:nth-child(3) img{width:68px}
+.direct27 a:nth-child(2) img{width:42px}
+}
+@media(prefers-reduced-motion:no-preference){.direct27 a,.links26 a{transition:transform .18s,box-shadow .18s}}
+body.front.site17 main.service.topic.dpd .dpd-topic-header{background:#ffe0dc}
+body.front.site17 main.service.topic.gls .dpd-topic-header{background:#dfeaff}
+body.front.site17 main.service.credit .lead,body.front.site17 main.service.mapping header{background:#ffead2;color:#281f19}
+body.front.site17 main.service :is(.lead,.dpd-topic-header,header) :is(.address,p,span,small),body.front.site17 main.service #feeForm :is(small,label,strong,a){color:#4a3422}
+body.front.site17 main.service.mapping .copy17,body.front.site17 main.service #feeForm button{background:#2b211b;color:white;border:0;border-radius:26px}
+body.front.site17 main.service :is(.dpd-back,.gls-back){color:#923900}
+body.front.site17 main.service .parcelHero .pdf17{background:#ffffffc9;border-color:transparent}
+body.front.site17 main.service .parcelActions{gap:9px}
+body.front.site17 main.service .parcelActions a{font-size:15px;padding-inline:14px}
+body.front.site17 main.service .lead h1{font-size:clamp(28px,3.8vw,48px)}
+body.front.site17 main.service .parcelHero h1{font-size:clamp(30px,3.8vw,48px)}
+body.front.site17 main.service .dpd-topic-header h1{font-size:clamp(26px,3.5vw,44px)}
+body.front.site17 main.service.mapping header,body.front.site17 main.service.credit .lead{padding:clamp(19px,3vw,32px)}
+body.front.site17 main.service .dpd-topic-header .dpd-start{color:#7a2c15}
+@media(max-width:720px){
+body.front.site17 main.service{padding-top:18px}
+body.front.site17 main.service .parcelHero{margin-top:0}
+body.front.site17 main.service .parcelActions a{font-size:14px;padding-inline:10px}
+}
+.home26 .hello26 .copy26 h1 span{color:#c43d07}
+.head27 a:focus-visible,.direct27 a:focus-visible,.quick18 a:focus-visible{outline:3px solid #aa3707;outline-offset:2px}
