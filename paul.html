@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#f9edf4">
+<title>Für Paul ♡</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 46%,#fffdfa,transparent 62%),linear-gradient(145deg,#eee4ff,#ffefea 72%,#ffdae3);color:#542940;text-align:center;font-family:Georgia,serif}
+main{width:min(92vw,460px);padding:36px 0}
+h1{font-size:clamp(54px,13vw,84px);font-weight:400;letter-spacing:-.06em;margin:0 0 12px}
+em{color:#ac345a}
+p{font-size:clamp(18px,4vw,22px);line-height:1.55;margin:0 auto;max-width:29ch}
+button{color:white;background:#962e55;border:0;border-radius:99px;padding:17px 29px;font:600 16px system-ui;cursor:pointer;box-shadow:0 8px 20px #9a355426;transition:transform .25s}
+button:hover{transform:translateY(-3px)}
+button:focus-visible{outline:3px solid #633457;outline-offset:5px}
+.art{display:block;width:min(88%,355px);margin:0 auto 15px;filter:drop-shadow(0 13px 10px #83304420);cursor:pointer}
+article{background:#fffcf6;padding:38px 24px;border-radius:6px;box-shadow:0 18px 55px #69314d20;outline:1px solid #e8bec8;outline-offset:-10px}
+article p{margin:18px auto}
+article button{background:none;color:#943550;box-shadow:none;padding:12px;font-size:14px}
+article h1{font-size:50px;font-style:italic}
+.heart{color:#c63d60;font-size:40px}
+@media(prefers-reduced-motion:no-preference){
+article,section{animation:rise .65s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(25px) rotate(-2deg)}}
+#seal{animation:beat 2.3s infinite;transform-origin:180px 175px}
+@keyframes beat{50%{transform:scale(1.09)}}
+}
+</style>
+<main>
+<section>
+<h1>Für <em>Paul</em></h1>
+<p>Eine kleine Überraschung für dich.</p>
+<svg class="art" viewBox="0 0 360 295" aria-hidden="true">
+<defs>
+<g id="flower" fill="#ae86db">
+<ellipse cy="-11" ry="12" rx="8"/>
+<ellipse cy="-11" ry="12" rx="8" transform="rotate(72)"/>
+<ellipse cy="-11" ry="12" rx="8" transform="rotate(144)"/>
+<ellipse cy="-11" ry="12" rx="8" transform="rotate(216)"/>
+<ellipse cy="-11" ry="12" rx="8" transform="rotate(288)"/>
+<circle r="5" fill="#ffda81"/></g>
+<path id="star" d="M0 -13Q1 -1 9 0Q1 1 0 13Q-1 1 -9 0Q-1 -1 0 -13" fill="#c59346"/>
+</defs>
+<use href="#star" x="48" y="91"/><use href="#star" x="290" y="59"/><use href="#star" x="324" y="205"/>
+<g transform="rotate(-6 180 170)">
+<path d="M63 122L171 45Q180 38 189 45L297 122V254H63Z" fill="#d87990"/>
+<path d="M142 158Q130 90 92 65M170 160L164 48M196 151Q224 93 256 75" stroke="#698765" stroke-width="4" fill="none"/>
+<path fill="#86a57b" d="M131 124Q77 119 74 87Q115 89 131 124M163 107Q127 83 133 46Q164 65 163 107M208 137Q248 89 283 108Q261 138 208 137M189 115Q182 58 221 36Q223 76 189 115"/>
+<use href="#flower" transform="translate(95 61) rotate(-15)"/>
+<use href="#flower" transform="translate(168 43) scale(1.3)"/>
+<use href="#flower" transform="translate(252 73) scale(1.15)"/>
+<rect x="78" y="103" width="204" height="128" rx="5" fill="#fff9ee"/>
+<path d="M63 122L180 195L297 122V248Q297 255 290 255H70Q63 255 63 248Z" fill="#f3a5b6"/>
+<path d="M64 252L171 171Q180 164 189 171L296 252Q295 256 289 256H70Q65 256 64 252" fill="#ffc2ce"/>
+<g id="seal"><circle cx="180" cy="177" r="26" fill="#ac2a51"/><circle cx="180" cy="177" r="22" fill="#c83b60" stroke="#ed8193"/>
+<path d="M180 190C143 166 173 156 180 170C187 156 217 166 180 190" fill="#ffe1df"/></g>
+</g></svg>
+<button>Brief öffnen ♡</button>
+</section>
+<article hidden>
+<div class="heart">♥</div>
+<h1>Hey Paul,</h1>
+<p>manchmal passiert mir etwas Lustiges und mein erster Gedanke ist, dass ich es dir erzählen will.</p>
+<p>Ich mag es, wie wir über den größten Quatsch lachen können. Mit dir sind selbst ganz normale Tage besonders.</p>
+<p><em>Schön, dass es dich gibt. ♡</em></p>
+<button>Brief schließen</button>
+</article>
+</main>
+<script>
+const front=document.querySelector('section'), letter=document.querySelector('article');
+function showLetter(open){
+front.hidden=open;
+letter.hidden=!open;
+(open?letter:front).querySelector('button').focus({preventScroll:true});
+}
+front.querySelector('button').onclick=front.querySelector('svg').onclick=()=>showLetter(true);
+letter.querySelector('button').onclick=()=>showLetter(false);
+</script>
+</html>
