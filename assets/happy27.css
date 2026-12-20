@@ -144,3 +144,17 @@ body.front.site17 main.service :is(h1,h2,h3),.home26 h2{color:#204b38}
 body.front.site17 .quick18{background:#fffaf0;border-color:#d8c49b}
 body.site17.front footer{border-top:2px solid #c9a76a}
 @media(prefers-reduced-motion:reduce){body.site17.front:after,.mast27:after{animation:none}}
+
+/* Christmas premium refinement */
+body.site17.front:after{background-image:radial-gradient(circle,#fff 2px,#7a9c9940 2.5px,transparent 4px),radial-gradient(circle,#fff 1px,#7a9c9930 1.5px,transparent 3px),radial-gradient(circle,#fff 3px,#c3d6d644 4px,transparent 6px);background-size:113px 151px,71px 97px,211px 239px;animation:happySnow32 24s linear infinite}
+body.site17.front>header.mast27:after{height:13px;background:radial-gradient(ellipse at 10px 5px,#fff8cf 0 2px,#ffc96d 3px,transparent 8px),radial-gradient(ellipse at 31px 8px,#fff 0 1px,#ff8f7e 2px,transparent 7px),linear-gradient(transparent 2px,#bda66b 3px,transparent 4px);background-size:42px 13px;animation:happyLights32 3s ease-in-out infinite alternate}
+body.site17.front .christmas26{background:radial-gradient(ellipse at 85% 20%,#427b5e,transparent 60%),linear-gradient(120deg,#102c24,#194b39);border:1px solid #e0bd78;box-shadow:0 12px 30px #173c2928,inset 0 0 40px #d4ae6020}
+body.site17.front .christmas26 .ornament{filter:drop-shadow(0 0 12px #ffe2a477);animation:happyStar33 7s ease-in-out infinite}
+@keyframes happyStar33{0%,100%{transform:translateY(-50%) rotate(-12deg) scale(.95)}50%{transform:translateY(-56%) rotate(12deg) scale(1.06)}}
+body.site17.front .home26 .hello26{background:radial-gradient(ellipse at 0 100%,#c9e0cf,transparent 65%),linear-gradient(130deg,#fff8e9,#e6efe4)!important}
+body.site17.front .home26 .shot26{border:3px solid #d5b36c;box-sizing:border-box}
+body.site17.front .home26 .direct27 a{border:1px solid #e2d1ae;box-shadow:0 4px 12px #254a3512}
+body.site17.front .home26 .photos29 a{outline:1px solid #c9a76a;outline-offset:-1px}
+body.site17.front main.service :is(.parcelHero,.dpd-topic-header,.lead){box-shadow:0 8px 26px #244b3514;border:1px solid #d8c49b}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){body.site17.front :is(.links26>a,.choices>a,.direct27 a){transition:transform .22s ease,box-shadow .22s ease}body.site17.front :is(.links26>a,.choices>a,.direct27 a):hover{transform:translateY(-3px);box-shadow:0 9px 22px #254a3526}}
+@media(prefers-reduced-motion:reduce){body.site17.front:after,body.site17.front>header.mast27:after,body.site17.front .christmas26 .ornament{animation:none}}
