@@ -125,3 +125,22 @@ body.front.site17 main.service .parcelActions a{font-size:14px;padding-inline:10
 }
 .home26 .hello26 .copy26 h1 span{color:#c43d07}
 .head27 a:focus-visible,.direct27 a:focus-visible,.quick18 a:focus-visible{outline:3px solid #aa3707;outline-offset:2px}
+
+/* Christmas 2026 — public pages only */
+body.site17.front{--ink27:#18382d;--border27:#d8c49b;--paper27:#fffdf6;background:radial-gradient(ellipse at 0 0,#e1eee5,transparent 55%),linear-gradient(135deg,#fffaf0,#f1f5ee)!important}
+body.site17.front:after{content:"";position:fixed;inset:0;z-index:45;pointer-events:none;background-image:radial-gradient(circle,#fff 2px,#527b7838 2.5px,transparent 4px),radial-gradient(circle,#fff 1px,#527b7828 1.5px,transparent 3px),radial-gradient(circle,#fff 3px,transparent 4px);background-size:113px 151px,71px 97px,211px 239px;animation:happySnow32 19s linear infinite;opacity:.72}
+@keyframes happySnow32{to{background-position:113px 302px,-71px 194px,211px 478px}}
+body.site17.front>header.mast27{background:linear-gradient(110deg,#102f26,#21523e)!important;border-bottom:3px solid #d5b36c!important;box-shadow:0 5px 22px #143b2926}
+.mast27:after{content:"";display:block;height:9px;pointer-events:none;background:radial-gradient(ellipse at center,#ffe5a0 0 19%,#e4b85c88 28%,transparent 65%) 0 0/42px 9px repeat-x;animation:happyLights32 2.8s ease-in-out infinite alternate}
+@keyframes happyLights32{to{opacity:.48}}
+body.front .head27 a{color:#fff8e8!important}
+body.front .head27 .call27{background:#a52e3e!important;color:white!important;border:1px solid #e8bd80}
+body.site17.front .home26 .hello26{background:linear-gradient(135deg,#e4efe4,#fff2d6)!important;border:1px solid #d7bc82;border-radius:26px;box-shadow:0 12px 35px #244b3520}
+.home26 .hello26 .copy26 h1 span{color:#9e293b!important}
+.home26 .shelf29>div>div:before{background:radial-gradient(circle at 30% 20%,#fff5d5,var(--spot));box-shadow:0 0 0 2px #c9a76a55}
+body.front.site17 main.service :is(.hours-card,.hc-form-card,.jb-form-card,.dpd-card,.parcelLinks a,.choices a,.card,#feeForm,.parcelTools,.contact-quick a),.home26 .links26>a,.home26 #faq details{box-shadow:0 5px 18px #204a3310;border-color:#d8c49b!important}
+body.front.site17 main.service :is(.cta,button[type=submit],.btn),body.front.site17 main.service #feeForm button{background:#24533e;border-color:#24533e}
+body.front.site17 main.service :is(h1,h2,h3),.home26 h2{color:#204b38}
+body.front.site17 .quick18{background:#fffaf0;border-color:#d8c49b}
+body.site17.front footer{border-top:2px solid #c9a76a}
+@media(prefers-reduced-motion:reduce){body.site17.front:after,.mast27:after{animation:none}}
