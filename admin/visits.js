@@ -5,9 +5,19 @@ const KEY="sb_publishable_5NWg7hn7iNYqYx_Kvg9dQw_pNxquHJv";
 const el=id=>document.getElementById(id);
 
 let token='', offset=0, busy=false, version=0, last=''
+let selected='today', periods=null
+const filters=document.querySelectorAll('#ranges button')
+for(const button of filters)button.onclick=()=>{
+ selected=button.dataset.period
+ last=''
+ renderPeriod()
+}
 const pairing=location.hash==='#geraet'
 if(pairing)el('login-title').nextElementSibling.textContent='Melde dich an, um dieses Teamgerät freizugeben.'
 function showLogin(msg=''){
+ periods=null;selected='today'
+ for(const button of filters)button.querySelector('strong').textContent='–'
+ el('older').textContent='';el('rangeText').textContent=''
  version++;token='';pairSession=null;last='';busy=false
  el('list').replaceChildren();el('info').textContent=''
  el('setup20').reset();el('login-view').hidden=false
@@ -23,6 +33,7 @@ function showDashboard(){
 function tick(){
  const now=Date.now()+offset
  for(const t of el('list').querySelectorAll('time')){
+  if(selected!=='today')continue
   let s=Math.max(0,Math.floor((now-Date.parse(t.dateTime))/1000))
   const [n,unit]=s<60?[s,'Sekunde']:s<3600?[Math.floor(s/60),'Minute']:[Math.floor(s/3600),'Stunde']
   t.textContent=s?'vor '+n+' '+unit+(n===1?'':'n'):'gerade eben'
@@ -32,13 +43,27 @@ async function fetchStats(){
  if(busy||!token)return
  const mine=version;busy=true
  try{
- const r=await fetch(URL+'/rest/v1/rpc/eck_visit_list',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:'{}',cache:'no-store',signal:AbortSignal.timeout(10000)})
+ const r=await fetch(URL+'/rest/v1/rpc/eck_visit_periods',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:'{}',cache:'no-store',signal:AbortSignal.timeout(10000)})
  if(mine!==version)return
  if(r.status===403||r.status===401){showLogin('Bitte mit einem berechtigten Admin-Konto anmelden.');throw Error('Nicht berechtigt')}
  if(!r.ok)throw Error('Besuche sind momentan nicht abrufbar.')
  const data=await r.json()
  if(mine!==version)return
  offset=Date.parse(data.now)-Date.now()
+ periods=data.periods
+ renderPeriod()
+ }finally{if(mine===version)busy=false}
+}
+function renderPeriod(){
+ if(!periods)return
+ for(const button of filters){
+  const k=button.dataset.period, row=periods[k]
+  button.setAttribute('aria-pressed',String(k===selected))
+  button.querySelector('strong').textContent=(row.count+row.older).toLocaleString('de-DE')
+ }
+ const data=periods[selected]
+ el('rangeText').textContent=selected==='month'?'Aufrufe seit Monatsbeginn · täglich 00:00 bis 00:00 Uhr':'Seitenaufrufe · 00:00 bis 00:00 Uhr · deutsche Zeit'
+ el('older').textContent=[data.older?data.older+' frühere Aufrufe sind nur in der Summe enthalten.':'',data.count>500?'Die Liste zeigt die neuesten 500 Aufrufe.':''].filter(Boolean).join(' ')
  const key=JSON.stringify(data.visits)
  if(last!==key){
  const nodes=data.visits.map(v=>{
@@ -46,13 +71,13 @@ async function fetchStats(){
  name.textContent=v.name||'User '+v.id
  if(v.name)name.className='known'
  time.dateTime=v.at;time.title=new Date(v.at).toLocaleString('de-DE',{timeZone:'Europe/Berlin'})
+ if(selected!=='today')time.textContent=new Date(v.at).toLocaleString('de-DE',{timeZone:'Europe/Berlin',...(selected==='month'?{weekday:'short',day:'2-digit',month:'2-digit'}:{}),hour:'2-digit',minute:'2-digit',second:'2-digit'})+' Uhr'
  li.append(name,time);return li
  })
  el('list').replaceChildren(...nodes);last=key
  }
- el('info').textContent=data.visits.length?'Live · Aktualisierung alle 5 Sekunden':'Noch keine Besuche in den letzten 24 Stunden.'
+ el('info').textContent=data.visits.length?'Live · Aktualisierung alle 5 Sekunden':(data.older?'Keine Einzelbesuche verfügbar.':'Keine Aufrufe in diesem Zeitraum.')
  tick()
- }finally{if(mine===version)busy=false}
 }
 function refresh(){
  if(token&&!pairing&&!document.hidden&&!el('dashboard-view').hidden)fetchStats().catch(()=>{if(token)el('info').textContent='Verbindung unterbrochen. Neuer Versuch in 5 Sekunden.'})

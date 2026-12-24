@@ -14,7 +14,7 @@
   
   
   
-  <link rel="stylesheet" href="./visits.css?v=1"><script defer src="./visits.js?v=1"></script></head>
+  <link rel="stylesheet" href="./visits.css?v=2"><script defer src="./visits.js?v=2"></script></head>
 <body><a class="he-admin-skip" href="#main">Zum Inhalt springen</a>
   <div class="page-shell">
     <header class="topbar">
@@ -61,9 +61,13 @@
       
 <section id="dashboard-view" hidden>
 <div class="commands"><h1>Letzte Besuche</h1><button id="logout">Abmelden</button></div>
-<section id="feed"><p>Neueste zuerst · letzte 24 Stunden · bis zu 500 Aufrufe</p>
+<section id="feed"><div id="ranges" role="group" aria-label="Zeitraum">
+<button data-period="today" aria-pressed="true">Heute<strong>–</strong></button>
+<button data-period="yesterday" aria-pressed="false">Gestern<strong>–</strong></button>
+<button data-period="month" aria-pressed="false">Dieser Monat<strong>–</strong></button>
+</div><p id="rangeText"></p><p id="older"></p>
 <p id="info" role="status"></p><ol id="list"></ol>
-<p>Jeder anonyme Seitenaufruf bekommt eine eigene Nummer. Mehrere Nummern können zur selben Person gehören. Profilnamen erscheinen nach Freigabe.</p></section>
+<p>Einzelansicht für die letzten 24 Stunden. Jeder anonyme Seitenaufruf bekommt eine eigene Nummer. Mehrere Nummern können zur selben Person gehören. Profilnamen erscheinen nach Freigabe.</p></section>
 <details id="pin20" hidden><summary>Live Orders · Gerät freigeben</summary>
 <form id="setup20"><span>Nur auf einem eigenen Teamgerät einrichten. Eine vorhandene PIN wird ersetzt.</span>
 <label>Neue PIN<input type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" required id="new20"></label>
