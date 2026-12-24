@@ -62,14 +62,12 @@ function grouped(rows){
  const groups=new Map()
  for(const v of rows){
   const path=paths[v.id],id=path?.group||v.id
-  if(!groups.has(id))groups.set(id,{...v,id,steps:[],pages:0,clicks:0})
+  if(!groups.has(id))groups.set(id,{...v,id,steps:[]})
   if(!path)continue
   const g=groups.get(id)
-  g.pages++
-  g.steps.push({at:v.at,label:'Seite · '+path.page.split('/').map(k=>labels[k]).join(' / ')})
+  g.steps.push({at:v.at,label:path.page.split('/').map(k=>labels[k]).join(' / ')})
   for(const click of path.clicks){
-   g.clicks++
-   g.steps.push({at:click.at,label:'Klick · '+labels[click.key]})
+   g.steps.push({at:click.at,action:true,label:'Klick auf '+labels[click.key]})
    if(Date.parse(click.at)>Date.parse(g.at))g.at=click.at
   }
  }
@@ -88,7 +86,6 @@ function renderPeriod(){
  const rows=grouped(data.visits)
  const key=JSON.stringify(rows)
  if(last!==key){
- const expanded=new Set([...el('list').querySelectorAll('details[open]')].map(d=>d.dataset.group))
  const nodes=rows.map(v=>{
  const li=document.createElement('li'),name=document.createElement('bdi'),time=document.createElement('time')
  name.textContent=v.name||'User '+v.id
@@ -97,17 +94,21 @@ function renderPeriod(){
  if(selected!=='today')time.textContent=new Date(v.at).toLocaleString('de-DE',{timeZone:'Europe/Berlin',...(selected==='month'?{weekday:'short',day:'2-digit',month:'2-digit'}:{}),hour:'2-digit',minute:'2-digit',second:'2-digit'})+' Uhr'
  if(!v.steps.length){li.append(name,time);return li}
  li.className='activity'
- const details=document.createElement('details'),summary=document.createElement('summary'),line=document.createElement('div'),desc=document.createElement('small'),steps=document.createElement('div')
- details.dataset.group=String(v.id);details.open=expanded.has(String(v.id))
+ const line=document.createElement('div'),steps=document.createElement('div')
  line.className='line';line.append(name,time)
- desc.textContent=v.pages+(v.pages===1?' Seite':' Seiten')+' · '+v.clicks+(v.clicks===1?' Klick':' Klicks')+' · Verlauf'
- summary.append(line,desc);steps.className='steps'
+ steps.className='steps'
  for(const event of v.steps.sort((a,b)=>Date.parse(a.at)-Date.parse(b.at))){
-  const item=document.createElement('div'),clock=document.createElement('span')
-  clock.textContent=fmt.format(new Date(event.at))
-  item.append(clock,event.label);steps.append(item)
+  const item=document.createElement('div')
+  if(v.steps.length===1)item.className='single'
+  else{
+   const clock=document.createElement('span')
+   clock.textContent=fmt.format(new Date(event.at))
+   item.append(clock)
+   if(event.action)item.className='action'
+  }
+  item.append(event.label);steps.append(item)
  }
- details.append(summary,steps);li.append(details);return li
+ li.append(line,steps);return li
  })
  el('list').replaceChildren(...nodes);last=key
  }
