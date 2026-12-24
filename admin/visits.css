@@ -1,0 +1,17 @@
+[hidden]{display:none!important}
+body{background:#f5f5fc;color:#191837;font-family:system-ui,sans-serif}
+.page-shell{max-width:980px;margin:auto;padding-inline:16px}
+#dashboard-view{max-width:720px;margin:32px auto}
+.commands,li{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.commands h1{font-size:clamp(23px,5vw,36px);letter-spacing:-.05em}
+#logout,#pin20 button,.login-card .primary-btn{background:#242049;color:white;border:0;padding:12px 16px;border-radius:14px;cursor:pointer;min-height:44px}
+#feed p{font-size:14px;color:#565774;line-height:1.55;margin:10px 0}
+#feed #info{color:#17614b;font-weight:650}
+#list{list-style:none;padding:0;border-radius:18px;background:white;box-shadow:0 3px 20px #211d4d0c;margin:18px 0}
+li{padding:18px 15px;border-bottom:1px solid #eeeef7;font-weight:700;font-size:15px}
+bdi{overflow-wrap:anywhere}
+.known{color:#4935ac}
+time{font-size:14px;font-weight:500;white-space:nowrap;color:#51526a;font-variant-numeric:tabular-nums}
+#pin20 form,#pin20 label{display:grid;gap:12px;margin:16px 0}
+#pin20 input{padding:14px}
+@media(max-width:400px){li{padding:16px 10px;font-size:14px}time{font-size:12px}.page-shell{padding-inline:10px}}
