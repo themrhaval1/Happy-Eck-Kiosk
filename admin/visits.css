@@ -23,3 +23,15 @@ time{font-size:14px;font-weight:500;white-space:nowrap;color:#51526a;font-varian
 #ranges [aria-pressed=true] strong{color:#ffcf60}
 #feed #older:empty{display:none}
 #list time{text-align:right;white-space:normal;flex-shrink:0;max-width:60%}
+
+#list .activity{display:block}
+.activity details{padding:0;border:0;margin:0}
+.activity summary{cursor:pointer;list-style:none;padding:0;display:block}
+.activity summary::-webkit-details-marker{display:none}
+.activity .line{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.activity small{display:block;color:#5546a5;font-size:13px;margin-top:6px;font-weight:600}
+.activity small:after{content:" ＋";float:right}
+.activity [open] small:after{content:" −"}
+.activity .steps{padding:10px 0 0;margin:10px 0 0;border-top:1px solid #e8e7f2}
+.activity .steps div{display:grid;grid-template-columns:74px 1fr;gap:6px;padding:7px 0;font-weight:500;font-size:14px}
+.steps span{color:#626381;font-variant-numeric:tabular-nums}

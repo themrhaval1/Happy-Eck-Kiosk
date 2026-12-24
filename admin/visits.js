@@ -15,7 +15,7 @@ for(const button of filters)button.onclick=()=>{
 const pairing=location.hash==='#geraet'
 if(pairing)el('login-title').nextElementSibling.textContent='Melde dich an, um dieses Teamgerät freizugeben.'
 function showLogin(msg=''){
- periods=null;selected='today'
+ periods=null;paths={};selected='today'
  for(const button of filters)button.querySelector('strong').textContent='–'
  el('older').textContent='';el('rangeText').textContent=''
  version++;token='';pairSession=null;last='';busy=false
@@ -43,7 +43,7 @@ async function fetchStats(){
  if(busy||!token)return
  const mine=version;busy=true
  try{
- const r=await fetch(URL+'/rest/v1/rpc/eck_visit_periods',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:'{}',cache:'no-store',signal:AbortSignal.timeout(10000)})
+ const r=await fetch(URL+'/rest/v1/rpc/eck_activity_periods',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:'{}',cache:'no-store',signal:AbortSignal.timeout(10000)})
  if(mine!==version)return
  if(r.status===403||r.status===401){showLogin('Bitte mit einem berechtigten Admin-Konto anmelden.');throw Error('Nicht berechtigt')}
  if(!r.ok)throw Error('Besuche sind momentan nicht abrufbar.')
@@ -51,8 +51,29 @@ async function fetchStats(){
  if(mine!==version)return
  offset=Date.parse(data.now)-Date.now()
  periods=data.periods
+ paths=data.paths||{}
  renderPeriod()
  }finally{if(mine===version)busy=false}
+}
+let paths={}
+const labels={home:'Startseite',bestellen:'Bestellen',kontakt:'Kontakt',jobs:'Jobs',gls:'GLS',dpd:'DPD',guthaben:'Guthaben',anfahrt:'Anfahrt',oeffnungszeiten:'Öffnungszeiten',liefergebiet:'Liefergebiet',whatsapp:'WhatsApp',lieferando:'Lieferando',wolt:'Wolt',telefon:'Anrufen',email:'E-Mail',google:'Google Maps',apple:'Apple Karten',instagram:'Instagram',tiktok:'TikTok',fotos:'Fotos',route:'Route',faq:'Häufige Fragen',abholen:'Abholen',versenden:'Versenden',retouren:'Retouren',sendungsverfolgung:'Sendungsverfolgung',bewertung:'Google-Bewertung',paketdienst:'Paketdienst'}
+const fmt=new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit',minute:'2-digit',second:'2-digit'})
+function grouped(rows){
+ const groups=new Map()
+ for(const v of rows){
+  const path=paths[v.id],id=path?.group||v.id
+  if(!groups.has(id))groups.set(id,{...v,id,steps:[],pages:0,clicks:0})
+  if(!path)continue
+  const g=groups.get(id)
+  g.pages++
+  g.steps.push({at:v.at,label:'Seite · '+path.page.split('/').map(k=>labels[k]).join(' / ')})
+  for(const click of path.clicks){
+   g.clicks++
+   g.steps.push({at:click.at,label:'Klick · '+labels[click.key]})
+   if(Date.parse(click.at)>Date.parse(g.at))g.at=click.at
+  }
+ }
+ return [...groups.values()].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at))
 }
 function renderPeriod(){
  if(!periods)return
@@ -64,15 +85,29 @@ function renderPeriod(){
  const data=periods[selected]
  el('rangeText').textContent=selected==='month'?'Aufrufe seit Monatsbeginn · täglich 00:00 bis 00:00 Uhr':'Seitenaufrufe · 00:00 bis 00:00 Uhr · deutsche Zeit'
  el('older').textContent=[data.older?data.older+' frühere Aufrufe sind nur in der Summe enthalten.':'',data.count>500?'Die Liste zeigt die neuesten 500 Aufrufe.':''].filter(Boolean).join(' ')
- const key=JSON.stringify(data.visits)
+ const rows=grouped(data.visits)
+ const key=JSON.stringify(rows)
  if(last!==key){
- const nodes=data.visits.map(v=>{
+ const expanded=new Set([...el('list').querySelectorAll('details[open]')].map(d=>d.dataset.group))
+ const nodes=rows.map(v=>{
  const li=document.createElement('li'),name=document.createElement('bdi'),time=document.createElement('time')
  name.textContent=v.name||'User '+v.id
  if(v.name)name.className='known'
  time.dateTime=v.at;time.title=new Date(v.at).toLocaleString('de-DE',{timeZone:'Europe/Berlin'})
  if(selected!=='today')time.textContent=new Date(v.at).toLocaleString('de-DE',{timeZone:'Europe/Berlin',...(selected==='month'?{weekday:'short',day:'2-digit',month:'2-digit'}:{}),hour:'2-digit',minute:'2-digit',second:'2-digit'})+' Uhr'
- li.append(name,time);return li
+ if(!v.steps.length){li.append(name,time);return li}
+ li.className='activity'
+ const details=document.createElement('details'),summary=document.createElement('summary'),line=document.createElement('div'),desc=document.createElement('small'),steps=document.createElement('div')
+ details.dataset.group=String(v.id);details.open=expanded.has(String(v.id))
+ line.className='line';line.append(name,time)
+ desc.textContent=v.pages+(v.pages===1?' Seite':' Seiten')+' · '+v.clicks+(v.clicks===1?' Klick':' Klicks')+' · Verlauf'
+ summary.append(line,desc);steps.className='steps'
+ for(const event of v.steps.sort((a,b)=>Date.parse(a.at)-Date.parse(b.at))){
+  const item=document.createElement('div'),clock=document.createElement('span')
+  clock.textContent=fmt.format(new Date(event.at))
+  item.append(clock,event.label);steps.append(item)
+ }
+ details.append(summary,steps);li.append(details);return li
  })
  el('list').replaceChildren(...nodes);last=key
  }
