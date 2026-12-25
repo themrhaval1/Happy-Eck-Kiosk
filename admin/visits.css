@@ -24,11 +24,23 @@ time{font-size:14px;font-weight:500;white-space:nowrap;color:#51526a;font-varian
 #feed #older:empty{display:none}
 #list time{text-align:right;white-space:normal;flex-shrink:0;max-width:60%}
 
-#list .activity{display:block}
 
-.activity .line{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.activity .steps{margin-top:8px;display:grid;gap:5px}
-.activity .steps div{display:grid;grid-template-columns:68px 1fr;gap:8px;padding:4px 0;font-weight:550;font-size:14px;overflow-wrap:anywhere}
-.activity .steps .action{color:#5546a5;font-weight:450}
-.activity .steps span{font-size:13px;font-variant-numeric:tabular-nums;color:#626381}
-.activity .steps .single{display:block;color:#5546a5}
+#list .activity{display:block;padding:0}
+#list .activity details{padding:0;margin:0;border:0;background:transparent}
+#list summary{cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto 12px;gap:12px;align-items:center;padding:15px 18px;list-style:none;border-radius:14px}
+#list summary::-webkit-details-marker{display:none}
+#list summary:after{content:'';width:7px;height:7px;border:solid #56479a;border-width:0 2px 2px 0;transform:rotate(45deg);margin-bottom:4px}
+#list details[open] summary:after{transform:rotate(225deg);margin:4px 0 0}
+#list summary:hover,#list details[open] summary{background:#f1effe}
+#list summary:focus-visible{outline:2px solid #6250bb;outline-offset:-2px}
+#list summary time{max-width:125px;font-size:13px;font-variant-numeric:tabular-nums}
+#list summary small{display:block;margin-top:4px;font-size:13px;font-weight:500;color:#625f78}
+#list .steps{padding:10px 18px 16px}
+#list .steps div{display:grid;grid-template-columns:65px 12px 1fr;gap:8px;align-items:baseline;padding:8px 0;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+#list .steps span{grid-row:1;grid-column:1;font-size:13px;font-variant-numeric:tabular-nums;color:#65617c;font-weight:450}
+#list .steps div:before{content:'';grid-column:2;grid-row:1;width:8px;height:8px;border-radius:50%;background:#5948ad}
+#list .steps div.action:before{background:#edb137}
+#list .steps div.action{font-weight:450}
+@media(max-width:400px){#list summary{padding:14px 12px;gap:8px}#list summary time{max-width:104px}#list .steps{padding-inline:12px}}
+
+body .topbar{background:#1b193c;border-radius:0 0 16px 16px}

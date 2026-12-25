@@ -1,0 +1,37 @@
+html:has(#privacy36[open]){overflow:hidden}
+#privacy36{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(450px,calc(100vw - 28px));max-width:none;max-height:90dvh;overflow:auto;background:white;color:#1b193c;border:0;border-radius:24px;padding:clamp(18px,5vw,30px);box-shadow:0 24px 80px #08052b55;text-align:left;font:15px/1.5 system-ui,sans-serif}
+#privacy36:not([open]){display:none}
+#privacy36::backdrop{background:#0e0b2aa6;backdrop-filter:blur(4px)}
+#privacy36 .p36-brand{display:flex;gap:9px;align-items:center;font-size:17px;font-weight:800;letter-spacing:-.04em}
+#privacy36 h2{color:#1b193c;font-size:clamp(23px,6vw,29px);letter-spacing:-.045em;line-height:1.15;margin:20px 0 10px}
+#privacy36 p{margin:8px 0;color:#504e68;font:inherit}
+#privacy36 details{border:0;padding:0;margin:6px 0 12px;background:transparent}
+#privacy36 summary,#privacy36 a{cursor:pointer;color:#493b96;font-size:14px;font-weight:650;padding:9px 0}
+#privacy36 .p36-buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#privacy36 button{appearance:none;min-height:48px;cursor:pointer;background:#27214e;color:white;font:650 14px system-ui;border:none;border-radius:13px;padding:10px 4px}
+#privacy36 button:hover{background:#483894}
+#privacy36 :focus-visible{outline:3px solid #aa81ff;outline-offset:2px}
+#privacy36-link{display:block;color:inherit;background:transparent;font:inherit;cursor:pointer;border:none;text-decoration:underline;padding:12px 0}
+@media(max-width:385px){#privacy36 .p36-buttons{grid-template-columns:1fr}}
+
+#privacy36 .p36-buttons button{display:flex!important;position:static!important;box-sizing:border-box!important;align-items:center!important;justify-content:center!important;flex-direction:row!important;gap:0!important;width:100%!important;max-width:none!important;height:auto!important;min-height:48px!important;margin:0!important;padding:10px 4px!important;white-space:normal!important;text-align:center!important;overflow:visible!important;text-indent:0!important}
+#privacy36 .p36-buttons button:before,#privacy36 .p36-buttons button:after{display:none!important}
+#privacy36-link{width:auto!important;max-width:100%!important;height:auto!important;position:static!important}
+
+#privacy36{inset:auto 0 28px;margin:0 auto;width:min(510px,calc(100vw - 32px));border-radius:26px;padding:26px;box-shadow:0 12px 55px #100f3344}
+#privacy36::backdrop{background:#100d302e;backdrop-filter:none}
+#privacy36 .p36-brand{gap:12px}
+#privacy36 .p36-brand span{background:#ffda80;color:#181632;width:40px;height:40px;display:grid;place-items:center;border-radius:14px}
+#privacy36 h2{font:750 22px/1.2 system-ui;letter-spacing:-.04em;margin:0;outline:none}
+#privacy36 p{margin:14px 0 0;color:#494961}
+#privacy36 details{margin:0 0 10px}
+#privacy36 summary{display:flex;align-items:center;gap:8px;list-style:none}
+#privacy36 summary::-webkit-details-marker{display:none}
+#privacy36 summary:after{content:'';width:6px;height:6px;transform:rotate(45deg);border:solid currentColor;border-width:0 1.6px 1.6px 0;margin-top:-3px}
+#privacy36 details[open] summary:after{transform:rotate(225deg);margin-top:3px}
+#privacy36 details p{font-size:14px;margin:0 0 10px}
+#privacy36 .p36-buttons{grid-template-columns:1fr 1fr;gap:8px}
+#privacy36 .p36-buttons button{font:650 clamp(13px,3.55vw,15px)/1.2 system-ui}
+#privacy36 h2:focus-visible{outline:none}
+@media(max-width:560px){#privacy36{inset:auto 0 0;width:100%;border:0;border-radius:25px 25px 0 0;padding:20px 20px calc(18px + env(safe-area-inset-bottom))}}
+@media(max-width:340px){#privacy36{padding-inline:14px}}

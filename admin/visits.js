@@ -86,6 +86,8 @@ function renderPeriod(){
  const rows=grouped(data.visits)
  const key=JSON.stringify(rows)
  if(last!==key){
+ const opened=new Set([...el('list').querySelectorAll('details[open]')].map(d=>d.dataset.visit))
+ const focused=document.activeElement?.closest('#list details')?.dataset.visit
  const nodes=rows.map(v=>{
  const li=document.createElement('li'),name=document.createElement('bdi'),time=document.createElement('time')
  name.textContent=v.name||'User '+v.id
@@ -94,23 +96,25 @@ function renderPeriod(){
  if(selected!=='today')time.textContent=new Date(v.at).toLocaleString('de-DE',{timeZone:'Europe/Berlin',...(selected==='month'?{weekday:'short',day:'2-digit',month:'2-digit'}:{}),hour:'2-digit',minute:'2-digit',second:'2-digit'})+' Uhr'
  if(!v.steps.length){li.append(name,time);return li}
  li.className='activity'
- const line=document.createElement('div'),steps=document.createElement('div')
- line.className='line';line.append(name,time)
+ const details=document.createElement('details'),summary=document.createElement('summary')
+ const identity=document.createElement('span'),entry=document.createElement('small'),steps=document.createElement('div')
+ details.dataset.visit=String(v.id)
+ details.open=opened.has(String(v.id))
+ const events=v.steps.sort((a,b)=>Date.parse(a.at)-Date.parse(b.at))
+ entry.textContent=events.find(e=>!e.action)?.label||'Besuch'
+ identity.append(name,entry)
+ summary.append(identity,time)
  steps.className='steps'
- for(const event of v.steps.sort((a,b)=>Date.parse(a.at)-Date.parse(b.at))){
-  const item=document.createElement('div')
-  if(v.steps.length===1)item.className='single'
-  else{
-   const clock=document.createElement('span')
-   clock.textContent=fmt.format(new Date(event.at))
-   item.append(clock)
-   if(event.action)item.className='action'
-  }
-  item.append(event.label);steps.append(item)
+ for(const event of events){
+  const item=document.createElement('div'),clock=document.createElement('span')
+  clock.textContent=fmt.format(new Date(event.at))
+  if(event.action)item.className='action'
+  item.append(clock,event.label);steps.append(item)
  }
- li.append(line,steps);return li
+ details.append(summary,steps);li.append(details);return li
  })
  el('list').replaceChildren(...nodes);last=key
+ if(focused)el('list').querySelector('details[data-visit="'+focused+'"] summary')?.focus({preventScroll:true})
  }
  el('info').textContent=data.visits.length?'Live · Aktualisierung alle 5 Sekunden':(data.older?'Keine Einzelbesuche verfügbar.':'Keine Aufrufe in diesem Zeitraum.')
  tick()
@@ -251,3 +255,4 @@ el('setup20').onsubmit=async e=>{
  finally{button.disabled=false}
 }
 })()
+
