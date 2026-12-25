@@ -8,7 +8,7 @@
  }
  function reveal(){const target=document.getElementById(location.hash.slice(1));if(target?.tagName==='DETAILS')target.open=true}
  reveal();window.addEventListener('hashchange',reveal);
- if(document.getElementById('dpd')&&Date.now()>=Date.parse('2026-12-19T00:00:00+01:00'))document.querySelector('#dpd small').textContent='Pakete & Retouren';
+ if(document.querySelector('#dpd small')&&Date.now()>=Date.parse('2026-12-19T00:00:00+01:00'))document.querySelector('#dpd small').textContent='Pakete & Retouren';
 })();
 (()=>{
  const modal=document.getElementById('eck-photo');
