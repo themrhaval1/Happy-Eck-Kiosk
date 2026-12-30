@@ -60,6 +60,17 @@
 </style>
 </head><body class="site17 front entrance"><a class="skip17" href="#main">Zum Inhalt</a><header class="mast27"><nav class="wrap head27" aria-label="Hauptnavigation"><a class="brand27" aria-label="Happy Eck Startseite" href="/"><img src="/assets/happy-eck.svg" width="48" height="48" alt="">Happy Eck</a><div class="items27"><a href="/bestellen.html" class="desk27">Bestellen</a><a href="/oeffnungszeiten.html" class="">Öffnungszeiten</a><a href="/gls.html" class="">GLS</a><a href="/dpd.html" class="">DPD</a><a href="/guthaben.html" class="">Guthaben</a><a href="/anfahrt/" class="desk27">Anfahrt</a><a href="/jobs.html" class="">Jobs</a><a href="/kontakt.html" class="desk27">Kontakt</a></div><a href="/liefergebiet.html" class="zone27">Liefergebiet</a><a class="call27" href="tel:+4917661020308" aria-label="Kiosk anrufen"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 3h4l2 5-3 2q2 5 7 7l2-3 5 2v4q0 2-4 1Q4 18 3 6q0-3 1-3Z"/></svg>Anrufen</a></nav></header>
 <main id="main" tabindex="-1" class="wrap home26">
+<aside class="comet27" hidden aria-label="Silvesterangebot">
+ <div class="deal27">
+  <div class="tag27">Silvesterangebot</div>
+  <div class="title27">Feuerwerk</div>
+  <div class="names27">COMET · Space Rockets &amp; Grand Spectacle</div>
+  <div class="prices27"><div>1 Paket<span class="amount27">20 €</span></div><div>3 Pakete<span class="amount27">55 €</span></div></div>
+  <div class="note27">Bis 31.12. im Kiosk · Ab 18 Jahren</div>
+ </div>
+ <div class="photo27" role="img" aria-label="Die beiden COMET-Raketensortimente"></div>
+</aside>
+
 <aside class="year" hidden><small>HAPPY ECK · HAMM</small><strong><span>Guten Rutsch ins Jahr</span> <b>2027!</b></strong><div class="sky" aria-hidden="true"><svg viewBox="0 0 120 110" fill="none">
 <g class="rocket"><g transform="translate(60 48) rotate(14)">
 <path d="M0 9v35" stroke="currentColor" stroke-dasharray="14 3 4 4 1 4"/>
@@ -132,5 +143,20 @@
         <p>Wenn du uns per E-Mail, Telefon oder WhatsApp kontaktierst, werden die übermittelten Angaben zur Bearbeitung deiner Anfrage verarbeitet. Bei Links zu externen Diensten gelten deren Datenschutzhinweise.</p>
         <p>Du hast im Rahmen der gesetzlichen Voraussetzungen Rechte auf Auskunft, Berichtigung, Löschung, Einschränkung und Widerspruch sowie ein Beschwerderecht bei der zuständigen Datenschutzaufsicht.</p>
       </details></div></footer>
-<script type="module" src="/assets/opening-hours.mjs?v=26"></script></body></html>
+<script type="module" src="/assets/opening-hours.mjs?v=26"></script><script>
+(()=>{
+ const offer=document.querySelector('.comet27')
+ const end=Date.parse('2027-01-01T00:00:00+01:00')
+ if(Date.now()>=end)return
+ const styles=document.createElement('link')
+ styles.rel='stylesheet'
+ styles.href='/assets/comet27.css'
+ function sync(){offer.hidden=Date.now()>=end}
+ styles.onload=sync
+ document.head.append(styles)
+ setTimeout(sync,end-Date.now())
+ document.addEventListener('visibilitychange',sync)
+})()
+</script>
+</body></html>
 
