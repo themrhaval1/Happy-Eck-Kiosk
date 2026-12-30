@@ -173,10 +173,30 @@
   canvas.setAttribute('aria-hidden','true')
   document.body.append(canvas)
   const R=Math.min(w*.48,h*.50,510),gold='#ffcd68'
-  const sparks=Array.from({length:165},(_,i)=>{
-   const a=i*2.39996,r=R*(.38+Math.random()*.67)
-   return [Math.cos(a)*r,Math.sin(a)*r*.79,[gold,'#ff9348','#fff5cb','#d2adff',gold][i%5],Math.random()]
+  const glow=document.createElement('canvas')
+  glow.width=glow.height=96
+  const brush=glow.getContext('2d'),halo=brush.createRadialGradient(48,48,0,48,48,48)
+  ;['#fffbd9','#ffce6890','#ff963c32','#ff731300'].forEach((color,i)=>halo.addColorStop([0,.12,.38,1][i],color))
+  brush.fillStyle=halo;brush.fillRect(0,0,96,96)
+  function light(px,py,r){g.drawImage(glow,px-r,py-r,r*2,r*2)}
+  function star(px,py,r){
+   light(px,py,r*1.6)
+   g.fillStyle='#fff9de';g.beginPath()
+   for(let i=0;i<8;i++){
+    const a=i*Math.PI/4,z=i%2?r*.13:r
+    g.lineTo(px+Math.cos(a)*z,py+Math.sin(a)*z*1.28)
+   }
+   g.closePath();g.fill()
+  }
+  const sparks=Array.from({length:196},(_,i)=>{
+   const a=i*2.39996,j=Math.random(),ring=i%4
+   const r=R*([1,.80,.57,.98][ring]+j*.09)
+   return [Math.cos(a)*r,Math.sin(a)*r*.76,[gold,'#ff994a','#e0bdff','#fff2bc'][ring],j,ring]
   })
+  const dust=Array.from({length:54},()=>[Math.random()*w,Math.random()*h,Math.random()])
+  function flight(p){
+   return [x-R*(.38*p+.19*Math.sin(Math.PI*p)),y+(h-y)*p]
+  }
   let audio,burst=false
   function arm(){
    try{
@@ -214,25 +234,55 @@
    if(!canvas.isConnected||t>=1580||document.hidden){stop();return}
    canvas.style.opacity=Math.min(1,t/80,(1580-t)/300)
    g.clearRect(0,0,w,h);g.lineCap='round'
+   for(const [a,b,j] of dust){
+    g.globalAlpha=.35+.24*Math.sin(j*40+t*.005)
+    light(a,b-j*t*.045,2+5*j)
+   }
+   g.globalAlpha=1
    if(u<0){
-    const p=(1-t/430)**1.55,ax=x-p*R*.28,ay=y+(h-y)*p
-    for(let i=1;i<=55;i++){
-     g.globalAlpha=(1-i/56)**2
-     const a=ax-i*.43+Math.sin(i*8+t*.04)*i*.12
-     line(a,ay+i*2,a,ay+i*2+4,i%3?gold:'#fff',i<12?3:1.6)
+    const p=(1-t/430)**1.55,[ax,ay]=flight(p)
+    g.globalCompositeOperation='lighter'
+    for(let i=1;i<=64;i++){
+     const [a,b]=flight(p+i*.006),[q,z]=flight(p+(i-1)*.006)
+     g.globalAlpha=(1-i/65)**2
+     line(q,z,a,b,gold,3)
+     const dx=Math.sin(i*28+t*.022)*i*.32
+     line(a+dx,b,a+dx,b+3,i%3?gold:'#fff',1.7)
+     if(i%6===0)light(a,b,13)
     }
-    g.globalAlpha=1;g.save();g.translate(ax,ay);g.rotate(.21)
+    g.globalAlpha=1;light(ax,ay,36)
+    g.globalCompositeOperation='source-over'
+    g.save();g.translate(ax,ay);g.rotate(Math.atan(R*(.38+.19*Math.PI*Math.cos(Math.PI*p))/(h-y)))
     g.fillStyle=gold;g.fillRect(-4,-9,8,21)
     g.fillStyle='#fff';g.fillRect(-4,-3,8,4)
     g.beginPath();g.moveTo(-7,-8);g.lineTo(0,-21);g.lineTo(7,-8);g.fill();g.restore()
    }else{
     if(!burst){burst=true;if(u<.16)boom();else window.removeEventListener('click',arm)}
-    const s=1-Math.exp(-5*u),fall=R*.31*u*u
     g.globalCompositeOperation='lighter'
-    for(const [a,b,color,j] of sparks){
-     const tail=Math.max(0,s-.18*Math.exp(-3*u)-.007)
-     g.globalAlpha=Math.max(0,1-u*(.72+j*.5))*(.8+.2*Math.sin(28*u+j*60))
-     line(x+a*tail,y+b*tail+fall-4*u,x+a*s,y+b*s+fall,color,1+j*1.9)
+    g.globalAlpha=.72*Math.exp(-7*u)
+    light(x,y,R*.88)
+    for(const [a,b,color,j,ring] of sparks){
+     const age=u-(ring===2?.115:0)-j*.032
+     if(age<=0)continue
+     const s=1-Math.exp(-5*age),fall=R*.31*age*age
+     const tail=Math.max(0,s-.19*Math.exp(-3.7*age)-.005)
+     const px=x+a*s,py=y+b*s+fall
+     g.globalAlpha=Math.max(0,1-age*(.64+j*.54))*(.8+.2*Math.sin(28*age+j*60))
+     line(x+a*tail,y+b*tail+fall-5*age,px,py,color,1+j*1.5)
+     if(ring!==2)light(px,py,4+j*6)
+     if(j>.91)star(px,py,3+4*j)
+    }
+    for(const [side,delay] of [[-1,.21],[1,.34]]){
+     const age=u-delay
+     if(age<0)continue
+     const cx=x+R*.68*side,cy=y-Math.min(y*.49,R*.47),r=R*.32*(1-Math.exp(-6*age))
+     g.globalAlpha=Math.max(0,1-age*1.45)
+     for(let k=0;k<32;k++){
+      const len=r*(k%2?1:.64),a=Math.PI*k/16
+      const dx=Math.cos(a)*len,dy=Math.sin(a)*len
+      line(cx+.78*dx,cy+.78*dy,cx+dx,cy+dy,side<0?'#ffc87b':'#dfbaff',1.6)
+      light(cx+dx,cy+dy,5)
+     }
     }
     g.globalCompositeOperation='source-over';g.globalAlpha=1
     const size=Math.min(84,w*.094,y*.35)
@@ -245,6 +295,21 @@
     g.shadowColor='#130e28';g.shadowBlur=16;g.lineJoin='round'
     g.strokeStyle='#19112f';g.lineWidth=size*.12;g.fillStyle=ink
     g.strokeText('Happy Eck Kiosk',0,0,w*.86);g.fillText('Happy Eck Kiosk',0,0,w*.86)
+    const span=Math.min(w*.86,g.measureText('Happy Eck Kiosk').width)
+    const sweep=(u-.16)/.68
+    if(sweep>0&&sweep<1){
+     const cx=span*(sweep-.5)
+     const shine=g.createLinearGradient(cx-size*.65,0,cx+size*.65,size*.4)
+     shine.addColorStop(0,'#ffffff00');shine.addColorStop(.5,'#ffffffee');shine.addColorStop(1,'#ffffff00')
+     g.shadowBlur=0;g.fillStyle=shine;g.fillText('Happy Eck Kiosk',0,0,w*.86)
+    }
+    const length=span*.43*(1-Math.exp(-7*u))
+    g.shadowBlur=0
+    const rail=g.createLinearGradient(-length-1,0,length+1,0)
+    rail.addColorStop(0,'#ffcb6400');rail.addColorStop(.5,'#fff2bb');rail.addColorStop(1,'#ffcb6400')
+    line(-length,size*.73,length,size*.73,rail,1.5)
+    star(0,size*.73,size*.11)
+    if(u>.46)star(span*.47,-size*.34,size*.22*Math.sin(Math.min(1,(u-.46)/.64)*Math.PI))
     g.restore()
    }
    requestAnimationFrame(frame)
