@@ -169,7 +169,7 @@
   if(!g)return
   const d=Math.min(devicePixelRatio||1,2,2200/Math.max(w,h))
   canvas.width=w*d;canvas.height=h*d;g.scale(d,d)
-  canvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:2147483646;pointer-events:none;background:radial-gradient(ellipse at 50% '+y+'px,#2a164d,#100a28fc 54%,#09091af5)'
+  canvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:2147483646;pointer-events:none;background:radial-gradient(ellipse at 50% '+y+'px,#281443,#100929 54%,#060715)'
   canvas.setAttribute('aria-hidden','true')
   document.body.append(canvas)
   const R=Math.min(w*.48,h*.50,510),gold='#ffcd68'
@@ -194,6 +194,39 @@
    return [Math.cos(a)*r,Math.sin(a)*r*.76,[gold,'#ff994a','#e0bdff','#fff2bc'][ring],j,ring]
   })
   const dust=Array.from({length:54},()=>[Math.random()*w,Math.random()*h,Math.random()])
+  // Two light trails trace the name and meet in a single glint.
+  function flourish(age,size,span){
+   if(age<=0||age>1.12)return
+   const progress=Math.min(1,age/.63)
+   const head=1-(1-progress)**1.55
+   const rx=Math.min(w*.475,span*.55+size*.22),ry=Math.min(y*.76,size*1.14)
+   g.save();g.translate(x,y);g.globalCompositeOperation='lighter'
+   const fade=Math.min(1,age*9,Math.max(0,(1.12-age)/.36))
+   for(const side of [-1,1]){
+    let ax=0,ay=ry
+    for(let i=1;i<=72;i++){
+     const a=head*i*Math.PI/72,dx=Math.pow(Math.max(0,Math.sin(a)),.62)*rx*side,dy=Math.cos(a)*ry
+     const tail=(72-i)/72
+     g.globalAlpha=fade*(.2+.76*Math.exp(-tail*7))
+     line(ax,ay,dx,dy,'#ffde87',1.25)
+     if(i%2===0){
+      const offset=side*Math.sin(i*12.7)*size*.092
+      light(dx+offset,dy+size*.07*Math.cos(i*25.8),size*.072)
+     }
+     if(i%4===0)light(dx,dy,size*.19)
+     ax=dx;ay=dy
+    }
+    g.globalAlpha=fade
+    if(progress<1)star(ax,ay,size*.125)
+   }
+   if(progress===1){
+    const pulse=Math.exp(-9*(age-.63))
+    g.globalAlpha=fade
+    star(0,-ry,size*(.09+.18*pulse))
+    g.scale(1,.055);g.globalAlpha=fade*.72;light(0,-ry/.055,size*(.65+1.6*pulse))
+   }
+   g.restore()
+  }
   function flight(p){
    return [x-R*(.38*p+.19*Math.sin(Math.PI*p)),y+(h-y)*p]
   }
@@ -250,10 +283,17 @@
      line(a+dx,b,a+dx,b+3,i%3?gold:'#fff',1.7)
      if(i%6===0)light(a,b,13)
     }
-    g.globalAlpha=1;light(ax,ay,36)
+    g.globalAlpha=1;light(ax,ay,54)
+    for(let i=0;i<32;i++){
+     const u0=i/32,[a,b]=flight(p+u0*.29)
+     g.globalAlpha=(1-u0)*.84
+     const curl=Math.sin(u0*13-t*.016)*u0*24
+     light(a+curl,b,6);light(a-curl,b,5)
+    }
+    g.globalAlpha=1
     g.globalCompositeOperation='source-over'
     g.save();g.translate(ax,ay);g.rotate(Math.atan(R*(.38+.19*Math.PI*Math.cos(Math.PI*p))/(h-y)))
-    g.fillStyle=gold;g.fillRect(-4,-9,8,21)
+    g.fillStyle=gold;g.fillRect(-5,-10,10,23);g.fillStyle='#ff8055';g.fillRect(-5,5,10,5)
     g.fillStyle='#fff';g.fillRect(-4,-3,8,4)
     g.beginPath();g.moveTo(-7,-8);g.lineTo(0,-21);g.lineTo(7,-8);g.fill();g.restore()
    }else{
@@ -261,6 +301,9 @@
     g.globalCompositeOperation='lighter'
     g.globalAlpha=.72*Math.exp(-7*u)
     light(x,y,R*.88)
+    // Brief horizontal glow at ignition.
+    g.save();g.translate(x,y);g.scale(1,.055)
+    g.globalAlpha=.78*Math.exp(-11*u);light(0,0,R*1.3);g.restore()
     // Curved willow trails slow down and fall under gravity.
     for(let i=0;i<42;i++){
      const angle=i*2.39996,r=R*(.68+.33*Math.sin(13*i)**2)
@@ -314,7 +357,7 @@
       const dx=Math.cos(a)*len,dy=Math.sin(a)*len
       const ax=cx+dx,ay=cy+dy+R*.33*age*age
       const tail=.23+.47*Math.exp(-6*age)
-      g.globalAlpha=Math.max(0,1-age*1.12)
+      g.globalAlpha=Math.min(1,age*28)*Math.max(0,1-age*1.12)
       line(ax-tail*dx,ay-tail*dy,ax,ay,k%2?tone:'#ffe29f',1.8)
       light(ax,ay,6)
       if(k%6===1&&age>.2){
@@ -353,6 +396,11 @@
     g.font='900 '+size+'px Georgia,serif'
     const title='Happy Eck',span=g.measureText(title).width
     const scale=Math.min(1,w*.86/span)
+    g.restore()
+    flourish(u-.135,size,span*scale)
+    g.save();g.translate(x,y)
+    g.textAlign='center';g.textBaseline='middle'
+    g.font='900 '+size+'px Georgia,serif'
     g.scale(scale,scale)
     const ink=g.createLinearGradient(0,-size*.65,0,size*.28)
     ink.addColorStop(0,'#fff');ink.addColorStop(.44,'#fff6d6');ink.addColorStop(.76,'#ffd57b');ink.addColorStop(1,'#f6a442')
@@ -369,6 +417,7 @@
      g.globalAlpha=clamp(k*2)
      g.strokeStyle='#160c2a';g.lineWidth=size*.085
      g.strokeText(title[i],px,py)
+     g.fillStyle='#985022';g.fillText(title[i],px,py+size*.033)
      g.fillStyle=ink;g.fillText(title[i],px,py)
      if(Math.abs(cx-px)<size*1.35){g.fillStyle=shine;g.fillText(title[i],px,py)}
     }
