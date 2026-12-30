@@ -158,5 +158,101 @@
  document.addEventListener('visibilitychange',sync)
 })()
 </script>
+<script>
+(()=>{
+ if(location.hash||Date.now()>=Date.parse('2027-01-02T00:00:00+01:00')||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ function start(){
+  if(document.hidden)return
+  const w=innerWidth,h=innerHeight,x=w/2,y=Math.min(h*.42,(document.querySelector('#privacy36[open]')?.getBoundingClientRect().top??h)*.52)
+  if(y<55)return
+  const canvas=document.createElement('canvas'),g=canvas.getContext('2d')
+  if(!g)return
+  const d=Math.min(devicePixelRatio||1,2,2200/Math.max(w,h))
+  canvas.width=w*d;canvas.height=h*d;g.scale(d,d)
+  canvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:2147483646;pointer-events:none;background:radial-gradient(ellipse at 50% '+y+'px,#100b2bf7,#15112ee0 54%,#100e2780)'
+  canvas.setAttribute('aria-hidden','true')
+  document.body.append(canvas)
+  const R=Math.min(w*.48,h*.50,510),gold='#ffcd68'
+  const sparks=Array.from({length:165},(_,i)=>{
+   const a=i*2.39996,r=R*(.38+Math.random()*.67)
+   return [Math.cos(a)*r,Math.sin(a)*r*.79,[gold,'#ff9348','#fff5cb','#d2adff',gold][i%5],Math.random()]
+  })
+  let audio,burst=false
+  function arm(){
+   try{
+    if(!audio)audio=new AudioContext()
+    if(audio.state==='suspended'&&navigator.userActivation?.isActive)audio.resume().catch(()=>{})
+   }catch{}
+  }
+  arm()
+  window.addEventListener('click',arm,{once:true})
+  function boom(){
+   window.removeEventListener('click',arm)
+   if(audio?.state!=='running')return
+   const rate=audio.sampleRate,b=audio.createBuffer(1,Math.floor(rate*.46),rate),v=b.getChannelData(0)
+   let low=0
+   for(let i=0;i<v.length;i++){
+    const t=i/rate,n=Math.random()*2-1
+    low=.9*low+.1*n
+    v[i]=.15*n*Math.exp(-62*t)+(.42*low+.18*Math.sin(6.283*(61*t+2.6*(1-Math.exp(-34*t)))))*Math.exp(-10*t)
+   }
+   const src=audio.createBufferSource()
+   src.buffer=b;src.connect(audio.destination);src.start()
+  }
+  function stop(){
+   canvas.remove();window.removeEventListener('click',arm)
+   window.removeEventListener('pagehide',stop)
+   if(audio&&audio.state!=='closed')audio.close().catch(()=>{})
+  }
+  window.addEventListener('pagehide',stop)
+  const begin=performance.now()
+  function line(a,b,c,e,color,size){
+   g.beginPath();g.moveTo(a,b);g.lineTo(c,e);g.strokeStyle=color;g.lineWidth=size;g.stroke()
+  }
+  function frame(now){
+   const t=Math.max(0,now-begin),u=(t-430)/1000
+   if(!canvas.isConnected||t>=1580||document.hidden){stop();return}
+   canvas.style.opacity=Math.min(1,t/80,(1580-t)/300)
+   g.clearRect(0,0,w,h);g.lineCap='round'
+   if(u<0){
+    const p=(1-t/430)**1.55,ax=x-p*R*.28,ay=y+(h-y)*p
+    for(let i=1;i<=55;i++){
+     g.globalAlpha=(1-i/56)**2
+     const a=ax-i*.43+Math.sin(i*8+t*.04)*i*.12
+     line(a,ay+i*2,a,ay+i*2+4,i%3?gold:'#fff',i<12?3:1.6)
+    }
+    g.globalAlpha=1;g.save();g.translate(ax,ay);g.rotate(.21)
+    g.fillStyle=gold;g.fillRect(-4,-9,8,21)
+    g.fillStyle='#fff';g.fillRect(-4,-3,8,4)
+    g.beginPath();g.moveTo(-7,-8);g.lineTo(0,-21);g.lineTo(7,-8);g.fill();g.restore()
+   }else{
+    if(!burst){burst=true;if(u<.16)boom();else window.removeEventListener('click',arm)}
+    const s=1-Math.exp(-5*u),fall=R*.31*u*u
+    g.globalCompositeOperation='lighter'
+    for(const [a,b,color,j] of sparks){
+     const tail=Math.max(0,s-.18*Math.exp(-3*u)-.007)
+     g.globalAlpha=Math.max(0,1-u*(.72+j*.5))*(.8+.2*Math.sin(28*u+j*60))
+     line(x+a*tail,y+b*tail+fall-4*u,x+a*s,y+b*s+fall,color,1+j*1.9)
+    }
+    g.globalCompositeOperation='source-over';g.globalAlpha=1
+    const size=Math.min(84,w*.094,y*.35)
+    g.save();g.translate(x,y)
+    const zoom=1-.39*Math.exp(-17*u)*Math.cos(18*u)
+    g.scale(zoom,zoom)
+    g.font='900 '+size+'px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle'
+    const ink=g.createLinearGradient(0,-size*.5,0,size*.48)
+    ink.addColorStop(0,'#fff');ink.addColorStop(.52,'#ffe7a4');ink.addColorStop(1,'#ffb438')
+    g.shadowColor='#130e28';g.shadowBlur=16;g.lineJoin='round'
+    g.strokeStyle='#19112f';g.lineWidth=size*.12;g.fillStyle=ink
+    g.strokeText('Happy Eck Kiosk',0,0,w*.86);g.fillText('Happy Eck Kiosk',0,0,w*.86)
+    g.restore()
+   }
+   requestAnimationFrame(frame)
+  }
+  requestAnimationFrame(frame)
+ }
+ document.addEventListener('DOMContentLoaded',start,{once:true})
+})()
+</script>
 </body></html>
 
