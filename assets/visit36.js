@@ -83,10 +83,10 @@ const KEY="sb_publishable_5NWg7hn7iNYqYx_Kvg9dQw_pNxquHJv";
  panel.setAttribute('aria-labelledby','privacy36-title')
  panel.innerHTML=`
  <div class="p36-brand"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 018 0v3M12 14v3"/></svg></span><h2 id="privacy36-title" tabindex="-1" autofocus>Datenschutz</h2></div>
- <p>Dürfen wir deine Seitenaufrufe und Klicks auswerten, um Happy Eck zu verbessern?${signed?' Dein Profilname wird dabei für unser Team sichtbar.':''}</p>
+ <p>Dürfen wir auswerten, wie du unsere Website nutzt, um sie zu verbessern?${signed?' Dein Profilname wird dabei für unser Team sichtbar.':''}</p>
  <details><summary>Mehr erfahren</summary>
- <p>Nur mit deiner Zustimmung verbinden wir Seitenaufrufe und ausgewählte Klicks in diesem Tab über eine zufällige Nummer. Unser Team sieht den Verlauf mit Uhrzeit für bis zu 24 Stunden. Zusammengefasste Zahlen bleiben erhalten. Wir erfassen keine Eingaben oder Nachrichten für die Statistik.</p>
  <p>Deine Auswahl gilt für diesen Tab. Du kannst sie unten unter „Datenschutzeinstellungen“ jederzeit ändern.</p>
+ <p>Nur mit deiner Zustimmung verbinden wir Seitenaufrufe und ausgewählte Klicks in diesem Tab über eine zufällige Nummer. Unser Team sieht den Verlauf mit Uhrzeit für bis zu 24 Stunden. Zusammengefasste Zahlen bleiben erhalten. Wir erfassen keine Eingaben oder Nachrichten für die Statistik.</p>
  <a href="/#datenschutz" target="_blank" rel="noopener noreferrer">Datenschutzhinweise ansehen ↗</a></details>
  <div class="p36-buttons"><button type="button" value="no">Alle ablehnen</button><button type="button" value="yes">Alle akzeptieren</button></div>`
  link.type='button';link.id='privacy36-link';link.textContent='Datenschutzeinstellungen'
