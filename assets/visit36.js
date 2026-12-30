@@ -80,32 +80,128 @@ const KEY="sb_publishable_5NWg7hn7iNYqYx_Kvg9dQw_pNxquHJv";
  }
  const panel=document.createElement('dialog'),link=document.createElement('button')
  panel.id='privacy36'
- panel.setAttribute('aria-labelledby','privacy36-title')
- panel.innerHTML=`
- <div class="p36-brand"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 018 0v3M12 14v3"/></svg></span><h2 id="privacy36-title" tabindex="-1" autofocus>Datenschutz</h2></div>
- <p>Dürfen wir auswerten, wie du unsere Website nutzt, um sie zu verbessern?${signed?' Dein Profilname wird dabei für unser Team sichtbar.':''}</p>
- <details><summary>Mehr erfahren</summary>
- <p>Deine Auswahl gilt für diesen Tab. Du kannst sie unten unter „Datenschutzeinstellungen“ jederzeit ändern.</p>
- <p>Nur mit deiner Zustimmung verbinden wir Seitenaufrufe und ausgewählte Klicks in diesem Tab über eine zufällige Nummer. Unser Team sieht den Verlauf mit Uhrzeit für bis zu 24 Stunden. Zusammengefasste Zahlen bleiben erhalten. Wir erfassen keine Eingaben oder Nachrichten für die Statistik.</p>
- <a href="/#datenschutz" target="_blank" rel="noopener noreferrer">Datenschutzhinweise ansehen ↗</a></details>
- <div class="p36-buttons"><button type="button" value="no">Alle ablehnen</button><button type="button" value="yes">Alle akzeptieren</button></div>`
+ panel.setAttribute('aria-label','Cookies und Datenschutz')
+ panel.style.cssText='inset:auto 0 0;width:100%;margin:0;max-height:100dvh;padding:0;border-radius:0;background:#000;color:white;box-shadow:0 -10px 38px #0002'
+ const backdrop=document.createElement('style')
+ backdrop.textContent='dialog#privacy36::backdrop{background:transparent;backdrop-filter:none}'
+ document.head.append(backdrop)
+ const root=panel.appendChild(document.createElement('div')).attachShadow({mode:'open'})
+ const policy='<a href="/#datenschutz" target="_blank" rel="noopener noreferrer">Datenschutzhinweise</a>'
+ const nameNote=signed?' Unser Team sieht dabei auch deinen Profilnamen.':''
+ const categories=[
+  ['Notwendige Cookies','Damit speichern wir deine Auswahl für diesen Tab. Auch die Anmeldung und der Warenkorb benötigen Speicherplatz im Browser.'],
+  ['Analyse-Cookies','Wir verknüpfen Seitenaufrufe und ausgewählte Klicks über eine zufällige Nummer in diesem Tab. Unser Team sieht den Verlauf mit Uhrzeit bis zu 24 Stunden.'+nameNote+' Zusammengefasste Zahlen bleiben erhalten. Eingaben und Nachrichten zählen wir nicht mit.'],
+  ['Werbe-Cookies','Wir verwenden derzeit keine Werbe-Cookies. Deine Auswahl wird nur für diesen Tab gespeichert.']
+ ]
+ root.innerHTML=`
+ <style>
+ :host{display:block;color:white;text-align:left;font:400 14px/1.2 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;letter-spacing:normal}
+ *{box-sizing:border-box}
+ [hidden]{display:none!important}
+ button{background:white;color:black;border:0;border-radius:99px;cursor:pointer;line-height:1.15;font-family:inherit;font-weight:700;font-size:14px;letter-spacing:-.35px;padding:7px 18px;min-height:32px}
+ button:active{opacity:.8}
+ :focus-visible{outline:2px solid #9adb7c;outline-offset:3px}
+ a{color:inherit;text-underline-offset:2px}
+ p{margin:0;font-weight:300;color:#eee}
+ .bar,.sheet{margin:auto;padding:16px 16px calc(22px + env(safe-area-inset-bottom))}
+ .bar{max-width:760px}
+ .actions,header,.row,.end{display:flex;align-items:center}
+ .actions,header{justify-content:space-between}
+ .actions{max-width:470px;margin:auto}
+ .bar p{margin:9px auto 0;text-align:center;font-size:clamp(11px,1.3vw,13px);line-height:1.2}
+ .gear{display:grid;place-items:center;width:32px;padding:0}
+ .sheet{max-width:640px;display:flex;flex-direction:column;max-height:93dvh;padding-top:24px}
+ header{margin:0 0 12px 8px}
+ h2{margin:0;font-size:20px;letter-spacing:-.4px}
+ .close,.label{background:none;color:white;padding:0}
+ .close{font-size:29px;font-weight:300;line-height:1;width:32px}
+ .scroll{overflow:auto;overscroll-behavior:contain}
+ .scroll>p{margin:0 8px 24px;line-height:1.18}
+ .box{background:#27272a;border-radius:10px 10px 0 0;padding:16px clamp(12px,5.58vw,24px) 42px}
+ section{border-bottom:2px solid #48494b;padding:13px 0}
+ .row{gap:4px}
+ .label{display:flex;align-items:center;text-align:left;gap:12px;flex:1;min-width:0}
+ .label:before{content:'+';display:grid;place-items:center;border:1px solid;border-radius:50%;font:300 21px/1 Arial;flex:none;width:22px;height:22px}
+ .label[aria-expanded=true]:before{content:'−'}
+ small{display:inline-block;font-size:10px;font-weight:400;color:#83ce77;margin-left:4px}
+ section p{margin:4px 0 4px 36px;font-size:12.5px;line-height:1.3;font-weight:400}
+ [role=switch]{background:#555;border:2px solid #eee;width:48px;min-height:24px;height:24px;padding:1px;flex:none}
+ [role=switch]:before{content:'';display:grid;place-items:center;background:white;width:18px;height:18px;border-radius:50%}
+ [aria-checked=true]{background:linear-gradient(90deg,#91cc69,#3da04c)}
+ [aria-checked=true]:before{content:'✓';margin-left:auto;font-size:12px}
+ button:disabled{opacity:.33;cursor:default}
+ .end{justify-content:flex-end;gap:8px;padding-top:24px}
+ @media(max-width:390px){button{padding-inline:12px;font-size:13px}.label{gap:7px}.box{padding-inline:12px}section p{margin-left:31px}}
+ @media(max-width:350px){.bar,.sheet{padding-inline:10px}button{padding-inline:9px;font-size:12px}}
+ </style>
+ <div class="bar">
+ <div class="actions">
+ <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="white" fill-rule="evenodd" d="M3 15A13.3 13.3 0 1 1 12 29Q15 23 9 22Q9 17 3 15 M10 10a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0 M17 7a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0 M22 13a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0 M14 16a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0 M19 22a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0"/></svg>
+ <button value="yes">Alle akzeptieren</button><button value="no">Ablehnen</button>
+ <button class="gear" aria-label="Cookie-Einstellungen"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.6 3 2 .9 2.8-1.3 2 3.5-2.3 2.1v3.6l2.3 2.1-2 3.5-2.8-1.3-2 .9-.6 3h-4l-.6-3-2-.9-2.8 1.3-2-3.5 2.3-2.1v-3.6L2.6 8.1l2-3.5 2.8 1.3 2-.9Z"/><circle cx="12" cy="12" r="3.1"/></svg></button>
+ </div>
+ <p>Happy Eck Kiosk speichert deine Auswahl in diesem Tab. Mit deiner Zustimmung werten wir Seitenaufrufe und Klicks aus, um die Website zu verbessern.${nameNote} Mehr dazu in unseren ${policy}.</p>
+ </div>
+ <div class="sheet" hidden>
+ <header><h2 tabindex="-1">Cookies</h2><button class="close" aria-label="Schließen">×</button></header>
+ <div class="scroll"><p>Happy Eck Kiosk nutzt den Browserspeicher für Grundfunktionen und mit deiner Zustimmung für Analysen.${nameNote} Du kannst deine Auswahl für diesen Tab jederzeit unter „Datenschutzeinstellungen“ ändern. Mehr dazu in unseren ${policy}.</p>
+ <div class="box">${categories.map(([label,info],i)=>`
+ <section><div class="row"><button class="label" aria-controls="info${i}" aria-expanded="false"><span>${label}${i?'':' <small>Erforderlich</small>'}</span></button>
+ <button role="switch" aria-label="${label}" aria-checked="${!i}" ${i?'':'disabled'}></button></div><p id="info${i}" hidden>${info}</p></section>`).join('')}</div>
+ </div>
+ <div class="end"><button value="yes">Alle akzeptieren</button><button value="save">Speichern</button></div>
+ </div>`
  link.type='button';link.id='privacy36-link';link.textContent='Datenschutzeinstellungen'
  document.body.append(panel)
  ;(document.querySelector('footer .wrap')||document.querySelector('footer')||document.body).append(link)
- function show(){
-  panel.querySelector('details').open=false
+ const get=s=>root.querySelector(s)
+ const [,analysis,ads]=root.querySelectorAll('[role=switch]')
+ const checked=b=>b.getAttribute('aria-checked')==='true'
+ const set=(b,on)=>b.setAttribute('aria-checked',String(!!on))
+ for(const b of [analysis,ads])b.onclick=()=>set(b,!checked(b))
+ for(const b of root.querySelectorAll('.label'))b.onclick=()=>{
+  const info=root.getElementById(b.getAttribute('aria-controls'))
+  info.hidden=!info.hidden
+  b.setAttribute('aria-expanded',String(!info.hidden))
+ }
+ function show(settings=false){
+  get('.bar').hidden=settings
+  get('.sheet').hidden=!settings
+  set(analysis,choice?.allow);set(ads,choice?.ads)
   if(!panel.open)panel.showModal()
+  root.querySelectorAll('.label').forEach((button,i)=>{
+   button.setAttribute('aria-expanded',String(i===0))
+   root.getElementById('info'+i).hidden=i!==0
+  })
+  get('.scroll').scrollTop=0
+  if(settings)get('h2').focus({preventScroll:true})
+  else get('.gear').focus({preventScroll:true})
  }
- link.onclick=show
- function decide(allow){
+ link.onclick=get('.gear').onclick=()=>show(true)
+ function decide(allow,ads){
   panel.close()
-  if(choice?.allow===allow)return
-  choice={allow,id:allow?crypto.randomUUID():null}
+  const changed=choice?.allow!==allow
+  choice={allow,ads,id:allow?(choice?.id||crypto.randomUUID()):null}
   try{sessionStorage.setItem(pref,JSON.stringify(choice))}catch{}
-  apply()
+  if(changed)apply()
  }
- for(const button of panel.querySelectorAll('button'))button.onclick=()=>decide(button.value==='yes')
- panel.oncancel=e=>{e.preventDefault();if(choice)panel.close();else decide(false)}
+ for(const b of root.querySelectorAll('button[value="yes"]'))b.onclick=()=>decide(true,true)
+ get('[value=no]').onclick=()=>decide(false,false)
+ get('[value=save]').onclick=()=>decide(checked(analysis),checked(ads))
+ function dismiss(){
+  if(choice)panel.close()
+  else if(!get('.sheet').hidden)show()
+  else decide(false,false)
+ }
+ get('.close').onclick=dismiss
+ panel.oncancel=e=>{e.preventDefault();dismiss()}
+ function revealPolicy(){
+  if(location.hash!=='#datenschutz')return
+  const details=document.getElementById('datenschutz')
+  if(details){details.open=true;details.scrollIntoView()}
+ }
+ window.addEventListener('hashchange',revealPolicy)
+ revealPolicy()
  function init(){
   if(choice)apply()
   else if(location.hash!=='#datenschutz'&&location.hash!=='#impressum')show()
