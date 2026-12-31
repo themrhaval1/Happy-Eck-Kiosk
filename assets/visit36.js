@@ -225,13 +225,15 @@ const KEY="sb_publishable_5NWg7hn7iNYqYx_Kvg9dQw_pNxquHJv";
   if(u.protocol==='tel:')return 'telefon'
   if(u.protocol==='mailto:')return 'email'
   if(u.origin===location.origin){
+   const anchors={bestellen:'bestellen',services:'gls',gls:'gls',guthaben:'guthaben',kontakt:'kontakt',jobs:'jobs',anfahrt:'anfahrt',oeffnungszeiten:'oeffnungszeiten',liefergebiet:'liefergebiet'};
+   if(u.pathname==='/'&&anchors[u.hash.slice(1)])return anchors[u.hash.slice(1)];
    const slug=u.pathname.split('/').filter(Boolean).pop()?.replace(/\.html$/,'')||'home'
    if(slug==='index')return 'home'
-   if(['bestellen','kontakt','jobs','gls','dpd','guthaben','anfahrt','oeffnungszeiten','liefergebiet','abholen','versenden','retouren','sendungsverfolgung'].includes(slug))return slug
+   if(['bestellen','kontakt','jobs','gls','guthaben','anfahrt','oeffnungszeiten','liefergebiet','abholen','versenden','retouren','sendungsverfolgung'].includes(slug))return slug
    return
   }
   if(u.hostname==='search.google.com')return 'bewertung'
-  for(const [host,k] of Object.entries({'wa.me':'whatsapp','whatsapp.com':'whatsapp','lieferando.de':'lieferando','wolt.com':'wolt','google.com':'google','google.de':'google','maps.apple.com':'apple','instagram.com':'instagram','tiktok.com':'tiktok','gls-group.com':'paketdienst','dpd.de':'paketdienst','dpd.com':'paketdienst'}))
+  for(const [host,k] of Object.entries({'wa.me':'whatsapp','whatsapp.com':'whatsapp','lieferando.de':'lieferando','wolt.com':'wolt','google.com':'google','google.de':'google','maps.apple.com':'apple','instagram.com':'instagram','tiktok.com':'tiktok','gls-group.com':'paketdienst'}))
    if(u.hostname===host||u.hostname.endsWith('.'+host))return k
  }
  document.addEventListener('click',e=>{

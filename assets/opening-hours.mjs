@@ -1,6 +1,5 @@
 /* Happy Eck opening hours, always evaluated in Europe/Berlin time. */
 const berlinClock=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Berlin",weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
-const dpdLaunch = new Date("2026-12-19T00:00:00+01:00");
 const days={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
 /** Day: Sunday=0 ... Saturday=6; hour is local Berlin 0..23. */
 export function getOpeningStatus(day,hour,minute){
@@ -27,8 +26,7 @@ function updateLiveStatus(element,open){
 export function startOpeningHours(){
   const kiosk=document.getElementById("kiosk-live");
   const gls=document.getElementById("gls-live");
-  const dpd=document.getElementById("dpd-live");
-  const liveElements=[kiosk,gls,dpd].filter(Boolean);
+  const liveElements=[kiosk,gls].filter(Boolean);
   if(!liveElements.length)return;
   const refresh=()=>{
     try{
@@ -42,7 +40,6 @@ export function startOpeningHours(){
         kiosk.querySelector('.hours-live-label').textContent="Geöffnet bis "+(hour===0||day===5||day===6?"01":"00")+":00 Uhr";
       }
       updateLiveStatus(gls,status.gls);
-      if(now>=dpdLaunch)updateLiveStatus(dpd,status.gls);
     }catch{
       for(const el of liveElements){
         el.dataset.status="loading";
