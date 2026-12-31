@@ -16,13 +16,10 @@ Mehrseitige statische Website für Happy Eck Kiosk, Caldenhofer Weg 207, 59063 H
 
 ## Gestaltung und Verhalten
 
-- `assets/home-shop.css` und `assets/shop-subpages.css`: Grundlayouts
-- `assets/site-refresh.css`: gemeinsames aktuelles visuelles Design
-- `assets/site-ux.js`: optionale Komfortfunktionen (Rechtliches-Deep-Links, nach oben)
-- `assets/home-shop.js`, `assets/shop-navigation.js`: mobile Navigation
+- `assets/edition27.css` und `assets/edition27.js`: Design und Bedienung der Startseite sowie gemeinsames Design der Unterseiten
 - `assets/opening-hours.mjs`: Öffnungsstatus nach Europe/Berlin; Feiertage und Ausnahmen werden nicht automatisch berücksichtigt
-- `assets/analytics.js`: eigene Ereigniszählung für Website-Aufrufe und Klicks; keine Verkaufsstatistik
-- `admin/admin-refresh.css`: Design des geschützten Adminbereichs
+- `assets/visit36.js`: eigene Ereigniszählung für Website-Aufrufe und Klicks; keine Verkaufsstatistik
+- `admin/edition27.css`: Design des geschützten Adminbereichs
 
 Die Website verwendet keinen Frontend-Build-Schritt. Keine neuen externen Designbibliotheken oder Tracking-Pakete.
 

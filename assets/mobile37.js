@@ -8,7 +8,7 @@ button.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" st
 dialog.id='menu37';dialog.setAttribute('aria-labelledby','title37')
 dialog.innerHTML='<div><strong id="title37">Menü</strong><button type="button" aria-label="Menü schließen" autofocus>×</button></div><nav aria-label="Alle Seiten"></nav>'
 const grid=dialog.querySelector('nav')
-const names={'/gls.html':'GLS Paketshop','/dpd.html':'DPD Paketshop'}
+const names={'/gls.html':'GLS Paketshop'}
 for(const a of nav.querySelectorAll('.brand27,.items27 a,.zone27')){
  const link=document.createElement('a')
  link.href=a.href;link.textContent=a.pathname==='/'?'Startseite':names[a.pathname]||a.textContent.trim()

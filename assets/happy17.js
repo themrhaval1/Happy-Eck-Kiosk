@@ -1,7 +1,7 @@
 (()=>{
 const $=s=>document.querySelector(s)
 const path=location.pathname
-const grouped=path.startsWith('/dpd')||path.startsWith('/gls')
+const grouped=path.startsWith('/gls')
 for(const a of document.querySelectorAll('.top a[href]')){
  const target=a.getAttribute('href')
  if(target===path||target==='/'&&path==='/index.html')a.setAttribute('aria-current','page')
@@ -42,10 +42,6 @@ document.addEventListener('click',e=>{
  }
  if(b.matches('a[href="/sortiment.html#konto"]')&&$('.market #account')&&!e.ctrlKey&&!e.metaKey){e.preventDefault();$('#account').click()}
 })
-if($('.dpd-start')){
- const check=()=>{if(Date.now()>=Date.parse('2026-12-19T00:00:00+01:00'))document.querySelectorAll('.dpd-start').forEach(t=>t.hidden=true)}
- check();setInterval(check,60000)
-}
 if($('.site17')&&!$('.market')){
  const a=$('.userHome span');if(a&&a.textContent==='Mein Konto')a.textContent='Konto'
 }
